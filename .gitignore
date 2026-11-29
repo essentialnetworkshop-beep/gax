@@ -21,3 +21,6 @@ URL PUBLIQUE.txt
 
 # Base locale (Render cree et seede sa propre data sur le disque persistant)
 # (le dossier local data/ reste sur le PC, il ne va pas sur GitHub)
+
+# Base de donnees locale (chaque environnement a la sienne - le serveur seede au demarrage)
+data/
