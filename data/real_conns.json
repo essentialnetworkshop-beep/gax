@@ -1,0 +1,26 @@
+{
+  "rc_f58ac371999ebcb2190f34e7281cba12_rockstar": {
+    "id": "rc_f58ac371999ebcb2190f34e7281cba12_rockstar",
+    "createdAt": "2026-11-26T17:53:37.985Z",
+    "userId": "f58ac371999ebcb2190f34e7281cba12",
+    "platform": "rockstar",
+    "mode": "manual",
+    "username": "GhostRider",
+    "notes": "GTA Online",
+    "demo": false,
+    "source": "manuel",
+    "notice": "Aucune API publique Rockstar. Aucune donnée de Social Club n'est lue ni envoyée ; le suivi reste non automatisé (respect des ToS)."
+  },
+  "rc_d8f3f2a54f391f358ae4dfbc87ce2346_rockstar": {
+    "id": "rc_d8f3f2a54f391f358ae4dfbc87ce2346_rockstar",
+    "createdAt": "2026-11-26T17:57:00.553Z",
+    "userId": "d8f3f2a54f391f358ae4dfbc87ce2346",
+    "platform": "rockstar",
+    "mode": "manual",
+    "username": "FinalGhost",
+    "notes": null,
+    "demo": false,
+    "source": "manuel",
+    "notice": "Aucune API publique Rockstar. Aucune donnée de Social Club n'est lue ni envoyée ; le suivi reste non automatisé (respect des ToS)."
+  }
+}

@@ -1,0 +1,1171 @@
+{
+  "f4e6e2c4cd4c02cf37b92cf7e058b6a2": {
+    "id": "f4e6e2c4cd4c02cf37b92cf7e058b6a2",
+    "createdAt": "2026-11-26T15:57:18.808Z",
+    "userId": "1d2cfcdba91a29072620e29a7f9ee9c3",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "a3e6236ba70a1e2cde2e5d2a168797f5": {
+    "id": "a3e6236ba70a1e2cde2e5d2a168797f5",
+    "createdAt": "2026-11-26T15:57:18.820Z",
+    "userId": "1d2cfcdba91a29072620e29a7f9ee9c3",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "fa04ffc4e342b13c69eb88d152a991e3": {
+    "id": "fa04ffc4e342b13c69eb88d152a991e3",
+    "createdAt": "2026-11-26T16:11:47.190Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "390c1b15602154be9b1ed78054d010fe": {
+    "id": "390c1b15602154be9b1ed78054d010fe",
+    "createdAt": "2026-11-26T16:11:47.207Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "dfd7fee9571f9ac36d65ffe1bd11aee8": {
+    "id": "dfd7fee9571f9ac36d65ffe1bd11aee8",
+    "createdAt": "2026-11-26T16:12:49.796Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Axion Realms connecté."
+  },
+  "a32b270fa428647fda717a7cd11b0f07": {
+    "id": "a32b270fa428647fda717a7cd11b0f07",
+    "createdAt": "2026-11-26T16:12:53.800Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Axion Realms (démo)."
+  },
+  "09f773e2b9cfa1888cacd00edf98e76f": {
+    "id": "09f773e2b9cfa1888cacd00edf98e76f",
+    "createdAt": "2026-11-26T16:13:00.084Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Mythforge connecté."
+  },
+  "23b263bbea6fd1f82f5a54bc805c1c3a": {
+    "id": "23b263bbea6fd1f82f5a54bc805c1c3a",
+    "createdAt": "2026-11-26T16:13:01.519Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Mythforge (démo)."
+  },
+  "e7fe67148ee6fc4f24bb85c67d2fa66b": {
+    "id": "e7fe67148ee6fc4f24bb85c67d2fa66b",
+    "createdAt": "2026-11-26T16:13:04.388Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Nexara Tactics connecté."
+  },
+  "518dc19d9009d3ebb0424d81637de018": {
+    "id": "518dc19d9009d3ebb0424d81637de018",
+    "createdAt": "2026-11-26T16:13:05.528Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Nexara Tactics (démo)."
+  },
+  "25b0aadb3ddb24143771d35c1bca2d48": {
+    "id": "25b0aadb3ddb24143771d35c1bca2d48",
+    "createdAt": "2026-11-26T16:13:06.427Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Driftline Racing connecté."
+  },
+  "9587f96b2312e015c818dc3c06a69205": {
+    "id": "9587f96b2312e015c818dc3c06a69205",
+    "createdAt": "2026-11-26T16:13:07.176Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Driftline Racing (démo)."
+  },
+  "98af542c57a0547cb0798b082522fef8": {
+    "id": "98af542c57a0547cb0798b082522fef8",
+    "createdAt": "2026-11-26T16:13:08.643Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Orbital Domination connecté."
+  },
+  "8372123887df3ef93362cfafe61566ce": {
+    "id": "8372123887df3ef93362cfafe61566ce",
+    "createdAt": "2026-11-26T16:13:09.503Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Orbital Domination (démo)."
+  },
+  "86a5bb370e02539da5ce8265dca77dcd": {
+    "id": "86a5bb370e02539da5ce8265dca77dcd",
+    "createdAt": "2026-11-26T16:13:10.347Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game.connected",
+    "detail": "Jeu Sentinels Protocol connecté."
+  },
+  "289e446a5a0f0d6abd95497713d847f1": {
+    "id": "289e446a5a0f0d6abd95497713d847f1",
+    "createdAt": "2026-11-26T16:13:11.048Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet.game_reward",
+    "detail": "Récompense Sentinels Protocol (démo)."
+  },
+  "67137501ef941ce31c0617c578625a3e": {
+    "id": "67137501ef941ce31c0617c578625a3e",
+    "createdAt": "2026-11-26T16:48:21.728Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "6f461dcddbb354859e32d0931b70ee8e": {
+    "id": "6f461dcddbb354859e32d0931b70ee8e",
+    "createdAt": "2026-11-26T16:48:21.769Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "9e47162986cbe8c7c997fc82260366cf": {
+    "id": "9e47162986cbe8c7c997fc82260366cf",
+    "createdAt": "2026-11-26T16:48:21.787Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.gift",
+    "detail": "Coffre de démarrage réclamé (démo)."
+  },
+  "b63ce3b2027b228cae2837d83bcc1e32": {
+    "id": "b63ce3b2027b228cae2837d83bcc1e32",
+    "createdAt": "2026-11-26T16:48:21.814Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.grant",
+    "detail": "Coffre de démarrage (+500 GAX, +200 gemmes, +100 XP) — démo."
+  },
+  "7b4e8cd30a4fb1d16209212c5b9545c9": {
+    "id": "7b4e8cd30a4fb1d16209212c5b9545c9",
+    "createdAt": "2026-11-26T16:48:21.830Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.wheel",
+    "detail": "Roue : 10 GAX (démo)."
+  },
+  "f34e706b6dc0cb8d93e03e5d1543bbfe": {
+    "id": "f34e706b6dc0cb8d93e03e5d1543bbfe",
+    "createdAt": "2026-11-26T16:48:21.856Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.grant",
+    "detail": "Roue : 10 GAX (+10 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "def28c7b42714d0147775a98d1bc5cba": {
+    "id": "def28c7b42714d0147775a98d1bc5cba",
+    "createdAt": "2026-11-26T16:48:21.893Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "5e74badf19c582a67bde11b7c2811b6d": {
+    "id": "5e74badf19c582a67bde11b7c2811b6d",
+    "createdAt": "2026-11-26T16:48:58.414Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "30cfdb113774ded0efb8c2e10ba3b209": {
+    "id": "30cfdb113774ded0efb8c2e10ba3b209",
+    "createdAt": "2026-11-26T16:48:58.436Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "d0d4677c5970c4c9157cf69fc7df0188": {
+    "id": "d0d4677c5970c4c9157cf69fc7df0188",
+    "createdAt": "2026-11-26T16:48:58.496Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "rewards.grant",
+    "detail": "Position DeFi GAX Staking (démo) (+0 GAX, +5 gemmes, +10 XP) — démo."
+  },
+  "fb9cd4d951496942131e0232385de93f": {
+    "id": "fb9cd4d951496942131e0232385de93f",
+    "createdAt": "2026-11-26T16:48:58.535Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "rewards.grant",
+    "detail": "Clôture position DeFi stake (démo) (+0 GAX, +5 gemmes, +10 XP) — démo."
+  },
+  "eda192bd69108b044efaa3ba18824c8c": {
+    "id": "eda192bd69108b044efaa3ba18824c8c",
+    "createdAt": "2026-11-26T16:51:18.759Z",
+    "userId": null,
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "c6264093ba510747246784320516fb18": {
+    "id": "c6264093ba510747246784320516fb18",
+    "createdAt": "2026-11-26T16:51:29.405Z",
+    "userId": null,
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "ce56f94cb86e2072d3c1324aad6f9179": {
+    "id": "ce56f94cb86e2072d3c1324aad6f9179",
+    "createdAt": "2026-11-26T16:51:38.516Z",
+    "userId": null,
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "600d139f8aa7989b59b2f04f312b9693": {
+    "id": "600d139f8aa7989b59b2f04f312b9693",
+    "createdAt": "2026-11-26T16:52:43.519Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "ce9beefa70362ae7240b427152aba411": {
+    "id": "ce9beefa70362ae7240b427152aba411",
+    "createdAt": "2026-11-26T16:52:43.538Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "c155e1aca729bb5000406a53e49bade1": {
+    "id": "c155e1aca729bb5000406a53e49bade1",
+    "createdAt": "2026-11-26T16:53:14.635Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.wheel",
+    "detail": "Roue : 10 GAX (démo)."
+  },
+  "c4f174c6c8f9379146c16848cb5effa8": {
+    "id": "c4f174c6c8f9379146c16848cb5effa8",
+    "createdAt": "2026-11-26T16:53:14.679Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.grant",
+    "detail": "Roue : 10 GAX (+10 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "937f8bd626a9e75ab56bafd18e2ff27a": {
+    "id": "937f8bd626a9e75ab56bafd18e2ff27a",
+    "createdAt": "2026-11-26T16:53:22.445Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "1a45ad5f6f9ed5c2b8a866f0d7c98d71": {
+    "id": "1a45ad5f6f9ed5c2b8a866f0d7c98d71",
+    "createdAt": "2026-11-26T16:53:27.172Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "b071c4ee592dd6b626c1ccb7005d5876": {
+    "id": "b071c4ee592dd6b626c1ccb7005d5876",
+    "createdAt": "2026-11-26T16:53:30.090Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.gift",
+    "detail": "Coffre de démarrage réclamé (démo)."
+  },
+  "d10536f88c358686b1cd0e18b4460457": {
+    "id": "d10536f88c358686b1cd0e18b4460457",
+    "createdAt": "2026-11-26T16:53:30.132Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.grant",
+    "detail": "Coffre de démarrage (+500 GAX, +200 gemmes, +100 XP) — démo."
+  },
+  "899e80b8e3ac425677166c8f4bd2d926": {
+    "id": "899e80b8e3ac425677166c8f4bd2d926",
+    "createdAt": "2026-11-26T17:26:43.462Z",
+    "userId": "bd208376192eeca5f2601b0cc8af9307",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "bddcbb69d2edb7456f6e7584b44b3f74": {
+    "id": "bddcbb69d2edb7456f6e7584b44b3f74",
+    "createdAt": "2026-11-26T17:26:43.490Z",
+    "userId": "bd208376192eeca5f2601b0cc8af9307",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "a02eb403e73244e20688c392ea4e80fe": {
+    "id": "a02eb403e73244e20688c392ea4e80fe",
+    "createdAt": "2026-11-26T17:37:44.624Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "716db757540688c933acf89df3f19dc8": {
+    "id": "716db757540688c933acf89df3f19dc8",
+    "createdAt": "2026-11-26T17:38:46.140Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.wheel",
+    "detail": "Roue : 25 GAX (démo)."
+  },
+  "e3d14224bcb45718a873f03469cd1779": {
+    "id": "e3d14224bcb45718a873f03469cd1779",
+    "createdAt": "2026-11-26T17:38:46.198Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards.grant",
+    "detail": "Roue : 25 GAX (+25 GAX, +0 gemmes, +15 XP) — démo."
+  },
+  "b5b8cba5e099f4b45f37bbc6bedba19a": {
+    "id": "b5b8cba5e099f4b45f37bbc6bedba19a",
+    "createdAt": "2026-11-26T17:40:01.796Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Axion Realms connecté."
+  },
+  "291eabf2aa9623d9071154d55b118810": {
+    "id": "291eabf2aa9623d9071154d55b118810",
+    "createdAt": "2026-11-26T17:40:02.707Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Nexara Tactics connecté."
+  },
+  "96b6eff65923cdd72ac462acf265c9c8": {
+    "id": "96b6eff65923cdd72ac462acf265c9c8",
+    "createdAt": "2026-11-26T17:40:03.452Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Driftline Racing connecté."
+  },
+  "95f478095e029b6937f5ee1705555c52": {
+    "id": "95f478095e029b6937f5ee1705555c52",
+    "createdAt": "2026-11-26T17:40:04.316Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Orbital Domination connecté."
+  },
+  "7f706d65098d2b1a022c34da94a1620d": {
+    "id": "7f706d65098d2b1a022c34da94a1620d",
+    "createdAt": "2026-11-26T17:40:05.068Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Sentinels Protocol connecté."
+  },
+  "a5aba50ef40473699dbc64b848ea407f": {
+    "id": "a5aba50ef40473699dbc64b848ea407f",
+    "createdAt": "2026-11-26T17:40:05.828Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game.connected",
+    "detail": "Jeu Mythforge connecté."
+  },
+  "774cb204d9f79d12c716442e76ec5f2d": {
+    "id": "774cb204d9f79d12c716442e76ec5f2d",
+    "createdAt": "2026-11-26T17:53:25.579Z",
+    "userId": "7cab6673b40f0d4dc58a149c758dc0aa",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "553e168deebbb7b35eaf45b8be043499": {
+    "id": "553e168deebbb7b35eaf45b8be043499",
+    "createdAt": "2026-11-26T17:53:37.959Z",
+    "userId": "f58ac371999ebcb2190f34e7281cba12",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "98b6e08ad1bb65aee794d74156c7a339": {
+    "id": "98b6e08ad1bb65aee794d74156c7a339",
+    "createdAt": "2026-11-26T17:53:37.996Z",
+    "userId": "f58ac371999ebcb2190f34e7281cba12",
+    "type": "integration.rockstar_linked",
+    "detail": "Liaison manuelle : GhostRider"
+  },
+  "c18a7a60b10499b4650d013b70f0dac8": {
+    "id": "c18a7a60b10499b4650d013b70f0dac8",
+    "createdAt": "2026-11-26T17:53:38.042Z",
+    "userId": "f58ac371999ebcb2190f34e7281cba12",
+    "type": "rewards.grant",
+    "detail": "Liaison manuelle (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "00e86c9ad16b7767df715fe107c683ea": {
+    "id": "00e86c9ad16b7767df715fe107c683ea",
+    "createdAt": "2026-11-26T17:57:00.525Z",
+    "userId": "d8f3f2a54f391f358ae4dfbc87ce2346",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "ce8e3adef41f11985b3e244830ca8e5e": {
+    "id": "ce8e3adef41f11985b3e244830ca8e5e",
+    "createdAt": "2026-11-26T17:57:00.563Z",
+    "userId": "d8f3f2a54f391f358ae4dfbc87ce2346",
+    "type": "integration.rockstar_linked",
+    "detail": "Liaison manuelle : FinalGhost"
+  },
+  "393c96df894dbed1e00e9db74a70ac0b": {
+    "id": "393c96df894dbed1e00e9db74a70ac0b",
+    "createdAt": "2026-11-26T17:57:00.606Z",
+    "userId": "d8f3f2a54f391f358ae4dfbc87ce2346",
+    "type": "rewards.grant",
+    "detail": "Liaison manuelle (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "e6714d34776e071a6467693beb4fde73": {
+    "id": "e6714d34776e071a6467693beb4fde73",
+    "createdAt": "2026-11-26T17:59:04.775Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "45a968032696db0c42099a050a6b7610": {
+    "id": "45a968032696db0c42099a050a6b7610",
+    "createdAt": "2026-11-26T17:59:19.950Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "47e523c92f6aa772d3afab1c3ffb2153": {
+    "id": "47e523c92f6aa772d3afab1c3ffb2153",
+    "createdAt": "2026-11-26T17:59:27.179Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "9c8d90a5643a189d2451e9605d962e76": {
+    "id": "9c8d90a5643a189d2451e9605d962e76",
+    "createdAt": "2026-11-26T18:00:21.117Z",
+    "userId": "0d444e6783f447a294545e11b1c25df5",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "fecfba76eaca3e7f44b2065ff24729ab": {
+    "id": "fecfba76eaca3e7f44b2065ff24729ab",
+    "createdAt": "2026-11-26T18:00:21.144Z",
+    "userId": "0d444e6783f447a294545e11b1c25df5",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "59be4df7592d5c7fba3db1cec5bed0f8": {
+    "id": "59be4df7592d5c7fba3db1cec5bed0f8",
+    "createdAt": "2026-11-26T18:01:55.948Z",
+    "userId": "0d444e6783f447a294545e11b1c25df5",
+    "type": "game.connected",
+    "detail": "Jeu Axion Realms connecté."
+  },
+  "596facc9cf3840773ba65f79d7d46840": {
+    "id": "596facc9cf3840773ba65f79d7d46840",
+    "createdAt": "2026-11-26T18:23:28.604Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "d2f202362c8d6078010ce5b323f8ad75": {
+    "id": "d2f202362c8d6078010ce5b323f8ad75",
+    "createdAt": "2026-11-26T18:23:28.628Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "663694bb71c03b9cb86f6fa8c9735b7d": {
+    "id": "663694bb71c03b9cb86f6fa8c9735b7d",
+    "createdAt": "2026-11-26T18:23:28.664Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "proof.submitted",
+    "detail": "Preuve wizard déposée (pf_0a057cc6590fb940a59c, 80 USD)."
+  },
+  "8797bb0b5473afa8d5cb0654c57ff2f8": {
+    "id": "8797bb0b5473afa8d5cb0654c57ff2f8",
+    "createdAt": "2026-11-26T18:23:28.715Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "rewards.grant",
+    "detail": "Dépôt de preuve (+0 GAX, +0 gemmes, +20 XP) — démo."
+  },
+  "740998e8de2f9a25c65bb1a130050baf": {
+    "id": "740998e8de2f9a25c65bb1a130050baf",
+    "createdAt": "2026-11-26T18:23:28.776Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "rewards.grant",
+    "detail": "Conversion de preuve (+0 GAX, +30 gemmes, +60 XP) — démo."
+  },
+  "5904f89f84af84b61f8aafb71c52ff70": {
+    "id": "5904f89f84af84b61f8aafb71c52ff70",
+    "createdAt": "2026-11-26T18:23:28.789Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "proof.converted",
+    "detail": "Preuve pf_0a057cc6590fb940a59c convertie : +190.4762 GAX (80 USD)."
+  },
+  "7240f389e5c04db1b5a047819b87c7b4": {
+    "id": "7240f389e5c04db1b5a047819b87c7b4",
+    "createdAt": "2026-11-26T18:24:46.977Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "20f163cfc65ec2966c56e3b1e0706418": {
+    "id": "20f163cfc65ec2966c56e3b1e0706418",
+    "createdAt": "2026-11-26T18:24:47.013Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "7036f8b2892fc19b0c7b3140bdb68aed": {
+    "id": "7036f8b2892fc19b0c7b3140bdb68aed",
+    "createdAt": "2026-11-26T18:24:47.067Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "proof.submitted",
+    "detail": "Preuve rockstar déposée (pf_4edb67785b512191bd1d, 90 USD)."
+  },
+  "45034dee441b89b368c8739c4883c649": {
+    "id": "45034dee441b89b368c8739c4883c649",
+    "createdAt": "2026-11-26T18:24:47.135Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "rewards.grant",
+    "detail": "Dépôt de preuve (+0 GAX, +0 gemmes, +20 XP) — démo."
+  },
+  "5279d33dc1a98aa10b085309bc2bfdca": {
+    "id": "5279d33dc1a98aa10b085309bc2bfdca",
+    "createdAt": "2026-11-26T18:24:47.215Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "rewards.grant",
+    "detail": "Conversion de preuve (+0 GAX, +30 gemmes, +60 XP) — démo."
+  },
+  "b39b901f72efb47e9519564ea3c38013": {
+    "id": "b39b901f72efb47e9519564ea3c38013",
+    "createdAt": "2026-11-26T18:24:47.230Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "proof.converted",
+    "detail": "Preuve pf_4edb67785b512191bd1d convertie : +214.2857 GAX (90 USD)."
+  },
+  "9cace61971a5053aa9cb7fa3f1041e0b": {
+    "id": "9cace61971a5053aa9cb7fa3f1041e0b",
+    "createdAt": "2026-11-26T18:29:12.938Z",
+    "userId": null,
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "ae3410e352343972c13af3a125549758": {
+    "id": "ae3410e352343972c13af3a125549758",
+    "createdAt": "2026-11-26T18:29:55.758Z",
+    "userId": "769c9f6388d4175b98a97c1e85d46f14",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "386b33d55bedccff8b4ea9d2a9db67ee": {
+    "id": "386b33d55bedccff8b4ea9d2a9db67ee",
+    "createdAt": "2026-11-26T18:29:55.786Z",
+    "userId": "769c9f6388d4175b98a97c1e85d46f14",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "5b23bf2cada32ac63d380a14b4913903": {
+    "id": "5b23bf2cada32ac63d380a14b4913903",
+    "createdAt": "2026-11-26T18:40:13.900Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "1d8f1b1445076c1fff6640b331b00b88": {
+    "id": "1d8f1b1445076c1fff6640b331b00b88",
+    "createdAt": "2026-11-26T18:40:17.547Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "e0bee467b7c72158e30ec50c93161dc2": {
+    "id": "e0bee467b7c72158e30ec50c93161dc2",
+    "createdAt": "2026-11-26T18:40:47.629Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "eab0b7032cde66a27d53a0b12152103e": {
+    "id": "eab0b7032cde66a27d53a0b12152103e",
+    "createdAt": "2026-11-26T18:41:56.149Z",
+    "userId": "3b583751ec7b56fd8424ba9f41871db0",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "54a521dc5d6ad63de420a7ee6489141e": {
+    "id": "54a521dc5d6ad63de420a7ee6489141e",
+    "createdAt": "2026-11-26T18:41:56.177Z",
+    "userId": "3b583751ec7b56fd8424ba9f41871db0",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "68f39d32e9b9b3ed9abd6565ecbe9418": {
+    "id": "68f39d32e9b9b3ed9abd6565ecbe9418",
+    "createdAt": "2026-11-26T18:58:39.589Z",
+    "userId": "84c6d9f6fe171c8c9c6c49c749ebc4d1",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "2ddd160ec729bd7107f948faf7e8d489": {
+    "id": "2ddd160ec729bd7107f948faf7e8d489",
+    "createdAt": "2026-11-26T18:58:39.617Z",
+    "userId": "84c6d9f6fe171c8c9c6c49c749ebc4d1",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "d39ed7dc22b4d1d96c3f01c28fac03c0": {
+    "id": "d39ed7dc22b4d1d96c3f01c28fac03c0",
+    "createdAt": "2026-11-26T19:01:43.859Z",
+    "userId": "84c6d9f6fe171c8c9c6c49c749ebc4d1",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "b4f256e985c575d9b2763bc29045b4b2": {
+    "id": "b4f256e985c575d9b2763bc29045b4b2",
+    "createdAt": "2026-11-26T19:09:52.949Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "auth.failed",
+    "detail": "Échec de connexion (identifiants)."
+  },
+  "f0a6ff7129cda03a7d3d116ff109dcd0": {
+    "id": "f0a6ff7129cda03a7d3d116ff109dcd0",
+    "createdAt": "2026-11-26T19:10:23.364Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "6a1bdc34fbc2e6f7a0996e9e8a92519d": {
+    "id": "6a1bdc34fbc2e6f7a0996e9e8a92519d",
+    "createdAt": "2026-11-26T19:10:23.391Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "5f496ada9bf411abc9fbffa0510a1ee8": {
+    "id": "5f496ada9bf411abc9fbffa0510a1ee8",
+    "createdAt": "2026-11-26T20:09:55.295Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "bc9205ded3d4261a561692359c6b7e72": {
+    "id": "bc9205ded3d4261a561692359c6b7e72",
+    "createdAt": "2026-11-26T20:10:01.376Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.gift",
+    "detail": "Coffre de démarrage réclamé (démo)."
+  },
+  "7e90d466f8701e05ac3395af1c4d2d6a": {
+    "id": "7e90d466f8701e05ac3395af1c4d2d6a",
+    "createdAt": "2026-11-26T20:10:01.450Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.grant",
+    "detail": "Coffre de démarrage (+500 GAX, +200 gemmes, +100 XP) — démo."
+  },
+  "cfe8ac89744a26167f11d6eecd20eb92": {
+    "id": "cfe8ac89744a26167f11d6eecd20eb92",
+    "createdAt": "2026-11-26T20:10:05.312Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.wheel",
+    "detail": "Roue : 10 GAX (démo)."
+  },
+  "ab180b280cdf8a4b4cab72aa2cdf1f15": {
+    "id": "ab180b280cdf8a4b4cab72aa2cdf1f15",
+    "createdAt": "2026-11-26T20:10:05.387Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.grant",
+    "detail": "Roue : 10 GAX (+10 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "67316bca0aa32af5caf873c03d4dd643": {
+    "id": "67316bca0aa32af5caf873c03d4dd643",
+    "createdAt": "2026-11-26T20:10:18.773Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.bp_premium",
+    "detail": "Premium débloqué via gax (démo)."
+  },
+  "e6e5c8fed43f23bced517037bf478906": {
+    "id": "e6e5c8fed43f23bced517037bf478906",
+    "createdAt": "2026-11-26T20:10:22.965Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (premium) (+40 GAX, +30 gemmes, +20 XP) — démo."
+  },
+  "6283ee0e854f2dff32ac1c08c334706d": {
+    "id": "6283ee0e854f2dff32ac1c08c334706d",
+    "createdAt": "2026-11-26T20:10:26.382Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "b3cdbff8492ba93921100043348ac020": {
+    "id": "b3cdbff8492ba93921100043348ac020",
+    "createdAt": "2026-11-26T20:10:43.870Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "market.purchased",
+    "detail": "Achat démo : Skin « Néon Phantom »."
+  },
+  "93c9fd63ae43b79447963ddab38b3f6a": {
+    "id": "93c9fd63ae43b79447963ddab38b3f6a",
+    "createdAt": "2026-11-26T21:15:45.804Z",
+    "userId": "c13be3f63318b20ba05980d14c0bf116",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "87eb643b819efa24d5ce3ba4a79ef9d5": {
+    "id": "87eb643b819efa24d5ce3ba4a79ef9d5",
+    "createdAt": "2026-11-26T21:15:45.840Z",
+    "userId": "c13be3f63318b20ba05980d14c0bf116",
+    "type": "airdrop.created",
+    "detail": "Campagne « Live Test » créée (pool 50 GAX, 5 parts)."
+  },
+  "d27aa6c85ab19473dd64f375adb15fe4": {
+    "id": "d27aa6c85ab19473dd64f375adb15fe4",
+    "createdAt": "2026-11-26T21:19:33.767Z",
+    "userId": "d17436d0e05fdaffa7db3e5384c4b488",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "3163b84e89e90a853716c2b20b77a675": {
+    "id": "3163b84e89e90a853716c2b20b77a675",
+    "createdAt": "2026-11-26T21:19:33.827Z",
+    "userId": "d17436d0e05fdaffa7db3e5384c4b488",
+    "type": "rewards.grant",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » (+100 GAX, +50 gemmes, +40 XP) — démo."
+  },
+  "adb0f6c60df515c87b78633a670f7b9a": {
+    "id": "adb0f6c60df515c87b78633a670f7b9a",
+    "createdAt": "2026-11-26T21:19:33.841Z",
+    "userId": "d17436d0e05fdaffa7db3e5384c4b488",
+    "type": "airdrop.claimed",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes."
+  },
+  "ad3ddd71ce6c634d560d436a42ef809d": {
+    "id": "ad3ddd71ce6c634d560d436a42ef809d",
+    "createdAt": "2026-11-26T21:19:33.894Z",
+    "userId": "d17436d0e05fdaffa7db3e5384c4b488",
+    "type": "rewards.grant",
+    "detail": "Réclamation d'airdrop (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "f36257eeb6aa5fc3cb59acf5afa5c1f9": {
+    "id": "f36257eeb6aa5fc3cb59acf5afa5c1f9",
+    "createdAt": "2026-11-26T21:26:25.459Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "040889bcb54846029dbc37c75872e2c3": {
+    "id": "040889bcb54846029dbc37c75872e2c3",
+    "createdAt": "2026-11-26T21:26:25.489Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "13a5cf2e0543906aed160d82c5d26789": {
+    "id": "13a5cf2e0543906aed160d82c5d26789",
+    "createdAt": "2026-11-26T21:27:01.504Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "3cb976de536bd32b1256a40542ce2e12": {
+    "id": "3cb976de536bd32b1256a40542ce2e12",
+    "createdAt": "2026-11-26T21:27:03.156Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "37ea85199c5b75604d7cad4d3ee110fd": {
+    "id": "37ea85199c5b75604d7cad4d3ee110fd",
+    "createdAt": "2026-11-26T21:27:11.291Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Airdrop « Live Test » (+10 GAX, +0 gemmes, +40 XP) — démo."
+  },
+  "9f21e77ddb9fd90edaba10df428874c4": {
+    "id": "9f21e77ddb9fd90edaba10df428874c4",
+    "createdAt": "2026-11-26T21:27:11.304Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "airdrop.claimed",
+    "detail": "Airdrop « Live Test » : +10 GAX, +0 gemmes."
+  },
+  "d839f6c39ff75df4d9edafbb1c4deafd": {
+    "id": "d839f6c39ff75df4d9edafbb1c4deafd",
+    "createdAt": "2026-11-26T21:27:11.356Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Réclamation d'airdrop (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "f8821e7ae9e37d978b943111dfdc626e": {
+    "id": "f8821e7ae9e37d978b943111dfdc626e",
+    "createdAt": "2026-11-26T21:27:16.207Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » (+100 GAX, +50 gemmes, +40 XP) — démo."
+  },
+  "5863043e6443e939abb099faa46bc11f": {
+    "id": "5863043e6443e939abb099faa46bc11f",
+    "createdAt": "2026-11-26T21:27:16.220Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "airdrop.claimed",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes."
+  },
+  "843cf115c3d52ce24002d085f189adc4": {
+    "id": "843cf115c3d52ce24002d085f189adc4",
+    "createdAt": "2026-11-26T21:27:16.272Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards.grant",
+    "detail": "Réclamation d'airdrop (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "ab913f12f82d93011b99bb9d293565a8": {
+    "id": "ab913f12f82d93011b99bb9d293565a8",
+    "createdAt": "2026-11-26T22:14:03.241Z",
+    "userId": "a5948c5187f9ab57ca69f8bb7661de9a",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "cc58419e99bc85dc030941d543b4a86c": {
+    "id": "cc58419e99bc85dc030941d543b4a86c",
+    "createdAt": "2026-11-26T22:14:03.270Z",
+    "userId": "a5948c5187f9ab57ca69f8bb7661de9a",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "93f6bacc4a547c6f7649eae08cc2d21b": {
+    "id": "93f6bacc4a547c6f7649eae08cc2d21b",
+    "createdAt": "2026-11-27T22:19:40.898Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "7d39da158149c9fffea45231a3fc8337": {
+    "id": "7d39da158149c9fffea45231a3fc8337",
+    "createdAt": "2026-11-27T22:19:40.926Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "494b9d270495b88734dfb83dbd9a93fd": {
+    "id": "494b9d270495b88734dfb83dbd9a93fd",
+    "createdAt": "2026-11-27T22:20:11.383Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "engagement.post",
+    "detail": "Publication X (Twitter) vérifiée (+7 pts, série 1)."
+  },
+  "2ee2bf8c4bd45dafd65a1f45d884227e": {
+    "id": "2ee2bf8c4bd45dafd65a1f45d884227e",
+    "createdAt": "2026-11-27T22:20:45.698Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Airdrop « Live Test » (+10 GAX, +0 gemmes, +40 XP) — démo."
+  },
+  "84d63059d98b601b4d36af50c34e6b68": {
+    "id": "84d63059d98b601b4d36af50c34e6b68",
+    "createdAt": "2026-11-27T22:20:45.709Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "airdrop.claimed",
+    "detail": "Airdrop « Live Test » : +10 GAX, +0 gemmes."
+  },
+  "5e42a954d292eb177338dad378ffcdda": {
+    "id": "5e42a954d292eb177338dad378ffcdda",
+    "createdAt": "2026-11-27T22:20:45.750Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Réclamation d'airdrop (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "dcc494d8007d36667982d6386709dc8c": {
+    "id": "dcc494d8007d36667982d6386709dc8c",
+    "createdAt": "2026-11-27T22:20:53.658Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » (+100 GAX, +50 gemmes, +40 XP) — démo."
+  },
+  "a91e2a9cf6e28f50b4cea4a45b0c1d16": {
+    "id": "a91e2a9cf6e28f50b4cea4a45b0c1d16",
+    "createdAt": "2026-11-27T22:20:53.668Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "airdrop.claimed",
+    "detail": "Airdrop « Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes."
+  },
+  "2ea922ff21fb2926517e2f031c0b89bf": {
+    "id": "2ea922ff21fb2926517e2f031c0b89bf",
+    "createdAt": "2026-11-27T22:20:53.709Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Réclamation d'airdrop (+0 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "f94c0c4681c8134c6bc85996b8529339": {
+    "id": "f94c0c4681c8134c6bc85996b8529339",
+    "createdAt": "2026-11-27T22:23:33.278Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.wheel",
+    "detail": "Roue : 25 GAX (démo)."
+  },
+  "4ee1244f1c19b303987a0396912f16dc": {
+    "id": "4ee1244f1c19b303987a0396912f16dc",
+    "createdAt": "2026-11-27T22:23:33.342Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Roue : 25 GAX (+25 GAX, +0 gemmes, +15 XP) — démo."
+  },
+  "ae2f254c48acd97c55733460a6f750bf": {
+    "id": "ae2f254c48acd97c55733460a6f750bf",
+    "createdAt": "2026-11-27T22:23:45.081Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "311e18435c5565043c97da54e04c5f30": {
+    "id": "311e18435c5565043c97da54e04c5f30",
+    "createdAt": "2026-11-27T22:23:46.814Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.gift",
+    "detail": "Coffre de démarrage réclamé (démo)."
+  },
+  "73d61a823303d293563254a96b4e2d91": {
+    "id": "73d61a823303d293563254a96b4e2d91",
+    "createdAt": "2026-11-27T22:23:46.876Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Coffre de démarrage (+500 GAX, +200 gemmes, +100 XP) — démo."
+  },
+  "05684b54dd64f048bebc2e745afc79f9": {
+    "id": "05684b54dd64f048bebc2e745afc79f9",
+    "createdAt": "2026-11-27T22:27:16.343Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.bp_premium",
+    "detail": "Premium débloqué via gax (démo)."
+  },
+  "2de69e47bd4275e37181b7b51fbe6050": {
+    "id": "2de69e47bd4275e37181b7b51fbe6050",
+    "createdAt": "2026-11-27T22:27:20.003Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "e3a83ab9f4c510d435e7cb11c6be3f6d": {
+    "id": "e3a83ab9f4c510d435e7cb11c6be3f6d",
+    "createdAt": "2026-11-27T22:27:21.944Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (premium) (+40 GAX, +30 gemmes, +20 XP) — démo."
+  },
+  "c1eb89179b7de5ff5a949f8916907d27": {
+    "id": "c1eb89179b7de5ff5a949f8916907d27",
+    "createdAt": "2026-11-27T22:27:34.128Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "market.purchased",
+    "detail": "Achat démo : Ressource : Cristal d'Ammonium x500."
+  },
+  "a2207b007b582aa72656fcfb2c02b9f9": {
+    "id": "a2207b007b582aa72656fcfb2c02b9f9",
+    "createdAt": "2026-11-27T22:27:36.434Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "market.purchased",
+    "detail": "Achat démo : Mâchoir du Dragon (épique)."
+  },
+  "7eca820af02f379de30c791cdb6aff82": {
+    "id": "7eca820af02f379de30c791cdb6aff82",
+    "createdAt": "2026-11-27T22:49:53.808Z",
+    "userId": "5492864037143dccfe8bd86836b07fe5",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "855b0819c72ed48f4192e39b3fb04369": {
+    "id": "855b0819c72ed48f4192e39b3fb04369",
+    "createdAt": "2026-11-27T22:49:53.835Z",
+    "userId": "5492864037143dccfe8bd86836b07fe5",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "35637551686c92c5e8444551866aa102": {
+    "id": "35637551686c92c5e8444551866aa102",
+    "createdAt": "2026-11-27T23:16:13.766Z",
+    "userId": "09345c42a97a283c3e09d4d4024d1076",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "831a7fde54e5fd8db55be447297b8ae4": {
+    "id": "831a7fde54e5fd8db55be447297b8ae4",
+    "createdAt": "2026-11-27T23:16:13.794Z",
+    "userId": "09345c42a97a283c3e09d4d4024d1076",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "d1ace19b375fa67355c0aebc161b6a30": {
+    "id": "d1ace19b375fa67355c0aebc161b6a30",
+    "createdAt": "2026-11-27T23:17:29.156Z",
+    "userId": "dd664775ba6159237fbcaa8b6b69c7d0",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "afbe33c210d695d28a0e1e843e3f9a5f": {
+    "id": "afbe33c210d695d28a0e1e843e3f9a5f",
+    "createdAt": "2026-11-27T23:17:29.195Z",
+    "userId": "dd664775ba6159237fbcaa8b6b69c7d0",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "e762beabbfe3ddd16e223465bbcbe113": {
+    "id": "e762beabbfe3ddd16e223465bbcbe113",
+    "createdAt": "2026-11-28T13:45:16.618Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "f5fd839e4042ba2f28fb2d6c7c120763": {
+    "id": "f5fd839e4042ba2f28fb2d6c7c120763",
+    "createdAt": "2026-11-28T13:45:16.651Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "3e62df9a8023652e4b926a729c8c5eab": {
+    "id": "3e62df9a8023652e4b926a729c8c5eab",
+    "createdAt": "2026-11-28T13:49:53.769Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "8bb9bfa1d4bf1bd56bbfe9b69e0a18cc": {
+    "id": "8bb9bfa1d4bf1bd56bbfe9b69e0a18cc",
+    "createdAt": "2026-11-28T13:49:55.654Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.grant",
+    "detail": "Quotidien streak 1 (+25 GAX, +1 gemmes, +25 XP) — démo."
+  },
+  "783e0444ccc7f10f9b456ceac0c615ba": {
+    "id": "783e0444ccc7f10f9b456ceac0c615ba",
+    "createdAt": "2026-11-28T13:49:58.460Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.wheel",
+    "detail": "Roue : 10 GAX (démo)."
+  },
+  "39c67d4559f6c2a886b7e0e8c1e07e48": {
+    "id": "39c67d4559f6c2a886b7e0e8c1e07e48",
+    "createdAt": "2026-11-28T13:49:58.538Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.grant",
+    "detail": "Roue : 10 GAX (+10 GAX, +0 gemmes, +10 XP) — démo."
+  },
+  "e811f6288209fb4897caabe75bb7c744": {
+    "id": "e811f6288209fb4897caabe75bb7c744",
+    "createdAt": "2026-11-28T13:51:10.076Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.gift",
+    "detail": "Coffre de démarrage réclamé (démo)."
+  },
+  "c321d0578d2e4837abf3ee73ff6a00cb": {
+    "id": "c321d0578d2e4837abf3ee73ff6a00cb",
+    "createdAt": "2026-11-28T13:51:10.153Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.grant",
+    "detail": "Coffre de démarrage (+500 GAX, +200 gemmes, +100 XP) — démo."
+  },
+  "a289b4edb77625bbb81ac62a99bae5f8": {
+    "id": "a289b4edb77625bbb81ac62a99bae5f8",
+    "createdAt": "2026-11-28T13:51:15.416Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards.bp_premium",
+    "detail": "Premium débloqué via gax (démo)."
+  },
+  "3891db75fd3102d1b7d26f4373de6237": {
+    "id": "3891db75fd3102d1b7d26f4373de6237",
+    "createdAt": "2026-11-28T13:54:57.991Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "engagement.post",
+    "detail": "Publication Facebook vérifiée (+7 pts, série 1)."
+  },
+  "3638e1b32f0fb807dc97328a5af065ea": {
+    "id": "3638e1b32f0fb807dc97328a5af065ea",
+    "createdAt": "2026-11-28T14:05:42.142Z",
+    "userId": "8b033877dde2b1ec828157fd2a3ee6ea",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "4a78658ec9e613355e7a63611b9e3421": {
+    "id": "4a78658ec9e613355e7a63611b9e3421",
+    "createdAt": "2026-11-28T14:05:42.171Z",
+    "userId": "8b033877dde2b1ec828157fd2a3ee6ea",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "3fa886a60020723585453f2aae2db56b": {
+    "id": "3fa886a60020723585453f2aae2db56b",
+    "createdAt": "2026-11-28T16:03:49.320Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "68ebb8dc7f69bcbd9116e991ad3291a1": {
+    "id": "68ebb8dc7f69bcbd9116e991ad3291a1",
+    "createdAt": "2026-11-28T16:04:12.308Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "31c1ad633bd29915d57143fbad36a930": {
+    "id": "31c1ad633bd29915d57143fbad36a930",
+    "createdAt": "2026-11-28T16:04:12.339Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "bab2a86bee98563313d57bd365670076": {
+    "id": "bab2a86bee98563313d57bd365670076",
+    "createdAt": "2026-11-28T16:09:36.787Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "d9d6be23856ec268c34602c1b56c7618": {
+    "id": "d9d6be23856ec268c34602c1b56c7618",
+    "createdAt": "2026-11-28T16:09:36.841Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "c16a22b93064784749bde302c0c43e3b": {
+    "id": "c16a22b93064784749bde302c0c43e3b",
+    "createdAt": "2026-11-28T16:33:24.977Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "rewards.grant",
+    "detail": "Ordre placé (+0 GAX, +0 gemmes, +5 XP) — démo."
+  },
+  "584dc3cb259a6a69bc05ef53904bb663": {
+    "id": "584dc3cb259a6a69bc05ef53904bb663",
+    "createdAt": "2026-11-28T16:40:19.356Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "6e493a39e63d2454cbb1697ec5226ad2": {
+    "id": "6e493a39e63d2454cbb1697ec5226ad2",
+    "createdAt": "2026-11-28T16:40:19.409Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "bb5c90180ffcf1f373068aee582d091f": {
+    "id": "bb5c90180ffcf1f373068aee582d091f",
+    "createdAt": "2026-11-28T16:40:37.543Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "auth.login",
+    "detail": "Connexion."
+  },
+  "9ac64a9d20fdb10a307f69395649cbe9": {
+    "id": "9ac64a9d20fdb10a307f69395649cbe9",
+    "createdAt": "2026-11-28T16:40:37.577Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  },
+  "2059288234f1d8b7ed72161dd9a25d1e": {
+    "id": "2059288234f1d8b7ed72161dd9a25d1e",
+    "createdAt": "2026-11-28T17:13:24.127Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "rewards.grant",
+    "detail": "Battle pass 1 (free) (+15 GAX, +10 gemmes, +20 XP) — démo."
+  },
+  "bc4158f60edbc216782e1022962c8b70": {
+    "id": "bc4158f60edbc216782e1022962c8b70",
+    "createdAt": "2026-11-28T17:13:27.413Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "rewards.wheel",
+    "detail": "Roue : 20 gemmes (démo)."
+  },
+  "a9f6d81cc446a80e97e5bec1275df1fe": {
+    "id": "a9f6d81cc446a80e97e5bec1275df1fe",
+    "createdAt": "2026-11-28T17:13:27.466Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "rewards.grant",
+    "detail": "Roue : 20 gemmes (+0 GAX, +20 gemmes, +10 XP) — démo."
+  },
+  "a72c1deca596a1e5499758b281623e93": {
+    "id": "a72c1deca596a1e5499758b281623e93",
+    "createdAt": "2026-11-28T18:36:23.971Z",
+    "userId": "921bd2434baa25f1650a910b0f8f716a",
+    "type": "account.created",
+    "detail": "Compte créé."
+  },
+  "993355ced6d840f2556ea532dd8bf680": {
+    "id": "993355ced6d840f2556ea532dd8bf680",
+    "createdAt": "2026-11-28T18:36:24.002Z",
+    "userId": "921bd2434baa25f1650a910b0f8f716a",
+    "type": "wallet.created",
+    "detail": "Wallet ethereum créé (démo)."
+  }
+}

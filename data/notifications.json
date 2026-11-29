@@ -1,0 +1,952 @@
+{
+  "a67c9be92c98c6bd8726d64b3d1476c0": {
+    "id": "a67c9be92c98c6bd8726d64b3d1476c0",
+    "createdAt": "2026-11-26T15:57:18.825Z",
+    "userId": "1d2cfcdba91a29072620e29a7f9ee9c3",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x03f0…b89d sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "0b0964e962819d7bd52ae084a24fba36": {
+    "id": "0b0964e962819d7bd52ae084a24fba36",
+    "createdAt": "2026-11-26T15:58:23.867Z",
+    "userId": "1d2cfcdba91a29072620e29a7f9ee9c3",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+250 GAX (démo).",
+    "demo": true,
+    "read": false
+  },
+  "6f4a3c582cf24529d73ee4b58a7c7939": {
+    "id": "6f4a3c582cf24529d73ee4b58a7c7939",
+    "createdAt": "2026-11-26T16:11:47.212Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x72bc…e01d sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "37b395ef0217b681e1e633af161e9ea6": {
+    "id": "37b395ef0217b681e1e633af161e9ea6",
+    "createdAt": "2026-11-26T16:12:04.588Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+1000 GAX (démo).",
+    "demo": true,
+    "read": false
+  },
+  "bc3db84f6d983efe352e5d126ff3c51b": {
+    "id": "bc3db84f6d983efe352e5d126ff3c51b",
+    "createdAt": "2026-11-26T16:12:40.243Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+1000 MATIC (démo).",
+    "demo": true,
+    "read": false
+  },
+  "646724b8149abe82d1c7842eb1ab9176": {
+    "id": "646724b8149abe82d1c7842eb1ab9176",
+    "createdAt": "2026-11-26T16:12:49.801Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Axion Realms connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "58e4fc51f6a18dc8a91fe1a9197212ed": {
+    "id": "58e4fc51f6a18dc8a91fe1a9197212ed",
+    "createdAt": "2026-11-26T16:12:53.807Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "5 actifs démo détectés — valeur estimée 178814.83 USD.",
+    "demo": true,
+    "read": false
+  },
+  "2d8899964e2dfc2df324bb6acdd35144": {
+    "id": "2d8899964e2dfc2df324bb6acdd35144",
+    "createdAt": "2026-11-26T16:13:00.089Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Mythforge connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "889b68dbd0fea7294a6d14a046909de7": {
+    "id": "889b68dbd0fea7294a6d14a046909de7",
+    "createdAt": "2026-11-26T16:13:01.524Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "7 actifs démo détectés — valeur estimée 3955.13 USD.",
+    "demo": true,
+    "read": false
+  },
+  "0bb00c4cb6a18edc32be91c1739f268e": {
+    "id": "0bb00c4cb6a18edc32be91c1739f268e",
+    "createdAt": "2026-11-26T16:13:04.394Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Nexara Tactics connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "31404959a57059c37573456dbad47361": {
+    "id": "31404959a57059c37573456dbad47361",
+    "createdAt": "2026-11-26T16:13:05.534Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "5 actifs démo détectés — valeur estimée 218930.04 USD.",
+    "demo": true,
+    "read": false
+  },
+  "6e1eb881168c5b8cd4e89dbcc1311b4e": {
+    "id": "6e1eb881168c5b8cd4e89dbcc1311b4e",
+    "createdAt": "2026-11-26T16:13:06.433Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Driftline Racing connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "4d2ab3a0ab0b92310b6eb7ab0a6ba417": {
+    "id": "4d2ab3a0ab0b92310b6eb7ab0a6ba417",
+    "createdAt": "2026-11-26T16:13:07.182Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "6 actifs démo détectés — valeur estimée 979110.22 USD.",
+    "demo": true,
+    "read": false
+  },
+  "02c303fb593e87a538f4a6162d016aba": {
+    "id": "02c303fb593e87a538f4a6162d016aba",
+    "createdAt": "2026-11-26T16:13:08.649Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Orbital Domination connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "a8b09c4de31f76a86873b8b344476bb9": {
+    "id": "a8b09c4de31f76a86873b8b344476bb9",
+    "createdAt": "2026-11-26T16:13:09.509Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "5 actifs démo détectés — valeur estimée 2285208.82 USD.",
+    "demo": true,
+    "read": false
+  },
+  "df8aaf73b7f4702d862c9c1dc16d03d5": {
+    "id": "df8aaf73b7f4702d862c9c1dc16d03d5",
+    "createdAt": "2026-11-26T16:13:10.354Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Jeu Sentinels Protocol connecté",
+    "body": "Suivi non automatisé autorisé (aucune API officielle). Aucune donnée réelle n'est lue.",
+    "demo": true,
+    "read": false
+  },
+  "cd58ffe52d50830b5edc2bec19c801a1": {
+    "id": "cd58ffe52d50830b5edc2bec19c801a1",
+    "createdAt": "2026-11-26T16:13:11.054Z",
+    "userId": "90b23f027960e3c066950b5056ac784c",
+    "type": "game",
+    "title": "Synchronisation réussie",
+    "body": "4 actifs démo détectés — valeur estimée 1505.28 USD.",
+    "demo": true,
+    "read": false
+  },
+  "558f225a809a3f4d4dface464e3b02e2": {
+    "id": "558f225a809a3f4d4dface464e3b02e2",
+    "createdAt": "2026-11-26T16:48:21.750Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "20e68517a6f0de2eafd75dd5466c6d22": {
+    "id": "20e68517a6f0de2eafd75dd5466c6d22",
+    "createdAt": "2026-11-26T16:48:21.794Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards",
+    "title": "Coffre de démarrage 🎀",
+    "body": "+500 GAX, +200 gemmes et +100 XP offerts pour commencer. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "20ab5d97379d37b797269fb75459a78a": {
+    "id": "20ab5d97379d37b797269fb75459a78a",
+    "createdAt": "2026-11-26T16:48:21.837Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 10 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "542bae2af0aa9fa58847521a29f37785": {
+    "id": "542bae2af0aa9fa58847521a29f37785",
+    "createdAt": "2026-11-26T16:48:21.872Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "d834800bc5afdbe28bd0c2fdffe0c212": {
+    "id": "d834800bc5afdbe28bd0c2fdffe0c212",
+    "createdAt": "2026-11-26T16:48:21.914Z",
+    "userId": "9cfc44ed7debf72fefaccc53c4d73a4e",
+    "type": "rewards",
+    "title": "Minage lancé ⛏️",
+    "body": "Rig Éco tourne (10 min — démo, 0.2 GAX/s).",
+    "demo": true,
+    "read": false
+  },
+  "cf05e06747920daeeedf40ba321e3c13": {
+    "id": "cf05e06747920daeeedf40ba321e3c13",
+    "createdAt": "2026-11-26T16:48:58.442Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xabab…abab sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "15261835f846a1ce9e964a84c72c73fc": {
+    "id": "15261835f846a1ce9e964a84c72c73fc",
+    "createdAt": "2026-11-26T16:48:58.460Z",
+    "userId": "fa51696dd02dc76042cb0c99dc9b2946",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+100 GAX (démo).",
+    "demo": true,
+    "read": false
+  },
+  "7ed0318863711fd8800e6c273cad8648": {
+    "id": "7ed0318863711fd8800e6c273cad8648",
+    "createdAt": "2026-11-26T16:52:43.545Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xa4e6…1467 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "f4f8a1635a4e1a783671f22525532082": {
+    "id": "f4f8a1635a4e1a783671f22525532082",
+    "createdAt": "2026-11-26T16:53:14.643Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 10 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "6477920a17a3673cc9c0c23941ead3f9": {
+    "id": "6477920a17a3673cc9c0c23941ead3f9",
+    "createdAt": "2026-11-26T16:53:22.411Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "6da52d187d93c85ad95ddf8b8ba2bf1d": {
+    "id": "6da52d187d93c85ad95ddf8b8ba2bf1d",
+    "createdAt": "2026-11-26T16:53:27.139Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "fbf7ae283fd3909467166c8241ef7657": {
+    "id": "fbf7ae283fd3909467166c8241ef7657",
+    "createdAt": "2026-11-26T16:53:30.097Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards",
+    "title": "Coffre de démarrage 🎀",
+    "body": "+500 GAX, +200 gemmes et +100 XP offerts pour commencer. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "21a8ff5bef1d0a0a4cdd3911bc9689d7": {
+    "id": "21a8ff5bef1d0a0a4cdd3911bc9689d7",
+    "createdAt": "2026-11-26T17:26:43.500Z",
+    "userId": "bd208376192eeca5f2601b0cc8af9307",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xph3a…d4e5 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "0666da1b5e7bc3eb98643e1089e0ce28": {
+    "id": "0666da1b5e7bc3eb98643e1089e0ce28",
+    "createdAt": "2026-11-26T17:26:43.523Z",
+    "userId": "bd208376192eeca5f2601b0cc8af9307",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+0.5 BTC (démo).",
+    "demo": true,
+    "read": false
+  },
+  "b3f2ef7628d4083e6d52086b30116058": {
+    "id": "b3f2ef7628d4083e6d52086b30116058",
+    "createdAt": "2026-11-26T17:26:43.545Z",
+    "userId": "bd208376192eeca5f2601b0cc8af9307",
+    "type": "wallet",
+    "title": "Dépôt confirmé",
+    "body": "+500 GAX (démo).",
+    "demo": true,
+    "read": false
+  },
+  "dd0ed57a99cf98aeacff85a46c0cea95": {
+    "id": "dd0ed57a99cf98aeacff85a46c0cea95",
+    "createdAt": "2026-11-26T17:38:46.149Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 25 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "6e878e169eb6542a2eb72efedc608a50": {
+    "id": "6e878e169eb6542a2eb72efedc608a50",
+    "createdAt": "2026-11-26T17:40:01.806Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Axion Realms connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "adf870a3a69ea75fe4c7763a2ce243eb": {
+    "id": "adf870a3a69ea75fe4c7763a2ce243eb",
+    "createdAt": "2026-11-26T17:40:02.717Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Nexara Tactics connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "2a4a0d4f79374a6d2fc5062fa15e1055": {
+    "id": "2a4a0d4f79374a6d2fc5062fa15e1055",
+    "createdAt": "2026-11-26T17:40:03.462Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Driftline Racing connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "bed3938b90939eff16406d64c552562c": {
+    "id": "bed3938b90939eff16406d64c552562c",
+    "createdAt": "2026-11-26T17:40:04.326Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Orbital Domination connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "1fdb204be7c0317a76be2babf7b6984a": {
+    "id": "1fdb204be7c0317a76be2babf7b6984a",
+    "createdAt": "2026-11-26T17:40:05.078Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Sentinels Protocol connecté",
+    "body": "Suivi non automatisé autorisé (aucune API officielle). Aucune donnée réelle n'est lue.",
+    "demo": true,
+    "read": false
+  },
+  "4a37e55b5046e474bfeeebe415c41d88": {
+    "id": "4a37e55b5046e474bfeeebe415c41d88",
+    "createdAt": "2026-11-26T17:40:05.837Z",
+    "userId": "274bf91088b3f3231d76cdfc7fb35c97",
+    "type": "game",
+    "title": "Jeu Mythforge connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "f93466693527e249c25818921bea8be2": {
+    "id": "f93466693527e249c25818921bea8be2",
+    "createdAt": "2026-11-26T17:53:38.007Z",
+    "userId": "f58ac371999ebcb2190f34e7281cba12",
+    "type": "integration",
+    "title": "Rockstar lié (manuel)",
+    "body": "Pseudonyme « GhostRider » enregistré — aucune donnée réelle lue.",
+    "demo": false,
+    "read": false
+  },
+  "5c4f460da7b6f9c2c64797d355de11bc": {
+    "id": "5c4f460da7b6f9c2c64797d355de11bc",
+    "createdAt": "2026-11-26T17:57:00.574Z",
+    "userId": "d8f3f2a54f391f358ae4dfbc87ce2346",
+    "type": "integration",
+    "title": "Rockstar lié (manuel)",
+    "body": "Pseudonyme « FinalGhost » enregistré — aucune donnée réelle lue.",
+    "demo": false,
+    "read": false
+  },
+  "251d1b67c33c4b129fa1fb6c1e92728c": {
+    "id": "251d1b67c33c4b129fa1fb6c1e92728c",
+    "createdAt": "2026-11-26T18:00:21.155Z",
+    "userId": "0d444e6783f447a294545e11b1c25df5",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x82ab…0330 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "51adb5ef64220a63b2dd8589177ab85f": {
+    "id": "51adb5ef64220a63b2dd8589177ab85f",
+    "createdAt": "2026-11-26T18:01:55.958Z",
+    "userId": "0d444e6783f447a294545e11b1c25df5",
+    "type": "game",
+    "title": "Jeu Axion Realms connecté",
+    "body": "Données de démonstration : aucune API officielle n'est connectée pour l'instant.",
+    "demo": true,
+    "read": false
+  },
+  "7d249283c92ba987c438b4ab5cec8f10": {
+    "id": "7d249283c92ba987c438b4ab5cec8f10",
+    "createdAt": "2026-11-26T18:23:28.639Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xph5a…d4e5 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "ca03b386afbca098205a6907e8b58f50": {
+    "id": "ca03b386afbca098205a6907e8b58f50",
+    "createdAt": "2026-11-26T18:23:28.676Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "proof",
+    "title": "Preuve déposée",
+    "body": "wizard : 80 USD déclarés — en attente de conversion.",
+    "demo": true,
+    "read": false
+  },
+  "3ff6dec42ca12641c986599ac4c54c66": {
+    "id": "3ff6dec42ca12641c986599ac4c54c66",
+    "createdAt": "2026-11-26T18:23:28.801Z",
+    "userId": "1ba7023a7813e80be8a035f93e497503",
+    "type": "proof",
+    "title": "Preuve convertie en GAX",
+    "body": "+190.4762 GAX crédités (démo) — 80 USD prouvés.",
+    "demo": true,
+    "read": false
+  },
+  "46dda1daa4ffda28bb2d7bf7897d6ab0": {
+    "id": "46dda1daa4ffda28bb2d7bf7897d6ab0",
+    "createdAt": "2026-11-26T18:24:47.028Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xvfya…d4e5 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "c7e8b1b2de8eaa4eb557fad847a2a9cd": {
+    "id": "c7e8b1b2de8eaa4eb557fad847a2a9cd",
+    "createdAt": "2026-11-26T18:24:47.087Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "proof",
+    "title": "Preuve déposée",
+    "body": "rockstar : 90 USD déclarés — en attente de conversion.",
+    "demo": true,
+    "read": false
+  },
+  "b8368ded4182c2bd7d09a4aa5d22dcdf": {
+    "id": "b8368ded4182c2bd7d09a4aa5d22dcdf",
+    "createdAt": "2026-11-26T18:24:47.246Z",
+    "userId": "6286039389883d40eb2b109ba170a437",
+    "type": "proof",
+    "title": "Preuve convertie en GAX",
+    "body": "+214.2857 GAX crédités (démo) — 90 USD prouvés.",
+    "demo": true,
+    "read": false
+  },
+  "e8dd9ed0b6c18b1940d649390db7cc27": {
+    "id": "e8dd9ed0b6c18b1940d649390db7cc27",
+    "createdAt": "2026-11-26T18:29:55.799Z",
+    "userId": "769c9f6388d4175b98a97c1e85d46f14",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x0590…e8fc sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "ffbee37121a540b97648153c2a337c55": {
+    "id": "ffbee37121a540b97648153c2a337c55",
+    "createdAt": "2026-11-26T18:41:56.190Z",
+    "userId": "3b583751ec7b56fd8424ba9f41871db0",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xfe05…7ad5 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "de2eca0021e6b03a1c6776296e6c2c00": {
+    "id": "de2eca0021e6b03a1c6776296e6c2c00",
+    "createdAt": "2026-11-26T18:58:39.628Z",
+    "userId": "84c6d9f6fe171c8c9c6c49c749ebc4d1",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xad72…10da sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "2542ec9dd1364895e784ba08d53a3fec": {
+    "id": "2542ec9dd1364895e784ba08d53a3fec",
+    "createdAt": "2026-11-26T19:01:43.804Z",
+    "userId": "84c6d9f6fe171c8c9c6c49c749ebc4d1",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "50b2927a482f8d79f1addd10b5666ff7": {
+    "id": "50b2927a482f8d79f1addd10b5666ff7",
+    "createdAt": "2026-11-26T19:10:23.403Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x1c94…86d1 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "bb9bfd2f27ffa75909dd959ae83c1ca1": {
+    "id": "bb9bfd2f27ffa75909dd959ae83c1ca1",
+    "createdAt": "2026-11-26T20:09:55.232Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "d539b42b98ad59e691b3865869962475": {
+    "id": "d539b42b98ad59e691b3865869962475",
+    "createdAt": "2026-11-26T20:10:01.388Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Coffre de démarrage 🎀",
+    "body": "+500 GAX, +200 gemmes et +100 XP offerts pour commencer. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "b1eb71161bf0426b0bc9e0e59be3d41f": {
+    "id": "b1eb71161bf0426b0bc9e0e59be3d41f",
+    "createdAt": "2026-11-26T20:10:05.325Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 10 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "925ec51483a5145501b54571999324fb": {
+    "id": "925ec51483a5145501b54571999324fb",
+    "createdAt": "2026-11-26T20:10:18.785Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Battle pass PREMIUM débloqué 👑",
+    "body": "La piste premium est ouverte. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "ebb307d6fdb4ce012a01f96acef96e58": {
+    "id": "ebb307d6fdb4ce012a01f96acef96e58",
+    "createdAt": "2026-11-26T20:10:22.905Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (premium)",
+    "body": "+40 GAX et +30 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "522dec675b69ba37853e2b4aae2ab131": {
+    "id": "522dec675b69ba37853e2b4aae2ab131",
+    "createdAt": "2026-11-26T20:10:26.320Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "b2e5d7ea6d63a1bf1d10f75177485e5d": {
+    "id": "b2e5d7ea6d63a1bf1d10f75177485e5d",
+    "createdAt": "2026-11-26T20:10:43.883Z",
+    "userId": "7d6b3378e42aa34ff9e04fa74c9ee826",
+    "type": "market",
+    "title": "Achat confirmé (démo)",
+    "body": "« Skin « Néon Phantom » » — 180 USD.",
+    "demo": true,
+    "read": false
+  },
+  "083df65d74ac88f805cebe50ef0feea7": {
+    "id": "083df65d74ac88f805cebe50ef0feea7",
+    "createdAt": "2026-11-26T21:15:45.853Z",
+    "userId": "c13be3f63318b20ba05980d14c0bf116",
+    "type": "airdrop",
+    "title": "Airdrop créé",
+    "body": "« Live Test » — pool 50 GAX, 48 h d'ouverture.",
+    "demo": true,
+    "read": false
+  },
+  "3d798d27a8ff5ea1abce6b98e9cf849c": {
+    "id": "3d798d27a8ff5ea1abce6b98e9cf849c",
+    "createdAt": "2026-11-26T21:19:33.854Z",
+    "userId": "d17436d0e05fdaffa7db3e5384c4b488",
+    "type": "airdrop",
+    "title": "Airdrop réclamé",
+    "body": "« Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes.",
+    "demo": true,
+    "read": false
+  },
+  "923e692d2617b963506c5431e93daef3": {
+    "id": "923e692d2617b963506c5431e93daef3",
+    "createdAt": "2026-11-26T21:26:25.503Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x93a9…bd17 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "857928854c81d8a6da686dad33412e4f": {
+    "id": "857928854c81d8a6da686dad33412e4f",
+    "createdAt": "2026-11-26T21:27:01.439Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "1265756f91765570f1e397899f0a2024": {
+    "id": "1265756f91765570f1e397899f0a2024",
+    "createdAt": "2026-11-26T21:27:03.087Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "80f3f12d5487c933f43662b0986ce4b5": {
+    "id": "80f3f12d5487c933f43662b0986ce4b5",
+    "createdAt": "2026-11-26T21:27:11.317Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "airdrop",
+    "title": "Airdrop réclamé",
+    "body": "« Live Test » : +10 GAX, +0 gemmes.",
+    "demo": true,
+    "read": false
+  },
+  "446dc119217b508a5f75a5342d4ffa70": {
+    "id": "446dc119217b508a5f75a5342d4ffa70",
+    "createdAt": "2026-11-26T21:27:16.234Z",
+    "userId": "b4fab55aeb8aa02bb198e8d1b391bb96",
+    "type": "airdrop",
+    "title": "Airdrop réclamé",
+    "body": "« Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes.",
+    "demo": true,
+    "read": false
+  },
+  "4884776188a457279f244bdf4f7252f3": {
+    "id": "4884776188a457279f244bdf4f7252f3",
+    "createdAt": "2026-11-26T22:14:03.283Z",
+    "userId": "a5948c5187f9ab57ca69f8bb7661de9a",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xf094…98d9 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "e0e92006f128e465d7f5df3e0eb7bc02": {
+    "id": "e0e92006f128e465d7f5df3e0eb7bc02",
+    "createdAt": "2026-11-27T22:19:40.937Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xd736…f5f1 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "0233a48b9005d4a6e7a699caef17800e": {
+    "id": "0233a48b9005d4a6e7a699caef17800e",
+    "createdAt": "2026-11-27T22:20:45.719Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "airdrop",
+    "title": "Airdrop réclamé",
+    "body": "« Live Test » : +10 GAX, +0 gemmes.",
+    "demo": true,
+    "read": false
+  },
+  "7c310f409ede2fb2b1f7ecbcb57c01a5": {
+    "id": "7c310f409ede2fb2b1f7ecbcb57c01a5",
+    "createdAt": "2026-11-27T22:20:53.678Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "airdrop",
+    "title": "Airdrop réclamé",
+    "body": "« Airdrop de bienvenue GAX » : +100 GAX, +50 gemmes.",
+    "demo": true,
+    "read": false
+  },
+  "8ab2cab81283fd97c05c84826248a94f": {
+    "id": "8ab2cab81283fd97c05c84826248a94f",
+    "createdAt": "2026-11-27T22:23:33.289Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 25 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "cde567f47831635ca54bdf4e11baa110": {
+    "id": "cde567f47831635ca54bdf4e11baa110",
+    "createdAt": "2026-11-27T22:23:45.030Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "4bedd6c7dc87399434044cf37b3921d2": {
+    "id": "4bedd6c7dc87399434044cf37b3921d2",
+    "createdAt": "2026-11-27T22:23:46.824Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Coffre de démarrage 🎀",
+    "body": "+500 GAX, +200 gemmes et +100 XP offerts pour commencer. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "3473bc5adbd86ad5e2ae8dcbe465e155": {
+    "id": "3473bc5adbd86ad5e2ae8dcbe465e155",
+    "createdAt": "2026-11-27T22:27:16.353Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Battle pass PREMIUM débloqué 👑",
+    "body": "La piste premium est ouverte. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "85b12365d66532cd3cfce952bd7d0aff": {
+    "id": "85b12365d66532cd3cfce952bd7d0aff",
+    "createdAt": "2026-11-27T22:27:19.950Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "fad37fb9aa52d3674eb3e97ed8e53b95": {
+    "id": "fad37fb9aa52d3674eb3e97ed8e53b95",
+    "createdAt": "2026-11-27T22:27:21.894Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (premium)",
+    "body": "+40 GAX et +30 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "95cee537976a03cbc2de68849b76636c": {
+    "id": "95cee537976a03cbc2de68849b76636c",
+    "createdAt": "2026-11-27T22:27:34.139Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "market",
+    "title": "Achat confirmé (démo)",
+    "body": "« Ressource : Cristal d'Ammonium x500 » — 35 USD.",
+    "demo": true,
+    "read": false
+  },
+  "5c14380602270ca2c0e123e473b8ac45": {
+    "id": "5c14380602270ca2c0e123e473b8ac45",
+    "createdAt": "2026-11-27T22:27:36.444Z",
+    "userId": "8e910cde24d04406e744dbd702c539f0",
+    "type": "market",
+    "title": "Achat confirmé (démo)",
+    "body": "« Mâchoir du Dragon (épique) » — 310 USD.",
+    "demo": true,
+    "read": false
+  },
+  "c7800c9df8448c5bf4bc9b7d587a4060": {
+    "id": "c7800c9df8448c5bf4bc9b7d587a4060",
+    "createdAt": "2026-11-27T22:49:53.846Z",
+    "userId": "5492864037143dccfe8bd86836b07fe5",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x9876…b11e sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "0a8e79e8a26c41e2460994541036ff91": {
+    "id": "0a8e79e8a26c41e2460994541036ff91",
+    "createdAt": "2026-11-27T23:16:13.806Z",
+    "userId": "09345c42a97a283c3e09d4d4024d1076",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x71b6…5a32 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "ce3f71f5a6553dbc31626fd981281c85": {
+    "id": "ce3f71f5a6553dbc31626fd981281c85",
+    "createdAt": "2026-11-27T23:17:29.207Z",
+    "userId": "dd664775ba6159237fbcaa8b6b69c7d0",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x1179…05cd sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "b6070625e648deeb4c7251910adacfd3": {
+    "id": "b6070625e648deeb4c7251910adacfd3",
+    "createdAt": "2026-11-28T13:45:16.663Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x0284…feca sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "8acd6a8d9cd582d034f8c49d1ce8a650": {
+    "id": "8acd6a8d9cd582d034f8c49d1ce8a650",
+    "createdAt": "2026-11-28T13:49:53.702Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "f55ff0ceb12158be7fc80e9eb6ce8428": {
+    "id": "f55ff0ceb12158be7fc80e9eb6ce8428",
+    "createdAt": "2026-11-28T13:49:55.589Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards",
+    "title": "Récompense quotidienne ×1 🔥",
+    "body": "+25 GAX et +1 gemmes (streak 1 jour). Démo.",
+    "demo": true,
+    "read": false
+  },
+  "b1472ed06fde5e1d88cf765555623b4e": {
+    "id": "b1472ed06fde5e1d88cf765555623b4e",
+    "createdAt": "2026-11-28T13:49:58.473Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 10 GAX ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "4df135c667f3fb706da0dfa0ba3d08f1": {
+    "id": "4df135c667f3fb706da0dfa0ba3d08f1",
+    "createdAt": "2026-11-28T13:51:10.089Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards",
+    "title": "Coffre de démarrage 🎀",
+    "body": "+500 GAX, +200 gemmes et +100 XP offerts pour commencer. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "7b5678a08a4f0f21ee3739b6f60834a5": {
+    "id": "7b5678a08a4f0f21ee3739b6f60834a5",
+    "createdAt": "2026-11-28T13:51:15.428Z",
+    "userId": "499dbc5cc524d0a31bd573a5140ae89f",
+    "type": "rewards",
+    "title": "Battle pass PREMIUM débloqué 👑",
+    "body": "La piste premium est ouverte. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "655e9b7b80332eb18386fa946f83175d": {
+    "id": "655e9b7b80332eb18386fa946f83175d",
+    "createdAt": "2026-11-28T14:05:42.184Z",
+    "userId": "8b033877dde2b1ec828157fd2a3ee6ea",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x9883…d117 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "42881a0a58e5f30ed6b031e304616d06": {
+    "id": "42881a0a58e5f30ed6b031e304616d06",
+    "createdAt": "2026-11-28T16:04:12.352Z",
+    "userId": "ab4affc8aff536e5e8445f74673cda06",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xecec…5f80 sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "883810cca79d002f66a0611c6f97279b": {
+    "id": "883810cca79d002f66a0611c6f97279b",
+    "createdAt": "2026-11-28T16:40:37.591Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0xf121…9bec sur ethereum.",
+    "demo": true,
+    "read": false
+  },
+  "b3cb5d68e694b964a4fc3486f325f43b": {
+    "id": "b3cb5d68e694b964a4fc3486f325f43b",
+    "createdAt": "2026-11-28T17:13:24.062Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "rewards",
+    "title": "Battle pass — palier 1 (free)",
+    "body": "+15 GAX et +10 gemmes. Démo.",
+    "demo": true,
+    "read": false
+  },
+  "47ff2a97ca882df398ba175b9f76566c": {
+    "id": "47ff2a97ca882df398ba175b9f76566c",
+    "createdAt": "2026-11-28T17:13:27.426Z",
+    "userId": "b247b44b1b66b740948fa3ace6f40f63",
+    "type": "rewards",
+    "title": "Roue de chance 🎡",
+    "body": "Vous avez remporté : 20 gemmes ! Démo.",
+    "demo": true,
+    "read": false
+  },
+  "144debd2fd806f5ca8223c6e9177f42f": {
+    "id": "144debd2fd806f5ca8223c6e9177f42f",
+    "createdAt": "2026-11-28T18:36:24.014Z",
+    "userId": "921bd2434baa25f1650a910b0f8f716a",
+    "type": "wallet",
+    "title": "Wallet créé",
+    "body": "Adresse 0x28f0…6e58 sur ethereum.",
+    "demo": true,
+    "read": false
+  }
+}

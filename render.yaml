@@ -1,0 +1,17 @@
+﻿services:
+  - type: web
+    name: gax
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: false
+    disk:
+      name: gax-data
+      mountPath: /opt/gax-data
+    envVars:
+      - key: GAX_DATA_DIR
+        value: /opt/gax-data
+      - key: NODE_ENV
+        value: production

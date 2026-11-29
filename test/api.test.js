@@ -1,0 +1,414 @@
+"use strict";
+// GAX — Tests d'intégration de l'API (démarre un serveur efféffacé sur port aléatoire).
+const path = require("path");
+const os = require("os");
+const fs = require("fs");
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gax-test-"));
+process.env.GAX_DATA_DIR = tmpDir;
+process.env.PORT = String(45123);
+
+let failures = 0;
+let passes = 0;
+function check(name, cond, extra) {
+  if (cond) { passes++; console.log("  ✅ " + name); }
+  else { failures++; console.log("  ❌ " + name + (extra ? " — " + JSON.stringify(extra) : "")); }
+}
+
+async function req(method, p, body, cookies) {
+  const res = await fetch("http://127.0.0.1:45123/api" + p, {
+    method,
+    headers: { "Content-Type": "application/json", ...(cookies ? { Cookie: cookies } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  const setCookie = res.headers.get("set-cookie") || "";
+  return { status: res.status, data, cookie: setCookie.split(";")[0] };
+}
+
+async function main() {
+  console.log("\nGAX — tests d'API");
+  require("../server.js");
+  await new Promise((r) => setTimeout(r, 900)); // laisse le serveur démarrer
+
+  // healthz
+  const hz = await fetch("http://127.0.0.1:45123/healthz").then((r) => r.json());
+  check("healthz ok", hz.ok === true && hz.demo === true, hz);
+
+  // signup
+  const su = await req("POST", "/auth/signup", { email: "alice@ex.com", username: "alice", password: "superSecret1", country: "FR" });
+  check("signup 201", su.status === 201 && su.data.user?.username === "alice", su);
+  check("pas de fuite passwordHash", su.data.user.passwordHash === undefined);
+  const ck = su.cookie;
+  check("cookie session set", /gax_session=/.test(ck));
+
+  // email dupliqué
+  const dup = await req("POST", "/auth/signup", { email: "alice@ex.com", username: "alice2", password: "superSecret1" });
+  check("email déjà pris -> 409", dup.status === 409, dup);
+
+  // login bon / mauvais
+  const bad = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "wrong" });
+  check("login mauvais mdp -> 401", bad.status === 401, bad);
+  const log = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "superSecret1" });
+  check("login ok", log.status === 200, log);
+  const ck2 = log.cookie || ck;
+
+  // dashboard protégé sans cookie
+  const noAuth = await req("GET", "/dashboard/summary");
+  check("dashboard protégé -> 401", noAuth.status === 401, noAuth);
+  const dash = await req("GET", "/dashboard/summary", undefined, ck2);
+  check("dashboard ok + démo marquée", dash.status === 200 && dash.data.portfolio.demo === true, dash);
+
+  // wallet non-custodial
+  const wnet = await req("GET", "/wallet/networks", undefined, ck2);
+  check("networks démo", wnet.data.networks.every((n) => n.realIntegration === false), wnet);
+  const wcreate = await req("POST", "/wallet/create", { address: "0xabcdef1234567890abcdef1234567890abcdef12", label: "Main", network: "ethereum" }, ck2);
+  check("wallet créé (adresse seule)", wcreate.status === 201 && wcreate.data.wallet.keyStored === false, wcreate);
+  const wid = wcreate.data.wallet.id;
+  const dep = await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: 500 }, ck2);
+  check("dépôt simulé -> solde 500", dep.data.balances?.GAX?.amount === 500, dep);
+  const sendPending = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "0xdeadbeef", amount: 100 }, ck2);
+  check("envoi en attente -> statut pending, solde inchangé", sendPending.data.tx?.status === "pending" && sendPending.data.balances?.GAX?.amount === 500, sendPending);
+  const send = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "0xdeadbeef", amount: 100, instant: true }, ck2);
+  check("envoi confirmé -> solde 400", send.data.tx?.status === "confirmed" && send.data.balances?.GAX?.amount === 400, send);
+
+  // 2FA
+  const en = await req("POST", "/auth/2fa/enable", {}, ck2);
+  check("2FA provisioning (secret + otpauth)", en.data.provisioning?.otpauth?.startsWith("otpauth://"), en);
+  const { totp } = require("../lib/security");
+  const code = totp(en.data.provisioning.secret);
+  const cf = await req("POST", "/auth/2fa/confirm", { code }, ck2);
+  check("2FA confirmée", cf.status === 200, cf);
+  const log2 = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "superSecret1" });
+  check("login demande 2FA", log2.data.twoFactorRequired === true, log2);
+  const bad2fa = await req("POST", "/auth/2fa/verify", { userId: log2.data.userId, code: "000000" });
+  check("2FA code faux -> 401", bad2fa.status === 401, bad2fa);
+  const good2fa = await req("POST", "/auth/2fa/verify", { userId: log2.data.userId, code: totp(en.data.provisioning.secret) });
+  check("2FA code bon -> session", good2fa.status === 200 && /gax_session=/.test(good2fa.cookie), good2fa);
+
+  // Game Hub
+  const games = await req("GET", "/games", undefined, ck2);
+  check("bibliothèque de jeux (6)", games.data.games?.length >= 6, games);
+  const f = await req("GET", "/games?genre=MMORPG", undefined, ck2);
+  check("filtre genre MMORPG", f.data.games.every((g) => g.genre === "MMORPG"), f);
+  const conn = await req("POST", "/games/g_axion/connect", { method: "oauth" }, ck2);
+  check("connexion jeu (démo marquée)", conn.data.connection?.demo === true, conn);
+  const sync = await req("POST", "/games/g_axion/sync", {}, ck2);
+  check("sync démo avec valuation", sync.data.valuation?.totalUsd > 0 && sync.data.simulated === true, sync);
+  // récompenses créditées au wallet
+  const d2 = await req("GET", "/dashboard/summary", undefined, ck2);
+  check("récompenses de jeu créditées", d2.data.portfolio.games.byGame.some((g) => g.valueUsd > 0), d2.data.portfolio.games);
+
+  // marketplace
+  const mk = await req("GET", "/market", undefined, ck2);
+  check("marché seed (5)", mk.data.items?.length >= 5, mk);
+  // Article abordable (35 $) -> achat réussi + solde déduit
+  const buy = await req("POST", "/market/m4/buy", { payment: "GAX" }, ck2);
+  check("achat simulé (m4) + solde déduit", buy.status === 200 && buy.data.purchase?.tx?.direction === "out" && buy.data.purchase?.tx?.type === "market_buy", buy);
+  // Article trop cher (180 $) -> rejet propre solde insuffisant (comportement sécurisé)
+  const tooExpensive = await req("POST", "/market/m2/buy", { payment: "GAX" }, ck2);
+  check("achat insolvable rejeté -> 400 insufficient_funds", tooExpensive.status === 400 && tooExpensive.data.error === "insufficient_funds", tooExpensive);
+  const offer = await req("POST", "/market/offer", { name: "Ma Épique Lame", priceUsd: 120, category: "item", rarity: "epic" }, ck2);
+  check("offre publiée", offer.status === 201 && offer.data.offer?.owner === "alice", offer);
+
+  // ---------- Trading (données réelles + repli simulé, swap, ordres limites) ----------
+  const prices = await req("GET", "/trade/prices");
+  check("citations : GAX présent + tous prix valides", prices.data.quotes?.length >= 5 && prices.data.quotes.some((q) => q.symbol === "GAX") && prices.data.quotes.every((q) => q.price > 0), prices.data.quotes?.slice(0, 3));
+
+  const tstat = await req("GET", "/trade/status");
+  check("statut flux (mode live/replay/offline)", ["live", "replay", "offline"].includes(tstat.data.mode), tstat.data);
+
+  const ttop = await req("GET", "/trade/top?limit=10");
+  check("top mondial (réel ou repli simulé, prix valides)", ttop.data.coins?.length >= 1 && ttop.data.coins.every((c) => c.price > 0), ttop.data.coins?.slice(0, 2));
+
+  const tkl = await req("GET", "/trade/klines?symbol=BTC&interval=1h&limit=24");
+  check("klines BTC (réelles ou simulées)", Array.isArray(tkl.data.candles) && tkl.data.candles.length >= 10 && tkl.data.candles[0].o > 0, tkl.data.candles?.slice(0, 1));
+
+  const tdp = await req("GET", "/trade/depth?symbol=ETH");
+  check("carnet de profondeur ETH (réel ou repli)", tdp.status === 200 && typeof tdp.data.symbol === "string", tdp.data.note || "ok");
+
+  const tgl = await req("GET", "/trade/global");
+  check("stats globales (réelles ou en attente)", tgl.status === 200, tgl.data);
+
+  await req("POST", "/wallet/deposit", { walletId: wid, symbol: "USDT", amount: 500 }, ck2);
+  await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: 100 }, ck2);
+  const swap = await req("POST", "/trade/swap", { from: "USDT", to: "ETH", amount: 50 }, ck2);
+  check("swap USDT→ETH (démo)", swap.status === 200 && swap.data.conversion?.out > 0 && swap.data.demo === true, swap);
+
+  const liveGax = prices.data.quotes.find((x) => x.symbol === "GAX").price;
+  const order = await req("POST", "/trade/orders", { side: "buy", symbol: "GAX", amount: 10, limitPrice: liveGax * 1.5 }, ck2);
+  check("ordre limite placé (open)", order.status === 201 && order.data.order?.status === "open", order);
+  await new Promise((r) => setTimeout(r, 6500)); // attend le tick de prix (5 s)
+  const orders = await req("GET", "/trade/orders", undefined, ck2);
+  const ord = orders.data.orders.find((o) => o.id === order.data.order.id);
+  check("ordre rempli au tick de prix", ord?.status === "filled", ord);
+  const wAfter = await req("GET", "/wallet", undefined, ck2);
+  const gaxBal = wAfter.data.wallets.find((w) => w.id === wid).balances.GAX?.amount || 0;
+  check("GAX crédité après ordre (100 + ~10)", gaxBal > 105, gaxBal);
+
+  // ---------- Récompenses : quotidien, roue, battle pass, minage ----------
+  const daily1 = await req("POST", "/rewards/daily", {}, ck2);
+  check("récompense quotidienne réclamée", daily1.status === 200 && (daily1.data.daily?.streak >= 1), daily1);
+  const daily2 = await req("POST", "/rewards/daily", {}, ck2);
+  check("quotidien déjà réclamé -> 409", daily2.status === 409, daily2);
+
+  const spin1 = await req("POST", "/rewards/wheel/spin", {}, ck2);
+  check("roue de chance : prix + angle", spin1.status === 200 && typeof spin1.data.prize?.label === "string" && spin1.data.angle != null, spin1);
+  const spin2 = await req("POST", "/rewards/wheel/spin", {}, ck2);
+  check("roue en cooldown -> 409", spin2.status === 409, spin2);
+
+  const bp0 = await req("POST", "/rewards/battlepass/claim", { tier: 0, track: "free" }, ck2);
+  check("battle pass palier 1 (free)", bp0.status === 200, bp0);
+  const bp1 = await req("POST", "/rewards/battlepass/claim", { tier: 0, track: "free" }, ck2);
+  check("palier déjà réclamé -> 409", bp1.status === 409, bp1);
+  const bp2 = await req("POST", "/rewards/battlepass/claim", { tier: 9, track: "free" }, ck2);
+  check("palier verrouillé -> 403", bp2.status === 403, bp2);
+  const bp3 = await req("POST", "/rewards/battlepass/claim", { tier: 1, track: "premium" }, ck2);
+  check("piste premium verrouillée -> 403", bp3.status === 403, bp3);
+
+  const m1 = await req("POST", "/rewards/mining/start", { rigId: "eco" }, ck2);
+  check("minage rig Éco démarré (1/3)", m1.status === 201 && m1.data.active === 1 && m1.data.slotsLeft === 2, m1);
+  const m2 = await req("POST", "/rewards/mining/claim", {}, ck2);
+  check("minage pas encore prêt -> 400", m2.status === 400, m2);
+
+  // ---------- DeFi : staking / lending / borrowing ----------
+  const dfs = await req("GET", "/defi/services", undefined, ck2);
+  check("4 services DeFi (démo)", dfs.data.services?.length === 4 && dfs.data.demo === true, dfs);
+  const stake = await req("POST", "/defi/stake/open", { amount: 50 }, ck2);
+  check("staking GAX (50) ouvert", stake.status === 201 && stake.data.position?.type === "staking", stake);
+  const close = await req("POST", "/defi/stake/close", { positionId: stake.data.position.id }, ck2);
+  check("clôture staking (retrait + intérêts)", close.status === 200 && close.data.closed === true, close);
+
+  const rsum = await req("GET", "/rewards/summary", undefined, ck2);
+  check("résumé récompenses agrégé (XP gagné)", rsum.data.xp > 0 && rsum.data.daily && rsum.data.wheel && rsum.data.mining && rsum.data.battlepass && rsum.data.starterGift, rsum);
+
+  // Coffret de démarrage (commencer sans rien)
+  const gift0 = await req("GET", "/rewards/gift", undefined, ck2);
+  check("coffret dispo avant réclamation", gift0.data.claimed === false && gift0.data.rewards?.gax > 0, gift0);
+  const gift = await req("POST", "/rewards/gift/claim", {}, ck2);
+  check("coffret réclamé (GAX + gemmes + XP)", gift.status === 200, gift);
+  const giftAgain = await req("POST", "/rewards/gift/claim", {}, ck2);
+  check("coffret déjà réclamé -> 409", giftAgain.status === 409, giftAgain);
+
+  // ---------- Plateformes de connexion (Phase 4) ----------
+  const ip0 = await req("GET", "/integrations", undefined, ck2);
+  check("4 plateformes (steam/epic/rockstar/wizard)", ip0.data.platforms?.length === 4 && ip0.data.platforms.every((p) => !p.connected), ip0.data.platforms?.map((p) => p.id));
+
+  const iRock = await req("POST", "/integrations/rockstar/link", { username: "GhostRider", notes: "GTA Online depuis 2021" }, ck2);
+  check("liaison manuelle Rockstar (201)", iRock.status === 201 && iRock.data.conn?.platform === "rockstar", iRock);
+  const iRockBad = await req("POST", "/integrations/rockstar/link", { username: "" }, ck2);
+  check("Rockstar sans pseudo -> 400", iRockBad.status === 400, iRockBad);
+  const iRockDup = await req("POST", "/integrations/rockstar/link", { username: "AutrePseudo" }, ck2);
+  check("re-liaison Rockstar remplace (pas dupliqué)", iRockDup.status === 201, iRockDup);
+
+  const iWiz = await req("POST", "/integrations/wizard/link", { username: "Aelric_of_Emerald" }, ck2);
+  check("liaison manuelle Wizard101 (201)", iWiz.status === 201 && iWiz.data.conn?.platform === "wizard", iWiz);
+
+  const iStBad = await req("POST", "/integrations/steam/connect", { apiKey: "fauxkey123", steamId64: "76561198000000000" }, ck2);
+  const iStRejected = [400, 502].includes(iStBad.status) && ["invalid_key", "bad_params", "steam_unavailable", "steam_error", "steam_notfound"].includes(iStBad.data.error);
+  check("Steam clé invalide rejeté proprement (API réelle)", iStRejected, iStBad.data.error || iStBad.status);
+  const iStBadId = await req("POST", "/integrations/steam/connect", { apiKey: "clé", steamId64: "abc" }, ck2);
+  check("SteamID64 invalide -> 400", iStBadId.status === 400 && iStBadId.data.error === "bad_steamid", iStBadId.data.error || iStBadId.status);
+  const iStNoKey = await req("POST", "/integrations/steam/connect", { steamId64: "76561198000000000" }, ck2);
+  check("Steam sans clé -> 400", iStNoKey.status === 400, iStNoKey.status);
+
+  const iEp = await req("POST", "/integrations/epic/connect", { clientId: "x", clientSecret: "y", code: "z" }, ck2);
+  check("Epic OAuth2 échec propre (400 réel ou 502 injoignable)", (iEp.status === 400 && iEp.data.error === "epic_auth_failed") || (iEp.status === 502 && iEp.data.error === "epic_unavailable"), iEp.data.error || iEp.status);
+
+  const i1 = await req("GET", "/integrations", undefined, ck2);
+  const rockP = i1.data.platforms.find((p) => p.id === "rockstar");
+  const wizP = i1.data.platforms.find((p) => p.id === "wizard");
+  check("Rockstar + Wizard101 connectés (mode manual)", rockP.connected === true && rockP.data.mode === "manual" && wizP.connected === true, i1.data.platforms.map((p) => p.id + ":" + p.connected));
+
+  const i2 = await req("POST", "/integrations/rockstar/disconnect", {}, ck2);
+  check("révocation Rockstar", i2.data.disconnected === true, i2);
+  const i3 = await req("GET", "/integrations", undefined, ck2);
+  check("Rockstar déconnecté après révocation", i3.data.platforms.find((p) => p.id === "rockstar").connected === false, i3.data.platforms.map((p) => p.id + ":" + p.connected));
+  const i4 = await req("GET", "/integrations/wizard", undefined, ck2);
+  check("fiche Wizard101", i4.data.platform?.id === "wizard" && i4.data.platform.connected === true, i4.data.platform?.id);
+  const i5 = await req("GET", "/integrations/steam/library", undefined, ck2);
+  check("bibliothèque Steam sans connexion -> 409", i5.status === 409, i5.status);
+  const i6 = await req("GET", "/integrations", undefined);
+  check("/integrations protégé -> 401", i6.status === 401, i6);
+
+  // reset password
+  // ---------- Airdrop (Phase 6) ----------
+  const a0 = await req("GET", "/airdrops", undefined, ck2);
+  check("liste airdrops (campagne de bienvenue seedée)", a0.status === 200 && a0.data.campaigns?.length >= 1, a0.data.campaigns?.length);
+  const a1 = await req("GET", "/airdrops/summary", undefined, ck2);
+  check("résumé airdrop (campagnes + myClaims vides)", a1.status === 200 && a1.data.totalClaimedGax === 0, a1.data.campaigns?.length);
+  const a2 = await req("POST", "/airdrops", { name: "Test Campagne", gaxPerClaim: 20, gemsPerClaim: 5, claimsTarget: 3, hoursOpen: 1 }, ck2);
+  check("création campagne (201 + pool=60)", a2.status === 201 && a2.data.campaign?.pool === 60, a2.data.campaign?.pool);
+  const a3 = await req("POST", "/airdrops", { name: "x", gaxPerClaim: 999999 }, ck2);
+  check("création au-dessus du plafond part -> 400", a3.status === 400, a3.status);
+  const aid = a2.data.campaign.id;
+  const a4 = await req("POST", "/airdrops/" + aid + "/claim", {}, ck2);
+  check("réclamation (201 + gax=20 + gemmes=5)", a4.status === 201 && a4.data.gax === 20 && a4.data.gems === 5, a4.data);
+  const a5 = await req("POST", "/airdrops/" + aid + "/claim", {}, ck2);
+  check("double réclamation -> 409 already_claimed", a5.status === 409 && a5.data.error === "already_claimed", a5.data.error || a5.status);
+  const a6 = await req("POST", "/airdrops/aaaa/claim", {}, ck2);
+  check("campagne inconnue -> 404", a6.status === 404, a6.status);
+  const a7 = await req("GET", "/airdrops", undefined, ck2);
+  const camp = a7.data.campaigns.find((c) => c.id === aid);
+  check("pool décrémenté après réclamation (40 restants)", camp?.remaining === 40 && camp?.claimedCount === 1, camp?.remaining);
+  const a8 = await req("GET", "/airdrops/summary", undefined, ck2);
+  check("historique + totaux après réclamation", a8.data.myClaims.length === 1 && a8.data.totalClaimedGax === 20, a8.data.myClaims?.length);
+  const a9 = await req("GET", "/airdrops/" + aid, undefined, ck2);
+  check("fiche airdrop (alreadyClaimed true)", a9.data.alreadyClaimed === true, a9.data.alreadyClaimed);
+  const a10 = await req("GET", "/airdrops", undefined);
+  check("airdrops protégé -> 401", a10.status === 401, a10.status);
+
+  // ---------- Engagement social & Mega Airdrop GXC (Phase 7) ----------
+  const e0 = await req("GET", "/engagement", undefined, ck2);
+  check("engagement résumé (7 réseaux + fairplay + paliers)", e0.status === 200 && e0.data.networks?.length === 7 && e0.data.my?.tiers?.length === 6 && e0.data.fairplay?.maxDaily === 5, e0.data.networks?.length);
+  check("engagement : 0 point au départ", e0.data.my.totalPoints === 0 && e0.data.my.streak === 0, e0.data.my);
+  const eNoAuth = await req("GET", "/engagement");
+  check("engagement protégé -> 401", eNoAuth.status === 401, eNoAuth.status);
+
+  const emega = await req("GET", "/airdrops/ad_mega", undefined, ck2);
+  check("campagne Mega GXC seedée (pool 100k, minPoints 20)", emega.status === 200 && emega.data.campaign?.pool === 100000 && emega.data.campaign?.criteria?.minPoints === 20, emega.data.campaign?.criteria);
+  check("Mega non éligible sans points d'engagement", emega.data.eligibility?.ok === false && emega.data.eligibility?.problems?.length >= 1, emega.data.eligibility);
+  const eClaimEarly = await req("POST", "/airdrops/ad_mega/claim", {}, ck2);
+  check("claim Mega avant 20 pts -> 403 not_eligible", eClaimEarly.status === 403 && eClaimEarly.data.error === "not_eligible", eClaimEarly.data.error || eClaimEarly.status);
+
+  const ev1 = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://x.com/gax/status/123" }, ck2);
+  check("publication X vérifiée (201, +10 pts + bonus série 2 = 12)", ev1.status === 201 && ev1.data.points === 12 && ev1.data.totalPoints === 12, ev1.data);
+  const ev2 = await req("POST", "/engagement/verify", { network: "x" }, ck2);
+  check("double post même réseau/même jour -> 409 same_day (fairplay)", ev2.status === 409 && ev2.data.error === "same_day", ev2.data.error || ev2.status);
+  const ev3 = await req("POST", "/engagement/verify", { network: "facebook", postUrl: "https://x.com/gax/status/999" }, ck2);
+  check("lien X sur Facebook -> 400 url_mismatch (fairplay)", ev3.status === 400 && ev3.data.error === "url_mismatch", ev3.data.error || ev3.status);
+  const ev4 = await req("POST", "/engagement/verify", { network: "facebook" }, ck2);
+  check("publication sans lien (201, +5 pts, aucun bonus)", ev4.status === 201 && ev4.data.points === 5 && ev4.data.totalPoints === 17, ev4.data);
+  const ev5 = await req("POST", "/engagement/verify", { network: "instagram" }, ck2);
+  check("troisième réseau du jour (total 22 pts)", ev5.status === 201 && ev5.data.totalPoints === 22 && ev5.data.dayCount === 3, ev5.data);
+  const evBad = await req("POST", "/engagement/verify", { network: "myspace" }, ck2);
+  check("réseau inconnu -> 400 bad_network", evBad.status === 400 && evBad.data.error === "bad_network", evBad.data.error || evBad.status);
+
+  const eT1 = await req("POST", "/engagement/claim-tier/1", {}, ck2);
+  check("palier 1 atteint (20 pts) -> 201 (+100 GAX)", eT1.status === 201 && eT1.data.tier?.reward?.gax === 100, eT1.data.tier?.name);
+  const eT1b = await req("POST", "/engagement/claim-tier/1", {}, ck2);
+  check("re-claim palier 1 -> 409 already", eT1b.status === 409 && eT1b.data.error === "already", eT1b.data.error || eT1b.status);
+  const eT6 = await req("POST", "/engagement/claim-tier/6", {}, ck2);
+  check("palier 6 hors portée -> 403 not_reached", eT6.status === 403 && eT6.data.error === "not_reached", eT6.data.error || eT6.status);
+
+  const eLead = await req("GET", "/engagement", undefined, ck2);
+  check("classement : alice n°1 (22 pts sur 7 jours)", eLead.data.leaderboard?.[0]?.username === "alice" && eLead.data.leaderboard[0].weekPoints === 22, eLead.data.leaderboard?.[0]);
+
+  const eMegaClaim = await req("POST", "/airdrops/ad_mega/claim", {}, ck2);
+  check("claim Mega GXC après 22 pts (201, +200 GAX +100 gemmes)", eMegaClaim.status === 201 && eMegaClaim.data.gax === 200 && eMegaClaim.data.gems === 100, eMegaClaim.data);
+  const eMegaRe = await req("POST", "/airdrops/ad_mega/claim", {}, ck2);
+  check("double claim Mega -> 409 already_claimed", eMegaRe.status === 409, eMegaRe.status);
+  const eMegaList = await req("GET", "/airdrops", undefined, ck2);
+  check("pool Mega décrémenté (99 800 restants)", eMegaList.data.campaigns.find((c) => c.id === "ad_mega")?.remaining === 99800, eMegaList.data.campaigns.find((c) => c.id === "ad_mega")?.remaining);
+
+  // ---------- Activité & décote d'inactivité (Phase 8) ----------
+  const actNoAuth = await req("GET", "/activity");
+  check("activité protégé -> 401", actNoAuth.status === 401, actNoAuth.status);
+
+  const act0 = await req("GET", "/activity", undefined, ck2);
+  check("activité initiale (aucune décote, règle 2%/j max 30 %)", act0.status === 200 && act0.data.decayApplied === null && act0.data.rules?.perDayPct === 2 && act0.data.rules?.maxPct === 30 && act0.data.idleDaysSinceLastActivity === 0, act0.data.rules);
+  check("scénarios hypothétiques (3/7/14/30 j)", act0.data.hypotheticals?.length === 4 && act0.data.hypotheticals[3].pct === 0.3, act0.data.hypotheticals);
+
+  const wBefore = await req("GET", "/wallet", undefined, ck2);
+  const gaxBefore = (wBefore.data.wallets || []).reduce((s, w) => s + ((w.balances?.GAX?.amount) || 0), 0);
+  check("solde GAX avant décote > 0 (matérialise un gain à défendre)", gaxBefore > 0, gaxBefore);
+
+  const sim1 = await req("POST", "/activity/simulate-inactivity", { days: 3 }, ck2);
+  check("simulation inactivité 3 j (201)", sim1.status === 201 && sim1.data.simulatedDays === 3, sim1.data);
+  const act1 = await req("GET", "/activity", undefined, ck2);
+  const exp1 = gaxBefore * 0.06;
+  check("décote 3 j -> 6 % appliquée (différée + ancre reset)", act1.data.decayApplied?.applied === true && act1.data.decayApplied.days === 3 && act1.data.decayApplied.pct === 0.06 && Math.abs(act1.data.decayApplied.gax - exp1) < exp1 * 0.01 + 0.001 && act1.data.idleDaysSinceLastActivity === 0, act1.data.decayApplied);
+  const wAfter1 = await req("GET", "/wallet", undefined, ck2);
+  const gaxAfter1 = (wAfter1.data.wallets || []).reduce((s, w) => s + ((w.balances?.GAX?.amount) || 0), 0);
+  check("solde GAX réduit d'environ 6 %", gaxAfter1 < gaxBefore && Math.abs(gaxAfter1 - gaxBefore * 0.94) < gaxBefore * 0.01 + 0.001, gaxAfter1);
+  const decayTxs = (wAfter1.data.wallets || []).flatMap((w) => (w.transactions || []).filter((t) => t.type === "inactivity_decay"));
+  check("décote tracée en transaction wallet (inactivity_decay, sortante)", decayTxs.length >= 1 && decayTxs[0].direction === "out" && decayTxs[0].status === "confirmed", decayTxs.length);
+
+  const sim2 = await req("POST", "/activity/simulate-inactivity", { days: 20 }, ck2);
+  const act2 = await req("GET", "/activity", undefined, ck2);
+  const exp2 = gaxAfter1 * 0.30;
+  check("décote 20 j -> plafond 30 % appliqué", act2.data.decayApplied?.applied === true && act2.data.decayApplied.days === 20 && act2.data.decayApplied.pct === 0.3 && Math.abs(act2.data.decayApplied.gax - exp2) < exp2 * 0.01 + 0.001, act2.data.decayApplied);
+
+  const dashAct = await req("GET", "/dashboard/summary", undefined, ck2);
+  check("dashboard expose l'état d'activité + dernière décote", dashAct.data.activity?.rules?.maxPct === 30 && typeof dashAct.data.activity.totalGax === "number", dashAct.data.activity);
+
+  // ---------- Moteur d'analyse marché mondial (Phase 9) ----------
+  const an0 = await req("GET", "/analysis");
+  check("analyse : méthode 5 piliers (30/25/15/15/15)", an0.status === 200 && an0.data.method?.pillars?.length === 5 && an0.data.method.formula?.includes("30"), an0.data.method?.pillars?.map((p) => p.weight));
+  check("analyse : régime calculé (risk-on/off/neutre/indéterminé)", ["risk-on", "risk-off", "neutre", "indéterminé"].includes(an0.data.regime?.regime), an0.data.regime?.regime);
+  check("analyse : 8 secteurs + 8 événements géopolitiques", an0.data.sectors?.length === 8 && an0.data.events?.length === 8 && an0.data.events.every((e) => Array.isArray(e.sectors)), [an0.data.sectors?.length, an0.data.events?.length]);
+  check("analyse : 4 buckets de suggestions (raisons chiffrées)", ["opportunities", "momentum", "watch", "avoid"].every((k) => Array.isArray(an0.data.suggestions?.[k])), Object.keys(an0.data.suggestions || {}));
+  check("analyse : top scoré (scores 0-100, verdict + secteur)", an0.data.top?.length >= 10 && an0.data.top.every((r) => Number.isFinite(r.score.score) && r.score.score >= 0 && r.score.score <= 100 && !!r.score.sector), an0.data.top?.length);
+  const anTop = an0.data.top || [];
+  const anBtc = anTop.find((r) => r.symbol === "BTC") || anTop[0];
+  check("analyse : fiche suggestion cohérente (symbole + raison ≥ 1)", (() => {
+    const all = [an0.data.suggestions.opportunities, an0.data.suggestions.momentum, an0.data.suggestions.watch, an0.data.suggestions.avoid].flat();
+    return all.length ? all.every((s) => s.symbol && Array.isArray(s.reasons) && s.reasons.length >= 1 && Number.isFinite(s.score)) : true;
+  })(), an0.data.suggestions.momentum?.[0]?.reasons);
+  const anSym = anBtc?.symbol;
+  const an1 = await req("GET", "/analysis/asset/" + anSym);
+  check("fiche asset (" + anSym + ") : score 0-100 + piliers + décomposition", an1.status === 200 && Number.isFinite(an1.data.score.score) && an1.data.score.parts && Object.keys(an1.data.score.parts).length === 5, an1.data.score?.score);
+  const an2 = await req("GET", "/analysis/asset/ZZZZ");
+  check("asset inconnu -> 404 unknown_asset", an2.status === 404 && an2.data.error === "unknown_asset", an2.data.error || an2.status);
+  const an3 = await req("GET", "/trade/top?limit=250");
+  check("top étendu à 250 (limit accepté)", an3.status === 200 && an3.data.coins.length <= 250, an3.data.coins?.length);
+
+  // ---------- Preuves & conversion GAX (Phase 5) ----------
+  const imgPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="; // 1x1 PNG
+  const p0 = await req("GET", "/proofs/summary", undefined, ck2);
+  check("résumé preuves (plafonds exposés)", p0.status === 200 && p0.data.dailyMax >= 1 && p0.data.maxUsdPerProof >= 1, p0.data.dailyMax);
+  const pNoImg = await req("POST", "/proofs", { platform: "rockstar", amount: 100, usdValue: 50 }, ck2);
+  check("preuve sans image -> 400", pNoImg.status === 400 && pNoImg.data.error === "image_required", pNoImg.data.error || pNoImg.status);
+  const pBadImg = await req("POST", "/proofs", { platform: "rockstar", amount: 100, usdValue: 50, image: Buffer.from("pas une image").toString("base64") }, ck2);
+  check("preuve image invalide (signature) -> 400", pBadImg.status === 400 && pBadImg.data.error === "bad_image", pBadImg.data.error || pBadImg.status);
+  const pCap = await req("POST", "/proofs", { platform: "rockstar", amount: 1e9, usdValue: 100000, image: "data:image/png;base64," + imgPng }, ck2);
+  check("preuve au-dessus du plafond USD -> 400 usd_cap", pCap.status === 400 && pCap.data.error === "usd_cap", pCap.data.error || pCap.status);
+  const p1 = await req("POST", "/proofs", { platform: "rockstar", currency: "GTA$", amount: 250000, usdValue: 120, notes: "écran trésorerie GTA", image: "data:image/png;base64," + imgPng }, ck2);
+  check("preuve déposée (201 + sha256 + fichier)", p1.status === 201 && p1.data.proof?.sha256?.length === 64 && p1.data.proof?.status === "pending", p1.data.proof?.id);
+  const pid = p1.data.proof.id;
+  const pImgRes = await fetch("http://127.0.0.1:45123/api/proofs/" + pid + "/img", { headers: { Cookie: ck2 } });
+  const pImgBuf = Buffer.from(await pImgRes.arrayBuffer());
+  check("lecture preuve (image servie + signature PNG)", pImgRes.status === 200 && pImgRes.headers.get("content-type") === "image/png" && pImgBuf.length > 0, pImgRes.status);
+  const pList = await req("GET", "/proofs", undefined, ck2);
+  const pRow = pList.data.proofs.find((x) => x.id === pid);
+  check("intégrité re-vérifiée (sha256 ok)", pRow?.integrityStatus === "ok", pRow?.integrityStatus);
+  const pConv = await req("POST", "/proofs/" + pid + "/convert", {}, ck2);
+  check("conversion en GAX (tx + montant)", pConv.status === 200 && pConv.data.tx?.amount > 0 && pConv.data.proof?.status === "converted", pConv.data.proof?.status);
+  const pConv2 = await req("POST", "/proofs/" + pid + "/convert", {}, ck2);
+  check("re-conversion -> 409", pConv2.status === 409, pConv2.status);
+  const pW = await req("GET", "/wallet", undefined, ck2);
+  const pWaxBal = pW.data.wallets[0]?.balances?.GAX?.amount || 0;
+  check("GAX crédité au wallet après conversion", pWaxBal > 0, pWaxBal);
+  const pOther = await req("GET", "/proofs/px_0000000000/img", undefined, ck2);
+  check("preuve d'autre utilisateur -> 404 (possession)", pOther.status === 404, pOther.status);
+  const pSum = await req("GET", "/proofs/summary", undefined, ck2);
+  check("résumé post-conversion (1 converti)", pSum.data.total === 1 && pSum.data.convertedUsd === 120, pSum.data);
+  // Durcissement : nouveaux headers de sécurité
+  const hr2 = await fetch("http://127.0.0.1:45123/healthz");
+  const csp = hr2.headers.get("content-security-policy") || "";
+  check("CSP resserrée (frame-ancestors 'none')", csp.includes("frame-ancestors 'none'") && csp.includes("object-src 'none'"), csp.slice(0, 80));
+  check("COOP/CORP présents", !!hr2.headers.get("cross-origin-opener-policy") && !!hr2.headers.get("cross-origin-resource-policy"), {});
+  check("HSTS absent en http (comportement conditionnel)", !hr2.headers.get("strict-transport-security"), {});
+
+  // reset password
+  const rs = await req("POST", "/auth/reset", { email: "alice@ex.com" });
+  check("reset code généré (démo)", rs.data.code?.length === 6, rs);
+  const ra = await req("POST", "/auth/reset/apply", { taskId: rs.data.taskId, code: rs.data.code, newPassword: "anotherSecret9" });
+  check("reset appliqué", ra.status === 200, ra);
+  const log3 = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "anotherSecret9" });
+  check("login avec nouveau mdp (2FA encore active)", log3.status === 200 && log3.data.twoFactorRequired === true, log3);
+
+  // sécurité : en-têtes
+  const hr = await fetch("http://127.0.0.1:45123/healthz");
+  check("header CSP présent", !!hr.headers.get("content-security-policy"), hr.headers.get("content-security-policy"));
+  check("header X-Content-Type-Options", hr.headers.get("x-content-type-options") === "nosniff");
+
+  // seed jamais présent dans les réponses API
+  check("aucun mot de passe/hash exposé", !JSON.stringify(games.data).includes("passwordHash"));
+
+  console.log(`\nRésultat : ${passes} OK, ${failures} échecs.`);
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  process.exit(failures ? 1 : 0);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

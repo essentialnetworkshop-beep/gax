@@ -1,0 +1,63 @@
+{
+  "m1": {
+    "id": "m1",
+    "game": "g_axion",
+    "name": "Épée du Vortex (mythique)",
+    "category": "item",
+    "rarity": "mythic",
+    "priceUsd": 1240,
+    "owner": "GAX Official",
+    "demo": true,
+    "description": "Objet de démonstration — aucun actif réel n'est transféré."
+  },
+  "m2": {
+    "id": "m2",
+    "game": "g_axion",
+    "name": "Skin « Néon Phantom »",
+    "category": "skin",
+    "rarity": "epic",
+    "priceUsd": 180,
+    "owner": "aeygea",
+    "demo": true,
+    "description": "Skin de démonstration.",
+    "soldAt": "2026-11-26T20:10:43.858Z",
+    "soldTo": "7d6b3378e42aa34ff9e04fa74c9ee826"
+  },
+  "m3": {
+    "id": "m3",
+    "game": "g_mythforge",
+    "name": "Créature : Aigle de Lave (léend.)",
+    "category": "collection",
+    "rarity": "legendary",
+    "priceUsd": 640,
+    "owner": "GAX Official",
+    "demo": true,
+    "description": "Collection de démonstration."
+  },
+  "m4": {
+    "id": "m4",
+    "game": "g_nexara",
+    "name": "Ressource : Cristal d'Ammonium x500",
+    "category": "currency",
+    "rarity": "uncommon",
+    "priceUsd": 35,
+    "owner": "HEUZAHGE",
+    "demo": true,
+    "description": "Monnaie de démonstration.",
+    "soldAt": "2026-11-27T22:27:34.119Z",
+    "soldTo": "8e910cde24d04406e744dbd702c539f0"
+  },
+  "m5": {
+    "id": "m5",
+    "game": "g_mythforge",
+    "name": "Mâchoir du Dragon (épique)",
+    "category": "item",
+    "rarity": "epic",
+    "priceUsd": 310,
+    "owner": "HEUZAHGE",
+    "demo": true,
+    "description": "Objet de démonstration.",
+    "soldAt": "2026-11-27T22:27:36.423Z",
+    "soldTo": "8e910cde24d04406e744dbd702c539f0"
+  }
+}

@@ -1,0 +1,174 @@
+/* ============================================================
+   GAX — Phase 11 : thème NÉON PREMIUM (fidèle aux maquettes)
+   Dark profond indigo + néons violet/cyan/magenta, cartes
+   glassy arrondies, gros chiffres, CTA jaunes, orbes 3D.
+   Chargée EN DERNIER : surcharge styles.css/2/3 sans casser
+   le layout (couche purement visuelle).
+   ============================================================ */
+
+/* ---------- 1) Palette (surcharge des variables) ---------- */
+:root{
+  --bg:#05030d;
+  --bg-2:#0a0618;
+  --panel:#100a20;
+  --panel-2:#171030;
+  --line:rgba(139,92,246,.14);
+  --line-2:rgba(139,92,246,.30);
+  --text:#eef0ff;
+  --muted:#9d9ac0;
+  --dim:#635f86;
+  --accent:#8b5cf6;          /* violet néon */
+  --accent-2:#22d3ee;       /* cyan néon */
+  --accent-glow:rgba(139,92,246,.35);
+  --neon-magenta:#e254ff;
+  --neon-gold:#ffd11a;
+  --danger:#ff5d6c;
+  --warn:#ffb03a;
+  --ok:#2ee6a6;
+  --info:#22d3ee;
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow:0 14px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(139,92,246,.08);
+}
+
+/* ---------- 2) Fond multi-néon + orbes 3D flottantes ---------- */
+body{
+  background:
+    radial-gradient(900px 600px at 12% -5%, rgba(139,92,246,.20), transparent 60%),
+    radial-gradient(800px 560px at 95% 12%, rgba(34,211,238,.13), transparent 60%),
+    radial-gradient(1000px 700px at 60% 110%, rgba(226,84,255,.12), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body::before,
+body::after{
+  content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;
+  filter:blur(46px);opacity:.55;animation:orbFloat 14s ease-in-out infinite alternate;
+}
+body::before{
+  width:340px;height:340px;left:-90px;top:22%;
+  background:conic-gradient(from 40deg at 50% 42%, #2a1465, #8b5cf6 30%, #e254ff 55%, #100a20 80%, #2a1465);
+}
+body::after{
+  width:260px;height:260px;right:-70px;bottom:14%;
+  background:conic-gradient(from 200deg at 55% 45%, #063a4a, #22d3ee 32%, #8b5cf6 60%, #0a0618 85%, #063a4a);
+  animation-delay:-7s;
+}
+@keyframes orbFloat{from{transform:translateY(-18px) rotate(-8deg)}to{transform:translateY(22px) rotate(14deg)}}
+#root{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+
+/* ---------- 3) Shell : sidebar style maquette (pills + glow actif) ---------- */
+.side{
+  background:linear-gradient(180deg, rgba(17,10,36,.92), rgba(8,5,20,.96)) !important;
+  border-right:1px solid var(--line);
+  backdrop-filter:blur(10px);
+}
+.brand{gap:10px}
+.nav a{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;margin:2px 0;border-radius:12px;
+  color:var(--muted);font-size:.88rem;transition:all .18s ease;
+}
+.nav a:hover{background:rgba(139,92,246,.10);color:var(--text)}
+.nav a.active{
+  background:linear-gradient(90deg, rgba(139,92,246,.28), rgba(226,84,255,.12));
+  color:#fff;font-weight:600;
+  box-shadow:0 0 18px rgba(139,92,246,.35), inset 0 0 0 1px rgba(139,92,246,.4);
+}
+.nav a .tagline{display:none}
+
+/* ---------- 4) Panneaux & cartes : glassy néon arrondies ---------- */
+.panel, .card{
+  background:linear-gradient(165deg, rgba(24,16,48,.92), rgba(12,8,26,.94)) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--radius) !important;
+  box-shadow:var(--shadow);
+}
+.card-3d{transition:transform .25s ease, box-shadow .25s ease}
+.card-3d:hover{box-shadow:0 18px 60px rgba(0,0,0,.6), 0 0 26px rgba(139,92,246,.22)}
+.panel h3, .card h3{font-size:1.02rem}
+
+/* ---------- 5) KPI : grands chiffres type maquette ---------- */
+.kpi .val, .mh-stat .v{font-size:1.7rem !important;font-weight:800;letter-spacing:-.01em}
+.kpi .lbl, .mh-stat .l{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.kpi .val.accent{color:var(--accent);text-shadow:0 0 18px rgba(139,92,246,.45)}
+.kpi .val.cyan, .kpi .val.info{color:var(--accent-2);text-shadow:0 0 18px rgba(34,211,238,.4)}
+.kpi .val.gold{color:var(--neon-gold);text-shadow:0 0 18px rgba(255,209,26,.35)}
+.kpi .val.up{color:var(--ok)}
+.kpi .val.down{color:var(--danger)}
+
+/* ---------- 6) Boutons : dégradés néon + CTA jaune ---------- */
+.btn.primary{
+  background:linear-gradient(90deg, var(--accent) 0%, var(--neon-magenta) 120%) !important;
+  border:1px solid rgba(226,84,255,.5) !important;
+  color:#fff !important;font-weight:600;
+  box-shadow:0 6px 22px rgba(139,92,246,.45);
+}
+.btn.primary:hover{box-shadow:0 8px 30px rgba(226,84,255,.55);transform:translateY(-1px)}
+.btn.ghost{
+  background:transparent !important;
+  border:1px solid var(--line-2) !important;color:var(--text) !important;
+}
+.btn.ghost:hover{border-color:var(--accent-2);color:var(--accent-2);box-shadow:0 0 14px rgba(34,211,238,.3)}
+.btn.gold{
+  background:var(--neon-gold) !important;border:1px solid #b8960b !important;
+  color:#1a1500 !important;font-weight:800;letter-spacing:.02em;
+  box-shadow:0 5px 20px rgba(255,209,26,.35);
+}
+
+/* ---------- 7) Chips, badges, inputs pill ---------- */
+.badge, .chip{border-radius:999px !important}
+.badge{background:rgba(139,92,246,.10)}
+.badge.ok{color:var(--ok);border-color:rgba(46,230,166,.45);background:rgba(46,230,166,.08)}
+.badge.warn{color:var(--warn);border-color:rgba(255,176,58,.45);background:rgba(255,176,58,.08)}
+.badge.demo, .badge.info{color:var(--accent-2);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.08)}
+.input, .field input, .field select{
+  background:rgba(8,5,20,.7) !important;
+  border:1px solid var(--line) !important;
+  border-radius:10px !important;color:var(--text);
+}
+.input:focus{border-color:var(--accent) !important;box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+
+/* ---------- 8) Tableaux & lignes d'actifs ---------- */
+.tbl th, .mkt-table th{
+  color:var(--dim);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  background:transparent;border-bottom:1px solid var(--line);
+}
+.tbl td, .mkt-table td{border-bottom:1px solid rgba(139,92,246,.09)}
+.tbl tr:hover td, .mkt-table tr:hover td, .an-row:hover{background:rgba(139,92,246,.06)}
+.up, .pct.up{color:var(--ok) !important}
+.down, .pct.down{color:var(--danger) !important}
+.cn img, .cn .glogo{border-radius:8px}
+.cn .glogo{
+  background:radial-gradient(circle at 30% 25%, rgba(139,92,246,.5), rgba(10,6,24,.9));
+  border:1px solid var(--line-2);color:#fff;
+}
+
+/* ---------- 9) Landing : héro + bento + NFT row ---------- */
+.hero{
+  background:linear-gradient(120deg, rgba(139,92,246,.14), rgba(34,211,238,.07) 60%, transparent),
+             linear-gradient(180deg, rgba(17,10,36,.6), transparent);
+  border-radius:26px;padding:34px;
+}
+.hero h1{font-size:2.3rem}
+.hero .accent{color:var(--accent);text-shadow:0 0 24px rgba(139,92,246,.6)}
+.bento .panel{min-height:150px}
+.bento .panel.big{background:linear-gradient(150deg, rgba(139,92,246,.16), rgba(34,211,238,.06) 70%), var(--panel) !important}
+.mk-grid{grid-auto-rows:auto}
+
+/* ---------- 10) Divers (ticker, confettis, drawer) ---------- */
+.live-dot{box-shadow:0 0 10px var(--ok)}
+.src-live{color:var(--ok);border-color:rgba(46,230,166,.5);background:rgba(46,230,166,.1)}
+.an-drawer{
+  background:linear-gradient(170deg, rgba(22,14,46,.98), rgba(9,6,22,.99)) !important;
+  border:1px solid var(--line-2) !important;
+  box-shadow:0 24px 80px rgba(0,0,0,.7), 0 0 34px rgba(139,92,246,.25) !important;
+}
+.pro-chart .tooltip, .depth-book{
+  background:rgba(10,6,24,.92) !important;border:1px solid var(--line-2) !important;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,.3);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(139,92,246,.55)}
+::-webkit-scrollbar-track{background:transparent}

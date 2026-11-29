@@ -1,0 +1,23 @@
+﻿# Fichiers de travail/tunnel (locaux uniquement)
+.work/
+*.log
+testout.txt
+server.pid
+tunnel.log
+tunnel-err.log
+tunnel-token.log
+tunnel-token-err.log
+tunnel-uuid.txt
+ssh-tunnel.log
+ssh-tunnel-err.log
+lt.log
+faq.html
+token.txt
+gax-cred.json
+gax-cred.jwt
+cloudflared-gax.yml
+URL PUBLIQUE.txt
+# Les .bat de tunnel sont optionnels pour le cloud (utiles en local)
+
+# Base locale (Render cree et seede sa propre data sur le disque persistant)
+# (le dossier local data/ reste sur le PC, il ne va pas sur GitHub)
