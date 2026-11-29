@@ -25,9 +25,42 @@ const DATA_DIR = process.env.GAX_DATA_DIR || path.join(__dirname, "data");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const MAX_BODY = 1_000_000;
 
-function main() {
+function deferApiResponse(res) {
+  const writeHead = res.writeHead.bind(res);
+  const end = res.end.bind(res);
+  let pendingHead = null;
+  let pendingEnd = null;
+  res.writeHead = (...args) => {
+    pendingHead = args;
+    return res;
+  };
+  res.end = (...args) => {
+    pendingEnd = args;
+    return res;
+  };
+  return async (db) => {
+    if (!pendingEnd) return;
+    try {
+      await db.flush();
+    } catch (error) {
+      console.error("GAX persistence failure:", error.message);
+      res.removeHeader("Set-Cookie");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      writeHead(503);
+      end(JSON.stringify({ ok: false, error: "persistence_unavailable", message: "La sauvegarde des données est indisponible. Veuillez réessayer." }));
+      return;
+    }
+    if (pendingHead) writeHead(...pendingHead);
+    end(...pendingEnd);
+  };
+}
+
+async function main() {
   const db = new DB(DATA_DIR);
+  await db.initialize();
   const seedData = seed(db);
+  await db.flush();
   const sessions = createSessionStore();
   const limiter = createRateLimiter({ max: 60, windowMs: 60_000 });
 
@@ -97,6 +130,7 @@ function main() {
         query: Object.fromEntries(url.searchParams),
       };
       if (!m) return sendJson(res, 404, { ok: false, error: "not_found", message: "Endpoint inconnu." });
+      const finishApiResponse = db.remote ? deferApiResponse(res) : null;
       // Décote d'inactivité (lib/activity.js) :
       //  - toute requête authentifiée compte comme activité → l'horodatage (lastActivityAt)
       //    est rafraîchi ici (throttlé 30 min) ;
@@ -114,6 +148,7 @@ function main() {
       } catch (err) {
         fail(res, err);
       }
+      if (finishApiResponse) await finishApiResponse(db);
       return;
     }
 
@@ -162,9 +197,26 @@ function main() {
     console.log("==============================================================\n");
   });
 
-  const shutdown = () => { server.close(); price.close(); market.close(); integrations.close(); db.close(); process.exit(0); };
+  const shutdown = () => {
+    server.close(async () => {
+      try {
+        await db.flush();
+      } catch (error) {
+        console.error("GAX persistence failure during shutdown:", error.message);
+        process.exitCode = 1;
+      }
+      price.close();
+      market.close();
+      integrations.close();
+      db.close();
+      process.exit(process.exitCode || 0);
+    });
+  };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 }
 
-main();
+main().catch((error) => {
+  console.error("GAX startup failed:", error.message);
+  process.exitCode = 1;
+});

@@ -3,6 +3,7 @@
 const path = require("path");
 const os = require("os");
 const fs = require("fs");
+const http = require("http");
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gax-test-"));
 process.env.GAX_DATA_DIR = tmpDir;
@@ -405,6 +406,74 @@ async function main() {
 
   // seed jamais présent dans les réponses API
   check("aucun mot de passe/hash exposé", !JSON.stringify(games.data).includes("passwordHash"));
+
+  // persistance distante Supabase : écriture et restauration du snapshot, preuves comprises
+  const { DB } = require("../lib/db");
+  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), "gax-remote-"));
+  const restoredDir = fs.mkdtempSync(path.join(os.tmpdir(), "gax-restored-"));
+  let remoteRow = null;
+  let failRemoteWrites = false;
+  const remoteServer = http.createServer((request, response) => {
+    if (request.headers.apikey !== "test-service-key") {
+      response.writeHead(401).end();
+      return;
+    }
+    if (request.method === "GET") {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify(remoteRow ? [remoteRow] : []));
+      return;
+    }
+    if (request.method === "POST") {
+      if (failRemoteWrites) {
+        response.writeHead(503).end();
+        return;
+      }
+      const chunks = [];
+      request.on("data", (chunk) => chunks.push(chunk));
+      request.on("end", () => {
+        remoteRow = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        response.writeHead(201).end();
+      });
+      return;
+    }
+    response.writeHead(405).end();
+  });
+  await new Promise((resolve) => remoteServer.listen(0, "127.0.0.1", resolve));
+  process.env.GAX_SUPABASE_URL = "http://127.0.0.1:" + remoteServer.address().port;
+  process.env.GAX_SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+  let remoteDb;
+  let restoredDb;
+  try {
+    remoteDb = new DB(remoteDir);
+    await remoteDb.initialize();
+    const proofDir = path.join(remoteDir, "proofs");
+    fs.mkdirSync(proofDir, { recursive: true });
+    const proofName = "test_pf_abc.png";
+    fs.writeFileSync(path.join(proofDir, proofName), Buffer.from("proof-image"));
+    remoteDb.insert("users", { id: "persistent-user", username: "persisted" });
+    remoteDb.insert("proofs", { id: "proof-test", file: proofName });
+    await remoteDb.flush();
+    check("snapshot distant envoyé", remoteRow?.snapshot?.tables?.users?.["persistent-user"]?.username === "persisted");
+
+    restoredDb = new DB(restoredDir);
+    await restoredDb.initialize();
+    check("snapshot distant restauré au démarrage", restoredDb.get("users", "persistent-user")?.username === "persisted");
+    check("fichier de preuve restauré", fs.readFileSync(path.join(restoredDir, "proofs", proofName), "utf8") === "proof-image");
+
+    failRemoteWrites = true;
+    remoteDb.insert("events", { id: "remote-error-test" });
+    let persistenceError = false;
+    try { await remoteDb.flush(); } catch { persistenceError = true; }
+    check("échec de sauvegarde distante signalé", persistenceError);
+  } finally {
+    if (remoteDb) remoteDb.close();
+    if (restoredDb) restoredDb.close();
+    delete process.env.GAX_SUPABASE_URL;
+    delete process.env.GAX_SUPABASE_SERVICE_ROLE_KEY;
+    await new Promise((resolve) => remoteServer.close(resolve));
+    fs.rmSync(remoteDir, { recursive: true, force: true });
+    fs.rmSync(restoredDir, { recursive: true, force: true });
+  }
 
   console.log(`\nRésultat : ${passes} OK, ${failures} échecs.`);
   fs.rmSync(tmpDir, { recursive: true, force: true });

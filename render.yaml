@@ -6,12 +6,13 @@
     buildCommand: ""
     startCommand: npm start
     healthCheckPath: /healthz
-    autoDeploy: false
-    disk:
-      name: gax-data
-      mountPath: /opt/gax-data
+    autoDeploy: true
     envVars:
-      - key: GAX_DATA_DIR
-        value: /opt/gax-data
       - key: NODE_ENV
         value: production
+      - key: GAX_PERSISTENCE_REQUIRED
+        value: "1"
+      - key: GAX_SUPABASE_URL
+        sync: false
+      - key: GAX_SUPABASE_SERVICE_ROLE_KEY
+        sync: false

@@ -28,6 +28,8 @@ node server.js
 Variables d'environnement :
 - `PORT` (defaut `4399`)
 - `GAX_DATA_DIR` (defaut `./data` — base JSON persistante)
+- `GAX_SUPABASE_URL` et `GAX_SUPABASE_SERVICE_ROLE_KEY` — stockage Supabase pour Render
+- `GAX_PERSISTENCE_REQUIRED=1` — refuse de démarrer si le stockage distant manque
 - `GAX_DEBUG=1` — journalise les stacks d'erreurs 500 (developpement uniquement)
 - `GAX_PROOF_MAX_MB` (defaut `4`), `GAX_PROOF_DAILY_MAX` (defaut `10`), `GAX_PROOF_MAX_USD` (defaut `1000`) — plafonds des preuves
 
@@ -388,28 +390,39 @@ cette machine ; sinon le .bat le télécharge automatiquement dans `tools/`).
 Le serveur local tourne sur le port 4399 et le tunnel le rebat en HTTPS.
 Les données restent dans `GAX App/data/` (la base JSON locale).
 
-### B) Hébergement permanent gratuit (Render.com)
+### B) Hébergement gratuit sur Render avec données persistantes
 
-Pour une URL permanente qui tourne 24h/24, sans ta machine :
+Render gratuit met le service en veille après 15 minutes sans visite et efface
+son disque local au redémarrage. Pour conserver les comptes, wallets et preuves,
+le blueprint utilise Supabase comme stockage persistant (snapshot JSON côté
+serveur, images de preuve incluses). Les données locales du dossier `data/` ne
+sont pas publiées ni importées automatiquement.
 
-1. **Compte GitHub** : créer un dépôt (ex. `gax`) et pousser les fichiers
-   du dossier `GAX App` (`.gitignore` fourni : `data/`, `*.log`, `.work/`).
-2. **Compte Render** (gratuit) : *New → Blueprint* et pointer le dépôt.
-   Le fichier **`render.yaml`** fourni configure tout :
-   - service Node (port 5000 auto-assigné via `PORT`) ;
-   - **disque persistent** monté sur `/var/gax-data` (les données
-     survivent aux redémarrages) + variable `GAX_DATA_DIR` ;
-   - `healthCheckPath: /healthz` (le service n'est marqué actif qu'une
-     fois le serveur qui répond).
-3. Après le déploiement (~1 min), Render attribue une URL
-   `https://gax-gaming-asset-exchange.onrender.com`.
-4. Pour changer le nom d'URL : *Settings → Custom Domains* (ou renommer
-   le service dans le blueprint).
+1. Crée un projet Supabase et exécute ce SQL dans **SQL Editor** :
+   ```sql
+   create table public.gax_state (
+     id text primary key check (id = 'main'),
+     snapshot jsonb not null,
+     updated_at timestamptz not null default now()
+   );
+   alter table public.gax_state enable row level security;
+   ```
+2. Dans Supabase, copie l'URL du projet et la clé secrète serveur
+   (`service_role`, jamais la clé `anon`).
+3. Envoie le code sur GitHub sans le dossier `data/` (ignoré par `.gitignore`).
+4. Dans Render, connecte le dépôt via **New → Blueprint**. Le blueprint demande
+   `GAX_SUPABASE_URL` et `GAX_SUPABASE_SERVICE_ROLE_KEY` ; renseigne-les comme
+   variables secrètes. Ne les mets jamais dans GitHub.
+5. Render démarre le service gratuit et déploie automatiquement les prochains
+   changements poussés sur GitHub. Vérifie `/healthz`.
 
-Notes : le plan gratuit de Render met le service en veille après ~15 min
-sans visite (le premier chargement peut prendre quelques secondes) ; les
-données du disque persistent entre les veilles. Pour un vrai service
-24h/24, il suffit de mettre le service en `Always On` (payant).
+Le service gratuit peut mettre environ une minute à redémarrer après sa veille.
+La base Supabase conserve l'état complet de l'application, y compris les images
+des preuves. Cette sauvegarde est un snapshot JSON adapté à cette application
+de démonstration et à une seule instance Render ; ce n'est pas une architecture
+de base relationnelle destinée à une charge de production. Les projets gratuits
+Supabase peuvent avoir des limites ou être mis en pause selon les règles du
+fournisseur.
 
 ### Ce qui reste à faire avant une vraie production
 
@@ -448,24 +461,4 @@ données du disque persistent entre les veilles. Pour un vrai service
 Pour passer en production : brancher des reseaux reels (adapters on-chain), des e-mails
 reels (SMTP/SES), des API officielles de jeux (OAuth reel + scopes limites) et passer la
 persistance JSON vers une base (PostgreSQL) en conservant la couche `lib/db.js` comme interface.
-
-## Deploy 24/7 sur Render (sans PC allume)
-
-1. Cree un compte GitHub (gratuit) puis un nouveau depot vide : `gax`
-2. Dans le dossier local :
-   git init
-   git add .
-   git commit -m "GAX initial"
-   git remote add origin https://github.com/TON_UTILISATEUR/gax.git
-   git push -u origin main
-3. Sur https://render.com -> "New" -> "Blueprint" -> choisis le depot `gax`.
-   Le fichier `render.yaml` configure tout : service Node, disque
-   persistant pour les donnees, sonde /healthz, redemarrage auto.
-4. 30 secondes plus tard, tu reçois une URL `https://gax.onrender.com`.
-5. (Optionnel) Rattache `gax.essential-network.fr` dans Render ->
-   "Custom Domain" : un CNAME `gax` vers le domaine + un enregistrement
-   CNAME `gax` -> `ton-service.onrender.com`.
-
-Le deploy est gratuit ; la data vit sur un disque persistant (les comptes,
-le wallet, les preuves survivent aux redemarrages).
 

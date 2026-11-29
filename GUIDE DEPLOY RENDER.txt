@@ -1,0 +1,52 @@
+GAX - DEPLOIEMENT GRATUIT SUR GITHUB + RENDER
+============================================
+
+IMPORTANT : Render gratuit efface les fichiers locaux au redemarrage.
+Pour conserver comptes, wallets et preuves, GAX sauvegarde un snapshot
+dans une base Supabase. Ne publie jamais la base locale data/ ni de secrets.
+
+1) CREER LE STOCKAGE SUPABASE
+-----------------------------
+  a. Cree un projet sur supabase.com.
+  b. Ouvre SQL Editor et execute :
+
+     create table public.gax_state (
+       id text primary key check (id = 'main'),
+       snapshot jsonb not null,
+       updated_at timestamptz not null default now()
+     );
+     alter table public.gax_state enable row level security;
+
+  c. Dans les parametres API du projet, copie l'URL et la cle serveur
+     service_role. Ne partage jamais cette cle et ne la mets pas dans GitHub.
+
+2) ENVOYER LE CODE SUR GITHUB
+-----------------------------
+  Le projet est dans le dossier GAX App. Le fichier .gitignore exclut deja
+  data/ (base et comptes locaux), les journaux et les secrets locaux.
+  Utilise le depot GitHub confirme et pousse la branche contenant le code.
+  Si GitHub demande une connexion, authentifie-toi dans le navigateur.
+
+3) DEPLOYER SUR RENDER
+----------------------
+  a. Connecte Render a GitHub.
+  b. Choisis New -> Blueprint et le depot gax.
+  c. Pour les variables demandees, saisis l'URL Supabase dans
+     GAX_SUPABASE_URL et la cle service_role dans
+     GAX_SUPABASE_SERVICE_ROLE_KEY.
+  d. Le blueprint utilise le plan gratuit, configure la persistence distante
+     comme obligatoire et redeploie automatiquement les prochains push.
+  e. Verifie l'URL Render et /healthz.
+
+Les variables restent dans Render, jamais dans le code. En cas d'indisponibilite
+de Supabase, GAX refuse les modifications qui ne peuvent pas etre sauvegardees.
+La base Supabase conserve l'etat JSON et les fichiers image de preuves.
+
+LIMITES
+-------
+- Render gratuit se met en veille apres une periode sans trafic et peut prendre
+  environ une minute a redemarrer.
+- Le stockage est un snapshot JSON adapte a cette demo et a une seule instance,
+  pas une base relationnelle de production.
+- La version locale du dossier data/ n'est pas importee sur Supabase.
+- Les tests : npm test
