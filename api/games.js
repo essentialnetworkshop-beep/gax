@@ -88,7 +88,7 @@ function register(reg, services) {
       note: `Conversion ${g.name} : ${q.amount} ${q.from} → ${q.out} ${q.to} (taux ${q.rate}, frais 0,5 %).`,
     });
     if (services.rewards) services.rewards.grant(user.id, { xp: 10, reason: "Conversion " + g.name });
-    db.insert("events", { userId: user.id, type: "game.convert", detail: `Conversion ${q.from}→${q.to} (${g.name}).` });
+    db.insert("events", { userId: user.id, type: "game.convert", detail: `Conversion ${q.from}→${q.to} (${g.name}).`, meta: { game: g.name, from: q.from, to: q.to, gax: q.valueGax } });
     db.insert("notifications", { userId: user.id, type: "game", title: "Conversion réussie", body: `${q.amount} ${q.from} → ${q.out} ${q.to}.`, virtual: true, read: false });
     const after = wallet.walletsOf(user.id);
     ok(ctx.res, {

@@ -494,7 +494,7 @@ async function main() {
   // ================= Édition officielle v1.0 : site, SEO, 404 =================
   const BASE = "http://127.0.0.1:45123";
   const hz1 = await fetch(BASE + "/healthz").then((r) => r.json());
-  check("healthz édition officielle v1.1", hz1.ok === true && hz1.edition === "officielle" && hz1.version === "1.1.0" && hz1.virtualAssets === true && hz1.demo === undefined, hz1);
+  check("healthz édition officielle v1.2", hz1.ok === true && hz1.edition === "officielle" && hz1.version === "1.2.0" && hz1.virtualAssets === true && hz1.demo === undefined, hz1);
   const home = await fetch(BASE + "/");
   const homeHtml = await home.text();
   check("accueil 200 + Open Graph", home.status === 200 && homeHtml.includes('property="og:title"') && homeHtml.includes('property="og:image"'), home.status);
@@ -722,6 +722,43 @@ async function main() {
   ac.abort();
   const reuse = await fetch(B + "/admin/live/stream?ticket=" + encodeURIComponent(tkj.ticket));
   check("ticket réutilisé -> 404", reuse.status === 404);
+
+  // ---------- Analytique détaillée (GAX Live v2) ----------
+  const ws = await fetch(B + "/auth/welcome-seen", { method: "POST", headers: { "Content-Type": "application/json", Cookie: cb }, body: JSON.stringify({ pct: 97, completed: true }) });
+  check("vidéo de bienvenue : pourcentage vu enregistré (200)", ws.status === 200, ws.status);
+  await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36", "Accept-Language": "fr-BE,fr;q=0.9" }, body: JSON.stringify({ sid: "utmVisitor0000000001", view: "landing", device: "desktop", ref: "www.google.com", utm: { s: "Discord", m: "social", c: "lancement" } }) });
+  await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 HeadlessChrome/131.0" }, body: JSON.stringify({ sid: "botVisitor0000000001", view: "landing" }) });
+  for (const p of ["/admin/live/analytics", "/admin/live/user?key=u_0000000000", "/admin/live/export?kind=events"]) {
+    const r0 = await fetch(B + p);
+    const r1 = await fetch(B + p, { headers: { Authorization: "Bearer " + ADMIN.slice(0, -1) + "Q" } });
+    check("analytique " + p.split("?")[0] + " sans token / mauvais token -> 404", r0.status === 404 && r1.status === 404, [r0.status, r1.status]);
+  }
+  const an = await adm("/admin/live/analytics?range=24h");
+  const aj = await an.json();
+  check("analytique (200) : KPI, chronologie 24 tranches, entonnoir, rétention", an.status === 200 && aj.ok && aj.timeline.length === 24 && aj.funnel.steps.length === 5 && Array.isArray(aj.retention) && aj.kpis.signups.v >= 2, an.status);
+  check("analytique : volumes GAX issus des métadonnées (conversion, swap, transfert, vente)", aj.kpis.convGax.v > 0 && aj.kpis.swapGax.v > 0 && aj.kpis.transferGax.v > 0 && aj.kpis.sales.v >= 1, [aj.kpis.convGax, aj.kpis.swapGax, aj.kpis.transferGax, aj.kpis.sales]);
+  check("analytique : monde converti et paire de swap", aj.economy.byGame.length >= 1 && aj.economy.swapPairs.length >= 1, aj.economy);
+  check("analytique : source UTM + pays estimé par la langue (BE), robot exclu", aj.acquisition.channels.some((c) => c.k === "Campagne (UTM)") && aj.geo.countries.some((c) => c.k === "BE") && !aj.tech.browsers.some((x) => /headless/i.test(x.k)), [aj.acquisition.channels, aj.geo.countries]);
+  check("analytique : vidéo de bienvenue (onboarding.welcome) comptée", aj.types.some((t) => t.type === "onboarding.welcome"), aj.types.map((t) => t.type));
+  check("analytique : santé (requêtes API, p50, persistance)", aj.health.rq > 0 && aj.health.p50 != null && aj.health.persistence === "local" && aj.health.endpoints.length > 0, { rq: aj.health.rq, p50: aj.health.p50 });
+  const ablob = JSON.stringify(aj);
+  check("analytique : aucun e-mail, hash, cookie, IP ni identifiant de session brut", !/@ex\.com|passwordHash|gax_session|127\.0\.0\.1|::1|anonVisitor0000000001|bobTab0000/.test(ablob) && !ablob.includes(ADMIN), ablob.match(/[\w.]+@[\w.]+/g));
+  const bobActor = aj.actors.find((x) => x.name === "bob");
+  check("analytique : acteurs pseudonymisés (clé u_…)", bobActor && /^u_[0-9a-f]{10}$/.test(bobActor.key), aj.actors.slice(0, 3));
+  const af = await adm("/admin/live/analytics?range=24h&type=trade.swap&device=desktop").then((r) => r.json());
+  check("analytique : filtres appliqués (type)", af.types.every((t) => t.type === "trade.swap") && af.filters.type === "trade.swap");
+  if (bobActor) {
+    const fu = await adm("/admin/live/user?key=" + bobActor.key);
+    const fj = await fu.json();
+    check("fiche joueur (200) pseudonymisée, sans e-mail", fu.status === 200 && fj.key === bobActor.key && fj.welcome && fj.welcome.pct >= 97 && !/@ex\.com/.test(JSON.stringify(fj)), fj.welcome);
+  }
+  check("fiche : clé inconnue -> 404, clé invalide -> 404", (await adm("/admin/live/user?key=u_0000000000")).status === 404 && (await adm("/admin/live/user?key=../../etc")).status === 404);
+  const ex = await adm("/admin/live/export?kind=sessions&range=24h");
+  const exBuf = Buffer.from(await ex.arrayBuffer());
+  const exTxt = exBuf.toString("utf8"); // Buffer conserve le BOM (fetch().text() le retire)
+  check("export CSV sessions (text/csv, attachment, BOM, en-tête)", ex.status === 200 && /text\/csv/.test(ex.headers.get("content-type")) && /attachment; filename="gax-sessions-24h-\d{4}-\d{2}-\d{2}\.csv"/.test(ex.headers.get("content-disposition")) && exTxt.startsWith("\uFEFFdebut_paris;"), [ex.status, ex.headers.get("content-disposition")]);
+  const ex2 = await adm("/admin/live/export?kind=events&range=24h").then((r) => r.text());
+  check("export CSV événements sans e-mail ni IP", ex2.includes("trade.swap") && !/@ex\.com|127\.0\.0\.1/.test(ex2));
 
   // persistance distante Supabase : écriture et restauration du snapshot, preuves comprises
   const { DB } = require("../lib/db");

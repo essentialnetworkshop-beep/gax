@@ -208,10 +208,16 @@ function register(reg) {
   });
 
   // ---------- Vidéo de bienvenue : vue une seule fois (drapeau côté compte) ----------
-  reg.post("/auth/welcome-seen", (ctx) => {
+  reg.post("/auth/welcome-seen", async (ctx) => {
     const user = requireAuth(ctx);
+    let b = {};
+    try { b = (await readBody(ctx.req)) || {}; } catch { b = {}; }
+    const pct = Math.max(0, Math.min(100, Math.round(Number(b.pct) || 0)));
+    const completed = b.completed === true || pct >= 90;
     const at = user.welcomeVideoSeenAt || new Date().toISOString();
     ctx.db.patch("users", user.id, { welcomeVideoSeenAt: at });
+    // Mesure d'audience interne : vidéo regardée jusqu'au bout ou passée (pourcentage vu).
+    ctx.db.insert("events", { userId: user.id, type: "onboarding.welcome", detail: completed ? "Vidéo de bienvenue regardée jusqu'au bout." : `Vidéo de bienvenue passée à ${pct} %.`, meta: { pct: completed ? Math.max(pct, 100) : pct } });
     ok(ctx.res, { welcomeVideoSeenAt: at });
   });
 

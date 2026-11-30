@@ -20,6 +20,15 @@ const upstream = http.createServer((req, res) => {
   seen.push({ url: req.url, auth: req.headers.authorization || "" });
   if (req.headers.authorization !== "Bearer " + TOKEN) { res.writeHead(404); return res.end(); }
   if (req.url.startsWith("/api/admin/live/snapshot")) { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: true, online: { total: 3 }, events: [] })); }
+  if (req.url.startsWith("/api/admin/live/analytics")) { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: true, range: "24h", kpis: { sessions: { v: 7, p: 3 } } })); }
+  if (req.url.startsWith("/api/admin/live/user?")) {
+    if (req.url.includes("u_aaaaaaaaaa")) { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ ok: true, key: "u_aaaaaaaaaa", name: "Alice" })); }
+    res.writeHead(404); return res.end();
+  }
+  if (req.url.startsWith("/api/admin/live/export?")) {
+    res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="gax-events-24h-2026-11-30.csv"' });
+    return res.end("\uFEFFdate_paris;type\r\n2026-11-30 18:00:00;trade.swap\r\n");
+  }
   if (req.url === "/api/admin/live/stream") {
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     res.write('event: hello\ndata: {"ok":true}\n\n');
@@ -51,7 +60,7 @@ const login = (token, headers = {}) => fetch(BASE + "/login", { method: "POST", 
   const home = await get("/");
   const homeHtml = await home.text();
   check("GET / sans session : écran de connexion seulement (aucun script du tableau de bord)", home.status === 200 && /name="token"/.test(homeHtml) && !/app\.js|app\.css|<script/.test(homeHtml));
-  for (const p of ["/app.js", "/app.css", "/api/me", "/api/snapshot", "/api/stream", "/admin", "/index.html", "/public/app.js"]) {
+  for (const p of ["/app.js", "/app.css", "/api/me", "/api/snapshot", "/api/stream", "/api/analytics", "/api/analytics?range=7j", "/api/user?key=u_aaaaaaaaaa", "/api/export.csv", "/api/export.csv?kind=sessions", "/admin", "/index.html", "/public/app.js"]) {
     const r = await get(p);
     check("sans session : " + p + " -> 404", r.status === 404, r.status);
   }
@@ -111,6 +120,28 @@ const login = (token, headers = {}) => fetch(BASE + "/login", { method: "POST", 
   const snapJ = await snap.json();
   check("proxy instantané : 200, données de GAX", snap.status === 200 && snapJ.online.total === 3);
   check("le proxy appelle GAX côté serveur avec le Bearer", seen.some((s) => s.url.startsWith("/api/admin/live/snapshot") && s.auth === "Bearer " + TOKEN));
+  // Analytique détaillée : paramètres filtrés (liste blanche) puis relayés avec le Bearer
+  seen.length = 0;
+  const an = await get("/api/analytics?range=7j&type=cat:market&device=mobile&who=user&q=alice&view=jeux&evil=1&token=x", { Cookie: cookie });
+  const anJ = await an.json();
+  const upA = seen.find((s) => s.url.startsWith("/api/admin/live/analytics"));
+  check("proxy analytique : 200 + Bearer côté serveur", an.status === 200 && anJ.kpis.sessions.v === 7 && upA && upA.auth === "Bearer " + TOKEN);
+  check("proxy analytique : paramètres autorisés relayés, inconnus supprimés", upA && /range=7j/.test(upA.url) && /type=cat%3Amarket/.test(upA.url) && /device=mobile/.test(upA.url) && /who=user/.test(upA.url) && /q=alice/.test(upA.url) && /view=jeux/.test(upA.url) && !/evil|token/.test(upA.url), upA && upA.url);
+  seen.length = 0;
+  await get("/api/analytics?range=zz&device=tablette&q=%3Cscript%3E&type=a%20b", { Cookie: cookie });
+  const upB = seen.find((s) => s.url.startsWith("/api/admin/live/analytics"));
+  check("proxy analytique : valeurs invalides supprimées (période, appareil, recherche avec <, type)", upB && !/range=|device=|q=|type=/.test(upB.url), upB && upB.url);
+  const fu = await get("/api/user?key=u_aaaaaaaaaa", { Cookie: cookie });
+  check("proxy fiche joueur : 200", fu.status === 200 && (await fu.json()).name === "Alice");
+  const fu404 = await get("/api/user?key=u_bbbbbbbbbb", { Cookie: cookie });
+  check("proxy fiche : inconnue en amont -> 404", fu404.status === 404, fu404.status);
+  seen.length = 0;
+  const fuBad = await get("/api/user?key=../../admin", { Cookie: cookie });
+  check("proxy fiche : clé invalide -> 400 sans appel amont", fuBad.status === 400 && !seen.length, fuBad.status);
+  const ex = await get("/api/export.csv?kind=events&range=24h", { Cookie: cookie });
+  const exBuf = Buffer.from(await ex.arrayBuffer());
+  check("proxy export CSV : text/csv + pièce jointe + contenu", ex.status === 200 && /text\/csv/.test(ex.headers.get("content-type")) && /^attachment; filename="gax-events-24h-2026-11-30\.csv"$/.test(ex.headers.get("content-disposition") || "") && exBuf.toString("utf8").includes("trade.swap"), [ex.status, ex.headers.get("content-disposition")]);
+  check("proxy export : en-têtes de sécurité conservés (no-store, nosniff)", ex.headers.get("cache-control") === "no-store" && ex.headers.get("x-content-type-options") === "nosniff");
   // flux SSE relayé
   const ac = new AbortController();
   const st = await fetch(BASE + "/api/stream", { headers: { Cookie: cookie }, signal: ac.signal });

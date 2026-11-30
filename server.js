@@ -211,6 +211,15 @@ async function main() {
 
     // ----- API /api -----
     if (pathname.startsWith("/api/")) {
+      // Santé (tableau de bord privé) : volume, statut et latence de chaque requête API.
+      const t0 = process.hrtime.bigint();
+      res.on("finish", () => {
+        try {
+          const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+          const route = req.method + " " + pathname.replace(/^\/api/, "").split("/").map((seg) => (/^[A-Za-z0-9_-]{12,}$/.test(seg) || /\d/.test(seg) && seg.length >= 6 ? ":id" : seg)).join("/").slice(0, 80);
+          live.analytics.request({ status: res.statusCode, ms: Math.round(ms * 10) / 10, route });
+        } catch {}
+      });
       // Les proxies d'images (icônes de pièces + capsules Steam) sont exemptés du rate limiter.
       if (!pathname.startsWith("/api/trade/coin-img/") && !pathname.startsWith("/api/integrations/steam/img/")) {
         const key = ip + ":" + pathname;
@@ -327,6 +336,7 @@ async function main() {
   });
 
   const shutdown = () => {
+    try { live.analytics.closeIdle(); live.analytics.save(true); } catch {}
     server.close(async () => {
       try {
         await db.flush();
