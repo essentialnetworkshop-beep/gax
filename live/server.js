@@ -166,13 +166,34 @@ function upstream(pathname, { stream = false } = {}) {
     timeout: stream ? 0 : 10_000,
   });
 }
-function proxySnapshot(res) {
-  const r = upstream("/api/admin/live/snapshot?limit=400");
+// Paramètres relayés vers GAX : liste blanche stricte, chaque valeur validée.
+const QS_RULES = {
+  range: /^(live|1h|24h|7j|30j)$/, type: /^(cat:)?[a-z0-9_.]{1,40}$/, view: /^[a-z0-9-]{1,24}$/, device: /^(mobile|desktop)$/,
+  who: /^(user|visitor)$/, q: /^[^\u0000-\u001f<>"'`\\]{1,40}$/, key: /^[uv]_[0-9a-f]{10}$/, kind: /^(events|sessions)$/,
+};
+function cleanQs(url, allowed) {
+  const out = new URLSearchParams();
+  for (const k of allowed) {
+    const v = url.searchParams.get(k);
+    if (v != null && v !== "" && QS_RULES[k].test(v)) out.set(k, v);
+  }
+  const s = out.toString();
+  return s ? "?" + s : "";
+}
+function proxyGet(res, upPath, { csv = false } = {}) {
+  const r = upstream(upPath);
   r.on("response", (up) => {
     const chunks = [];
-    up.on("data", (c) => chunks.push(c));
+    let size = 0;
+    up.on("data", (c) => { size += c.length; if (size <= 20 * 1048576) chunks.push(c); });
     up.on("end", () => {
+      if (up.statusCode === 404 && /\/api\/admin\/live\/user/.test(upPath)) return json(res, 404, { ok: false, error: "not_found", message: "Aucune donnée pour cette clé." });
       if (up.statusCode !== 200) return json(res, 502, { ok: false, error: "upstream", message: "GAX ne répond pas à la liaison admin (vérifie GAX_API_URL et GAX_ADMIN_TOKEN sur les deux services)." });
+      if (csv) {
+        const fn = String(up.headers["content-disposition"] || "").match(/filename="([A-Za-z0-9._-]{1,80})"/);
+        res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${fn ? fn[1] : "gax-export.csv"}"` });
+        return res.end(Buffer.concat(chunks));
+      }
       send(res, 200, "application/json; charset=utf-8", Buffer.concat(chunks));
     });
   });
@@ -180,6 +201,7 @@ function proxySnapshot(res) {
   r.on("error", () => { if (!res.headersSent) json(res, 502, { ok: false, error: "upstream", message: "GAX injoignable pour le moment." }); });
   r.end();
 }
+const proxySnapshot = (res) => proxyGet(res, "/api/admin/live/snapshot?limit=400");
 function proxyStream(req, res) {
   if (streams >= MAX_STREAMS) return json(res, 503, { ok: false, error: "too_many_streams" });
   streams++;
@@ -249,6 +271,13 @@ const server = http.createServer(async (req, res) => {
   if (p === "/api/me" && req.method === "GET") return json(res, 200, { ok: true, expiresAt: s.exp, api: new URL(API).host });
   if (p === "/api/snapshot" && req.method === "GET") return proxySnapshot(res);
   if (p === "/api/stream" && req.method === "GET") return proxyStream(req, res);
+  if (p === "/api/analytics" && req.method === "GET") return proxyGet(res, "/api/admin/live/analytics" + cleanQs(url, ["range", "type", "view", "device", "who", "q"]));
+  if (p === "/api/user" && req.method === "GET") {
+    const k = url.searchParams.get("key");
+    if (!k || !QS_RULES.key.test(k)) return json(res, 400, { ok: false, error: "bad_key" });
+    return proxyGet(res, "/api/admin/live/user" + cleanQs(url, ["key"]));
+  }
+  if (p === "/api/export.csv" && req.method === "GET") return proxyGet(res, "/api/admin/live/export" + cleanQs(url, ["range", "type", "view", "device", "who", "q", "kind"]), { csv: true });
   return notFound(res);
 });
 

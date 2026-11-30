@@ -55,7 +55,7 @@ function register(reg, services) {
       db.insert("notifications", { userId: item.sellerId, type: "market", title: "Objet vendu 🎉", body: `« ${item.name} » vendu à ${user.username} pour ${price} GAX.`, virtual: true, read: false });
     }
     db.update("market_items", (t) => { Object.assign(t[item.id], { owner: user.username, soldAt: new Date().toISOString(), soldTo: user.id, status: "sold", priceGax: price }); });
-    db.insert("events", { userId: user.id, type: "market.purchased", detail: `Achat : ${item.name}.` });
+    db.insert("events", { userId: user.id, type: "market.purchased", detail: `Achat : ${item.name}.`, meta: { item: item.name, gax: price } });
     db.insert("notifications", { userId: user.id, type: "market", title: "Achat confirmé", body: `« ${item.name} » — ${price} GAX.`, virtual: true, read: false });
     ok(ctx.res, { purchase: { item: view(db.get("market_items", item.id)), payment: "GAX", priceGax: price, tx: tx.record }, virtual: true });
   });
@@ -76,6 +76,7 @@ function register(reg, services) {
       description: cleanString(b.description, 200) || `Objet de collection mis en vente par ${user.username}.`,
       game: cleanString(b.game, 30),
     });
+    db.insert("events", { userId: user.id, type: "market.listed", detail: `Mise en vente : ${name} (${priceGax} GAX).`, meta: { item: name, gax: priceGax } });
     db.insert("notifications", { userId: user.id, type: "market", title: "Offre publiée", body: `« ${name} » à ${priceGax} GAX.`, virtual: true, read: false });
     ok(ctx.res, { offer: view(offer) }, 201);
   });

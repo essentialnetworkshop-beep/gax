@@ -136,7 +136,8 @@ function register(reg, services) {
     });
     rewards.grant(user.id, { xp: 15, gems: 10, reason: "Swap" });
     db.insert("trades", { userId: user.id, kind: "swap", symbol: to, side: "buy", amount: out, price: +(pFrom / pTo).toFixed(8), status: "confirmed", virtual: true });
-    db.insert("events", { userId: user.id, type: "trade.swap", detail: `Swap ${from}→${to}.` });
+    const gaxPx = pricer && pricer.priceOf ? pricer.priceOf("GAX") : null;
+    db.insert("events", { userId: user.id, type: "trade.swap", detail: `Swap ${from}→${to}.`, meta: { from, to, gax: gaxPx ? +(usdIn / gaxPx).toFixed(4) : null } });
     db.insert("notifications", { userId: user.id, type: "trade", title: "Swap exécuté", body: `${amount} ${from} → ${out} ${to}.`, virtual: true, read: false });
     ok(ctx.res, { tx: tx.record, conversion: { usdIn: +usdIn.toFixed(2), out, rate: +(pFrom / pTo).toFixed(8), feePct: 0.005 }, virtual: true });
   });

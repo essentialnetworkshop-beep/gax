@@ -18,7 +18,11 @@
     for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
     return e;
   }
-  function markSeen() { fetch("/api/auth/welcome-seen", { method: "POST", credentials: "same-origin" }).catch(() => {}); }
+  // Mesure d'audience interne : part de la vidéo vue (aucune donnée personnelle).
+  function markSeen(pct, completed) {
+    fetch("/api/auth/welcome-seen", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pct: Math.round(pct || 0), completed: !!completed }) }).catch(() => {});
+  }
 
   /** Ouvre la modale. opts : { username, onClose, replay } */
   GAX.welcomeVideo = async function (opts = {}) {
@@ -65,10 +69,10 @@
         el("div", { class: "wv-rotate", "aria-hidden": "true" }, "📱↻ Tourne ton téléphone pour profiter de la vidéo en plein écran"),
         el("div", { class: "wv-progress" }, bar), endCard));
 
-    let closed = false;
+    let closed = false, maxPct = 0, ended = false;
     function close() {
       if (closed) return; closed = true;
-      if (!opts.replay) markSeen();
+      if (!opts.replay) markSeen(maxPct, ended);
       video.pause();
       overlay.classList.add("leaving");
       document.removeEventListener("keydown", onKey);
@@ -84,10 +88,10 @@
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
       }
     }
-    video.addEventListener("timeupdate", () => { if (video.duration) bar.style.width = (100 * video.currentTime / video.duration).toFixed(2) + "%"; });
+    video.addEventListener("timeupdate", () => { if (video.duration) { const p = 100 * video.currentTime / video.duration; maxPct = Math.max(maxPct, p); bar.style.width = p.toFixed(2) + "%"; } });
     video.addEventListener("play", () => overlay.classList.add("playing"));
     video.addEventListener("pause", () => overlay.classList.remove("playing"));
-    video.addEventListener("ended", () => { overlay.classList.add("ended"); startBtn.focus(); });
+    video.addEventListener("ended", () => { ended = true; maxPct = 100; overlay.classList.add("ended"); startBtn.focus(); });
     video.addEventListener("error", () => overlay.classList.add("ended"), true);
     video.addEventListener("click", () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
 

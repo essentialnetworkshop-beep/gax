@@ -86,7 +86,8 @@ function register(reg, services) {
     wallet.recordTransaction(dest.userId, dest.id, {
       type: "transfer_in", symbol, amount, usd, direction: "in", network: "GAX Arena", feeUsd: 0, status: "confirmed", note: `Reçu de ${user.username}.`,
     });
-    db.insert("events", { userId: user.id, type: "wallet.send", detail: `Envoi ${amount} ${symbol} à ${destUser ? destUser.username : "un joueur"}.` });
+    const gaxPx = livePrice("GAX");
+    db.insert("events", { userId: user.id, type: "wallet.send", detail: `Envoi ${amount} ${symbol} à ${destUser ? destUser.username : "un joueur"}.`, meta: { symbol, gax: gaxPx ? +(amount * (livePrice(symbol) || 0) / gaxPx).toFixed(4) : null } });
     db.insert("notifications", { userId: dest.userId, type: "wallet", title: "Vous avez reçu " + amount + " " + symbol + " 🎁", body: `De la part de ${user.username}.`, virtual: true, read: false });
     db.insert("notifications", { userId: user.id, type: "wallet", title: "Envoi confirmé", body: `${amount} ${symbol} envoyés à ${destUser ? destUser.username : short(dest.address)}.`, virtual: true, read: false });
     ok(ctx.res, { tx: tx.record, balances: tx.balances, recipient: destUser ? destUser.username : null });
