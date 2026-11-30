@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Services DeFi (staking, lending, borrowing — démo).
+// GAX — API Services DeFi (staking, lending, borrowing — virtuel).
 const { ok, requireAuth, readBody, HttpError, cleanString } = require("./router");
 
 function register(reg, services) {

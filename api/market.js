@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Marketplace (démo).
+// GAX — API Marketplace (virtuel).
 // Aucun actif réel n'est transféré : les achats sont simulés et marqués demo:true.
 const { ok, requireAuth, readBody, HttpError, cleanString } = require("./router");
 
@@ -18,7 +18,7 @@ function register(reg, services) {
     if (rarity) items = items.filter((i) => i.rarity === rarity);
     if (game) items = items.filter((i) => i.game === game);
     items.sort((a, b) => (b.priceUsd > a.priceUsd ? 1 : -1));
-    ok(ctx.res, { items: items, demo: true, filters: { q, category, rarity, game }, note: "Marché de démonstration — aucun actif réel en vente." });
+    ok(ctx.res, { items: items, demo: true, filters: { q, category, rarity, game }, note: "Marché en mode virtuel — aucun actif réel en vente." });
   });
 
   reg.get("/market/:itemId", (ctx) => {
@@ -35,16 +35,16 @@ function register(reg, services) {
     if (item.owner !== "GAX Official") throw new HttpError(409, "already_sold", "Cet article est déjà réservé.");
     const payment = cleanString(b.payment, 20) || "GAX";
     const wallets = wallet.walletsOf(user.id);
-    if (!wallets.length) throw new HttpError(400, "no_wallet", "Créez d'abord un wallet pour payer (démo).");
+    if (!wallets.length) throw new HttpError(400, "no_wallet", "Créez d'abord un wallet pour payer (virtuel).");
     const w = wallets[0];
     const bal = w.balances[payment]?.usd || 0;
-    if (bal < item.priceUsd) throw new HttpError(400, "insufficient_funds", `Solde insuffisant : ${bal} USD disponibles, ${item.priceUsd} requis (démo).`);
+    if (bal < item.priceUsd) throw new HttpError(400, "insufficient_funds", `Solde insuffisant : ${bal} USD disponibles, ${item.priceUsd} requis (virtuel).`);
     const tx = wallet.recordTransaction(user.id, w.id, {
-      type: "market_buy", symbol: payment, amount: +(item.priceUsd / 0.42).toFixed(4), usd: item.priceUsd, direction: "out", status: "confirmed", note: `Achat « ${item.name} » (démo).`,
+      type: "market_buy", symbol: payment, amount: +(item.priceUsd / 0.42).toFixed(4), usd: item.priceUsd, direction: "out", status: "confirmed", note: `Achat « ${item.name} » (virtuel).`,
     });
     db.update("market_items", (t) => { t[item.id].owner = user.username; t[item.id].soldAt = new Date().toISOString(); t[item.id].soldTo = user.id; });
-    db.insert("events", { userId: user.id, type: "market.purchased", detail: `Achat démo : ${item.name}.` });
-    db.insert("notifications", { userId: user.id, type: "market", title: "Achat confirmé (démo)", body: `« ${item.name} » — ${item.priceUsd} USD.`, demo: true, read: false });
+    db.insert("events", { userId: user.id, type: "market.purchased", detail: `Achat virtuel : ${item.name}.` });
+    db.insert("notifications", { userId: user.id, type: "market", title: "Achat confirmé (virtuel)", body: `« ${item.name} » — ${item.priceUsd} USD.`, demo: true, read: false });
     ok(ctx.res, { purchase: { item, payment, tx: tx.record }, demo: true });
   });
 
@@ -56,10 +56,10 @@ function register(reg, services) {
     if (!name || !(priceUsd > 0)) throw new HttpError(400, "invalid_offer", "Nom et prix requis.");
     const offer = db.insert("market_items", {
       name, category: cleanString(b.category, 20) || "item", rarity: cleanString(b.rarity, 15) || "common",
-      priceUsd, owner: user.username, demo: true, description: "Offre de démonstration mise en vente par un utilisateur GAX.",
+      priceUsd, owner: user.username, demo: true, description: "Offre en mode virtuel mise en vente par un utilisateur GAX.",
       game: cleanString(b.game, 30),
     });
-    db.insert("notifications", { userId: user.id, type: "market", title: "Offre publiée (démo)", body: `« ${name} » à ${priceUsd} USD.`, demo: true, read: false });
+    db.insert("notifications", { userId: user.id, type: "market", title: "Offre publiée (virtuel)", body: `« ${name} » à ${priceUsd} USD.`, demo: true, read: false });
     ok(ctx.res, { offer }, 201);
   });
 }

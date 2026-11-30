@@ -1,7 +1,7 @@
 // ============================================================
 // Airdrop — campagnes de distribution GAX/gemmes :
 // compte à rebours, pool restant, critères, réclamation unique,
-// création de campagne (démo) + historique personnel.
+// création de campagne (virtuel) + historique personnel.
 // ============================================================
 function fmtCountdown(secs) {
   if (secs <= 0) return "0 s";
@@ -160,7 +160,7 @@ async function viewAirdrop() {
     h("img", { src: "/marketing/web3-gamer.png", alt: "Membre de la communauté GAX", loading: "lazy" }));
   const heroTxt = h("div", { style: "flex:1;min-width:220px" },
     h("div", { class: "section-head" },
-      h("h3", {}, "Air drop", " ", h("span", { class: "badge on" }, "COMMUNAUTÉ"), h("span", { class: "badge demo" }, "DÉMONSTRATION")),
+      h("h3", {}, "Air drop", " ", h("span", { class: "badge on" }, "COMMUNAUTÉ"), h("span", { class: "badge demo" }, "VIRTUELNSTRATION")),
       h("p", { class: "hint" }, "Rejoins des milliers de joueurs qui font grandir GAX : plus tu participes, plus ta part de GXC est grande. Récompenses plafonnées, une seule réclamation par compte, crédit immédiat et chaque opération est enregistrée.")));
   const heroKpis = h("div", { class: "air-kpis" },
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Campagnes ouvertes"), h("span", { class: "v" }, String(sum.campaigns.filter((c) => c.status === "open").length))),
@@ -211,7 +211,7 @@ async function viewAirdrop() {
               ev.target.disabled = true; ev.target.innerHTML = '<span class="spin"></span> Vérification…';
               try {
                 const r = await api("/airdrops/" + c.id + "/claim", { method: "POST" });
-                toast("Airdrop réclamé", "+" + r.gax + " GAX, +" + r.gems + " gemmes crédités (démo).", "ok");
+                toast("Airdrop réclamé", "+" + r.gax + " GAX, +" + r.gems + " gemmes crédités (virtuel).", "ok");
                 if (typeof confettiBurst === "function") confettiBurst(ev.target.closest(".card") || wrap);
                 viewAirdrop();
               } catch (e) {
@@ -258,7 +258,7 @@ async function viewAirdrop() {
   [nGax, nGems, nTarget].forEach((i) => i.addEventListener("input", updPool)); updPool();
 
   const createCard = h("div", { class: "card", style: "margin-top:18px" },
-    h("div", { class: "section-head" }, h("h3", {}, "Créer une campagne (démo)"), h("span", { class: "badge demo" }, "GAX virtuels, montants plafonnés")),
+    h("div", { class: "section-head" }, h("h3", {}, "Créer une campagne (virtuel)"), h("span", { class: "badge demo" }, "GAX virtuels, montants plafonnés")),
     h("div", { class: "row" },
       h("div", { style: "flex:2" }, h("div", { class: "field" }, h("label", {}, "Nom"), nName)),
       h("div", { style: "flex:1" }, h("div", { class: "field" }, h("label", {}, "GAX par part"), nGax))),

@@ -1,17 +1,16 @@
 {
-    "name":  "gax",
-    "version":  "1.0.0",
-    "description":  "GAX - Gaming Asset Exchange. Plateforme universelle de gestion d\u0027actifs gaming + wallet Web3 (d??mo non-custodiale).",
-    "main":  "server.js",
-    "scripts":  {
-                    "start":  "node server.js",
-                    "test":  "node test/api.test.js"
-                },
-    "engines":  {
-                    "node":  "\u003e=18"
-                },
-    "license":  "MIT",
-    "dependencies":  {
-
-                     }
+  "name": "gax",
+  "version": "1.0.0",
+  "description": "GAX — Gaming Asset Exchange. Plateforme officielle de gestion d'actifs gaming : marché crypto en temps réel, wallet non-custodial, services exclusifs (GAX Elite, coffre, saisons).",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/api.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {}
 }

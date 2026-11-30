@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Wallet (démo non-custodiale).
+// GAX — API Wallet (non-custodial).
 const { ok, requireAuth, readBody, HttpError, cleanString } = require("./router");
 const { COINS } = require("../lib/seed");
 
@@ -8,11 +8,11 @@ function register(reg, services) {
   const livePrice = (sym) => market.priceOf(sym) ?? (COINS.find((c) => c.symbol === sym) || { price: 1 }).price;
 
   reg.get("/wallet/networks", (ctx) => {
-    ok(ctx.res, { networks: wallet.networks(), note: "Réseaux en mode DÉMO — aucune intégration on-chain réelle active." });
+    ok(ctx.res, { networks: wallet.networks(), note: "Réseaux en mode virtuel — aucune intégration on-chain réelle active." });
   });
 
   reg.get("/wallet/coins", (ctx) => {
-    ok(ctx.res, { coins: COINS.map((c) => ({ ...c, price: livePrice(c.symbol), demo: true })), note: "Prix de référence (réel si connu, sinon simulé — démo)." });
+    ok(ctx.res, { coins: COINS.map((c) => ({ ...c, price: livePrice(c.symbol), demo: true })), note: "Prix de référence (réel si connu, sinon simulé — virtuel)." });
   });
 
   // Le CLIENT génère le seed et les adresses ; le serveur ne reçoit QUE les adresses publiques.
@@ -24,12 +24,12 @@ function register(reg, services) {
     const network = cleanString(b.network, 30) || "ethereum";
     if (!address) throw new HttpError(400, "address_required", "Adresse publique du wallet requise (générée côté client).");
     const w = wallet.upsertWallet(user.id, { address, label, network, provider: b.provider || "gax-embedded" });
-    db.insert("events", { userId: user.id, type: "wallet.created", detail: `Wallet ${network} créé (démo).` });
+    db.insert("events", { userId: user.id, type: "wallet.created", detail: `Wallet ${network} créé (virtuel).` });
     db.insert("notifications", { userId: user.id, type: "wallet", title: "Wallet créé", body: `Adresse ${short(address)} sur ${network}.`, demo: true, read: false });
     ok(ctx.res, { wallet: w }, 201);
   });
 
-  // Impersonation de dépôt (démo) : simule un solde reçu.
+  // Impersonation de dépôt (virtuel) : simule un solde reçu.
   reg.post("/wallet/deposit", async (ctx) => {
     const user = requireAuth(ctx);
     const b = await readBody(ctx.req);
@@ -39,13 +39,13 @@ function register(reg, services) {
     const amount = Math.max(0, Number(b.amount) || 0);
     const price = (COINS.find((c) => c.symbol === symbol) || { price: 1 }).price;
     const tx = wallet.recordTransaction(user.id, w.id, {
-      type: "deposit", symbol, amount, usd: +(amount * price).toFixed(2), direction: "in", network: b.network || w.network, feeUsd: 0, status: "confirmed", note: "Dépôt simulé (démo).",
+      type: "deposit", symbol, amount, usd: +(amount * price).toFixed(2), direction: "in", network: b.network || w.network, feeUsd: 0, status: "confirmed", note: "Dépôt simulé (virtuel).",
     });
-    db.insert("notifications", { userId: user.id, type: "wallet", title: "Dépôt confirmé", body: `+${amount} ${symbol} (démo).`, demo: true, read: false });
+    db.insert("notifications", { userId: user.id, type: "wallet", title: "Dépôt confirmé", body: `+${amount} ${symbol} (virtuel).`, demo: true, read: false });
     ok(ctx.res, { tx: tx.record, balances: tx.balances });
   });
 
-  // Envoi (démo) : ne broadcaste aucune transaction on-chain.
+  // Envoi (virtuel) : ne broadcaste aucune transaction on-chain.
   reg.post("/wallet/send", async (ctx) => {
     const user = requireAuth(ctx);
     const b = await readBody(ctx.req);
@@ -58,13 +58,13 @@ function register(reg, services) {
     const price = (COINS.find((c) => c.symbol === symbol) || { price: 1 }).price;
     const usd = +(amount * price).toFixed(2);
     const balance = w.balances[symbol]?.amount || 0;
-    if (balance < amount) throw new HttpError(400, "insufficient_balance", "Solde insuffisant (démo).");
+    if (balance < amount) throw new HttpError(400, "insufficient_balance", "Solde insuffisant (virtuel).");
     const feeUsd = +(0.02 * usd).toFixed(2);
     const tx = wallet.recordTransaction(user.id, w.id, {
-      type: "withdraw", symbol, amount, usd, direction: "out", network: b.network || w.network, feeUsd, status: b.instant ? "confirmed" : "pending", note: `Envoi vers ${short(to)} (démo).`,
+      type: "withdraw", symbol, amount, usd, direction: "out", network: b.network || w.network, feeUsd, status: b.instant ? "confirmed" : "pending", note: `Envoi vers ${short(to)} (virtuel).`,
     });
-    db.insert("events", { userId: user.id, type: "wallet.send", detail: `Envoi ${amount} ${symbol} (démo).` });
-    db.insert("notifications", { userId: user.id, type: "wallet", title: tx.record.status === "pending" ? "Envoi en attente" : "Envoi confirmé", body: `${amount} ${symbol} vers ${short(to)} (démo).`, demo: true, read: false });
+    db.insert("events", { userId: user.id, type: "wallet.send", detail: `Envoi ${amount} ${symbol} (virtuel).` });
+    db.insert("notifications", { userId: user.id, type: "wallet", title: tx.record.status === "pending" ? "Envoi en attente" : "Envoi confirmé", body: `${amount} ${symbol} vers ${short(to)} (virtuel).`, demo: true, read: false });
     ok(ctx.res, { tx: tx.record, balances: tx.balances });
   });
 

@@ -26,7 +26,7 @@ function register(reg, services) {
       }
     }
 
-    // Actifs de jeux connectés (synchronisés) — valeurs de démo
+    // Actifs de jeux connectés (synchronisés) — valeurs en mode virtuel
     const connT = db.read("connections");
     const gameConnections = Object.values(connT).filter((c) => c.userId === user.id && c.status !== "revoked");
     let gamesUsd = 0;
@@ -60,7 +60,7 @@ function register(reg, services) {
         games: { usd: +gamesUsd.toFixed(2), count: gameConnections.length, byGame },
         pending: wallets.flatMap((w) => wallet.pendingOf(user.id, w.id)),
         demo: true,
-        note: "Valeurs de démonstration — pas de données on-chain ni de données de jeu réelles.",
+        note: "Valeurs en mode virtuel — pas de données on-chain ni de données de jeu réelles.",
       },
       recentTxs: recentTxs,
       alerts: events.filter((e) => ["auth.2fa_enabled", "auth.password_reset", "auth.2fa_failed"].includes(e.type)).slice(0, 5),

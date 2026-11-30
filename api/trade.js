@@ -2,7 +2,7 @@
 // GAX — API Trading.
 //  - /trade/prices, /trade/top, /trade/global… servent les données RÉELLES du flux
 //    (Binance + CoinGecko), avec repli simulé clairement marqué (source/mode dans la réponse).
-//  - /trade/swap, /trade/orders, /trade/history restent des opérations de DÉMO
+//  - /trade/swap, /trade/orders, /trade/history restent des opérations virtuelles
 //    (aucun marché réel n'est exécuté), marquées demo:true.
 const { ok, requireAuth, readBody, cleanString, HttpError } = require("./router");
 
@@ -31,7 +31,7 @@ function register(reg, services) {
     ok(ctx.res, {
       coins: rows, source,
       demo: source === "sim",
-      note: source === "sim" ? "Réseaux publics indisponibles — prix simulés (démo)." : "Données réelles (Binance / CoinGecko).",
+      note: source === "sim" ? "Réseaux publics indisponibles — prix simulés (virtuel)." : "Données réelles (Binance / CoinGecko).",
     });
   });
 
@@ -78,7 +78,7 @@ function register(reg, services) {
   });
 
   // ---------- Citations (ticker, graphique, swap) ----------
-  // Top réel + GAX (token interne simulé par le moteur de prix de démo).
+  // Top réel + GAX (token interne simulé par le moteur de prix en mode virtuel).
   reg.get("/trade/prices", (ctx) => {
     const rows = market.top(24).map((r) => ({
       symbol: r.symbol, name: r.name, rank: r.rank,
@@ -92,7 +92,7 @@ function register(reg, services) {
     const gax = price.priceOf("GAX");
     if (gax) rows.push({ symbol: "GAX", name: "GAX Token", rank: 999, price: gax, changePct: 0, high: 0, low: 0, volume24h: 0, marketCap: null, icon: null, spark: [], source: "sim", demo: true });
     const source = rows[0]?.source || "sim";
-    ok(ctx.res, { quotes: rows, source, demo: source === "sim", note: "Prix réels (Binance/CoinGecko) + GAX simulé (démo)." });
+    ok(ctx.res, { quotes: rows, source, demo: source === "sim", note: "Prix réels (Binance/CoinGecko) + GAX simulé (virtuel)." });
   });
 
   // ---------- Conversion estimée (sur cours réel quand l'actif est connu) ----------
@@ -107,7 +107,7 @@ function register(reg, services) {
     const pTo = market.priceOf(to) ?? price.priceOf(to);
     if (!pFrom || !pTo) throw new HttpError(404, "unknown_pair", "Actif inconnu (ajoutez-le dans le top 100 ou le wallet).");
     const usdIn = amount * pFrom;
-    const feePct = 0.005; // 0,5 % de spread (démo — aucune exécution réelle)
+    const feePct = 0.005; // 0,5 % de spread (mode virtuel — aucune exécution réelle)
     ok(ctx.res, {
       usdIn: +usdIn.toFixed(2),
       out: +((usdIn * (1 - feePct)) / pTo).toFixed(6),
@@ -117,7 +117,7 @@ function register(reg, services) {
     });
   });
 
-  // ---------- Swap (démo, non on-chain) ----------
+  // ---------- Swap (virtuel, non on-chain) ----------
   reg.post("/trade/swap", async (ctx) => {
     const user = requireAuth(ctx);
     const b = await readBody(ctx.req);
@@ -139,16 +139,16 @@ function register(reg, services) {
     wallet.adjust(user.id, w.id, to, out, out * pTo);
     const tx = wallet.recordTransaction(user.id, w.id, {
       type: "swap", symbol: to, amount: out, usd: +usdIn.toFixed(2), direction: "in",
-      status: "confirmed", note: `Swap ${amount} ${from} → ${out} ${to} (démo, cours ${market.priceOf(from) ? "réel" : "simulé"}).`,
+      status: "confirmed", note: `Swap ${amount} ${from} → ${out} ${to} (virtuel, cours ${market.priceOf(from) ? "réel" : "simulé"}).`,
     });
     rewards.grant(user.id, { xp: 15, gems: 10, reason: "Swap" });
     db.insert("trades", { userId: user.id, kind: "swap", symbol: to, side: "buy", amount: out, price: +(pFrom / pTo).toFixed(8), status: "confirmed", demo: true });
-    db.insert("events", { userId: user.id, type: "trade.swap", detail: `Swap ${from}→${to} (démo).` });
-    db.insert("notifications", { userId: user.id, type: "trade", title: "Swap exécuté (démo)", body: `${amount} ${from} → ${out} ${to}.`, demo: true, read: false });
+    db.insert("events", { userId: user.id, type: "trade.swap", detail: `Swap ${from}→${to} (virtuel).` });
+    db.insert("notifications", { userId: user.id, type: "trade", title: "Swap exécuté (virtuel)", body: `${amount} ${from} → ${out} ${to}.`, demo: true, read: false });
     ok(ctx.res, { tx: tx.record, conversion: { usdIn: +usdIn.toFixed(2), out, rate: +(pFrom / pTo).toFixed(8), feePct: 0.005 }, demo: true });
   });
 
-  // ---------- Ordres limites (exécutés par le moteur simulé — démo) ----------
+  // ---------- Ordres limites (exécutés par le moteur simulé — virtuel) ----------
   reg.post("/trade/orders", async (ctx) => {
     const user = requireAuth(ctx);
     const b = await readBody(ctx.req);
@@ -161,7 +161,7 @@ function register(reg, services) {
     const o = db.insert("orders", {
       userId: user.id, side, symbol, amount, limitPrice, status: "open",
       createdAt: new Date().toISOString(), demo: true,
-      note: "Exécuté par le moteur de prix GAX (démo) quand le cours traverse la limite.",
+      note: "Exécuté par le moteur de prix GAX (virtuel) quand le cours traverse la limite.",
     });
     rewards.grant(user.id, { xp: 5, reason: "Ordre placé" });
     ok(ctx.res, { order: o }, 201);

@@ -2,28 +2,57 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>GAX — Gaming Asset Exchange</title>
-  <meta name="description" content="GAX : une seule économie pour vos actifs gaming. Portefeuille Web3, hub de jeux et marketplace — plateforme de démonstration." />
-  <link rel="stylesheet" href="/styles.css?v=19" />
-  <link rel="stylesheet" href="/styles2.css?v=19" />
-  <link rel="stylesheet" href="/styles3.css?v=19" />
-  <link rel="stylesheet" href="/styles4.css?v=19" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090c'/%3E%3Cpath d='M10 8h9a7 7 0 010 14h-3' fill='none' stroke='%232ee6a6' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='22' r='2.4' fill='%2337d3ff'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#05060f" />
+  <title>GAX — Gaming Asset Exchange | L'économie du jeu vidéo réunie</title>
+  <meta name="description" content="GAX réunit vos jeux, vos récompenses et le marché crypto mondial en temps réel dans un seul univers. GAX Elite, coffres d'objets rares, saisons et classement : le futur de l'économie gaming." />
+  <meta name="keywords" content="GAX, gaming, économie du jeu vidéo, wallet, marché crypto, Steam, Epic Games, collection, classement, GAX Elite" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="{{ORIGIN}}/" />
+  <!-- Open Graph / réseaux sociaux -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GAX" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="GAX — L'économie du jeu vidéo, réunie en un seul univers" />
+  <meta property="og:description" content="Marché crypto en direct, wallet non-custodial, GAX Elite, coffres d'objets rares, saisons et classement. Gratuit." />
+  <meta property="og:url" content="{{ORIGIN}}/" />
+  <meta property="og:image" content="{{ORIGIN}}/marketing/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="GAX — Gaming Asset Exchange" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GAX — L'économie du jeu vidéo, réunie" />
+  <meta name="twitter:description" content="Marché crypto en direct, GAX Elite, coffres rares, saisons et classement." />
+  <meta name="twitter:image" content="{{ORIGIN}}/marketing/og-cover.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css?v={{VERSION}}" />
+  <link rel="stylesheet" href="/styles2.css?v={{VERSION}}" />
+  <link rel="stylesheet" href="/styles3.css?v={{VERSION}}" />
+  <link rel="stylesheet" href="/styles4.css?v={{VERSION}}" />
+  <link rel="stylesheet" href="/theme.css?v={{VERSION}}" />
 </head>
 <body>
-  <div id="root"></div>
-  <div id="toasts"></div>
-  <script src="/charts3.js?v=19"></script>
-  <script src="/pulsefx.js?v=19"></script>
-  <script src="/app.js?v=19"></script>
-  <script src="/views/trade.js?v=19"></script>
-  <script src="/views/market.js?v=19"></script>
-  <script src="/views/integrations.js?v=19"></script>
-  <script src="/views/proofs.js?v=19"></script>
-  <script src="/views/airdrop.js?v=19"></script>
-  <script src="/views/defi.js?v=19"></script>
-  <script src="/views/rewards.js?v=19"></script>
+  <noscript><div style="padding:40px;text-align:center;font-family:sans-serif;color:#eef0ff;background:#05060f">GAX nécessite JavaScript pour fonctionner. Activez-le pour accéder à votre univers gaming.</div></noscript>
+  <div id="root"><div style="min-height:100vh;display:grid;place-items:center"><div class="spin" aria-label="Chargement"></div></div></div>
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/charts3.js?v={{VERSION}}"></script>
+  <script src="/pulsefx.js?v={{VERSION}}"></script>
+  <script src="/joyfx.js?v={{VERSION}}"></script>
+  <script src="/app.js?v={{VERSION}}"></script>
+  <script src="/views/site.js?v={{VERSION}}"></script>
+  <script src="/views/exclusive.js?v={{VERSION}}"></script>
+  <script src="/views/trade.js?v={{VERSION}}"></script>
+  <script src="/views/market.js?v={{VERSION}}"></script>
+  <script src="/views/integrations.js?v={{VERSION}}"></script>
+  <script src="/views/proofs.js?v={{VERSION}}"></script>
+  <script src="/views/airdrop.js?v={{VERSION}}"></script>
+  <script src="/views/defi.js?v={{VERSION}}"></script>
+  <script src="/views/rewards.js?v={{VERSION}}"></script>
 </body>
 </html>

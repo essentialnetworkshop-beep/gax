@@ -36,7 +36,13 @@ dans une base Supabase. Ne publie jamais la base locale data/ ni de secrets.
      GAX_SUPABASE_SERVICE_ROLE_KEY.
   d. Le blueprint utilise le plan gratuit, configure la persistence distante
      comme obligatoire et redeploie automatiquement les prochains push.
-  e. Verifie l'URL Render et /healthz.
+  e. Verifie l'URL Render et /healthz (reponse attendue : "edition":"officielle").
+  f. Dans Environment, ajoute ensuite :
+       GAX_PUBLIC_URL      = l'URL publique (ex. https://gax.onrender.com)
+       GAX_CONTACT_EMAIL   = l'e-mail de contact public
+       GAX_LEGAL_NAME / GAX_LEGAL_ADDRESS / GAX_LEGAL_SIREN / GAX_LEGAL_DIRECTOR
+                           = identite de l'editeur (mentions legales obligatoires)
+     puis redeploie.
 
 Les variables restent dans Render, jamais dans le code. En cas d'indisponibilite
 de Supabase, GAX refuse les modifications qui ne peuvent pas etre sauvegardees.
@@ -46,7 +52,7 @@ LIMITES
 -------
 - Render gratuit se met en veille apres une periode sans trafic et peut prendre
   environ une minute a redemarrer.
-- Le stockage est un snapshot JSON adapte a cette demo et a une seule instance,
-  pas une base relationnelle de production.
+- Le stockage est un snapshot JSON adapte a une seule instance Render ;
+  passer a PostgreSQL pour monter en charge.
 - La version locale du dossier data/ n'est pas importee sur Supabase.
 - Les tests : npm test

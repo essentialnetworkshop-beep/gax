@@ -1,10 +1,10 @@
 "use strict";
-// GAX — API Activité & rétention des gains (décote d'inactivité, démo).
+// GAX — API Activité & rétention des gains (décote d'inactivité, virtuel).
 //
 //   GET  /activity            — état de l'utilisateur : règle, GAX total, jours
 //     d'inactivité, scénarios hypothétiques ; applique la décote différée si
 //     due (transaction wallet « inactivity_decay » tracée + notification).
-//   POST /activity/simulate-inactivity — (démo) remonte l'ancre d'activité
+//   POST /activity/simulate-inactivity — (virtuel) remonte l'ancre d'activité
 //     de N jours pour tester le mécanisme.
 const { ok, requireAuth, readBody, cleanString } = require("./router");
 

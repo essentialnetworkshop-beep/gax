@@ -17,6 +17,8 @@ const { ActivityService } = require("./lib/activity");
 const { CryptoAnalysisService } = require("./lib/analysis");
 const { RewardsService } = require("./lib/rewards");
 const { DefiService } = require("./lib/defi");
+const { ExclusiveService } = require("./lib/exclusive");
+const PKG = require("./package.json");
 const { createSessionStore, createRateLimiter, securityHeaders } = require("./lib/security");
 const { createRouter, sendJson, fail, sessionFromRequest } = require("./api/router");
 
@@ -56,6 +58,30 @@ function deferApiResponse(res) {
   };
 }
 
+function decodeURIComponentSafe(p) {
+  try { return decodeURIComponent(p); } catch { return p; }
+}
+
+/** Origine publique pour le SEO (balises canoniques, Open Graph, sitemap). */
+function publicOrigin(req) {
+  if (process.env.GAX_PUBLIC_URL) return process.env.GAX_PUBLIC_URL.replace(/\/+$/, "");
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost").split(",")[0].trim().replace(/[^a-zA-Z0-9.:-]/g, "");
+  return proto + "://" + host;
+}
+
+let INDEX_TEMPLATE = null;
+function serveIndex(req, res, status) {
+  try {
+    if (!INDEX_TEMPLATE || process.env.NODE_ENV !== "production") INDEX_TEMPLATE = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+  } catch {
+    return sendJson(res, 500, { ok: false, error: "no_frontend", message: "Frontend introuvable. Lancement : node server.js" });
+  }
+  const html = INDEX_TEMPLATE.split("{{ORIGIN}}").join(publicOrigin(req)).split("{{VERSION}}").join(PKG.version);
+  res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+  res.end(req.method === "HEAD" ? undefined : html);
+}
+
 async function main() {
   const db = new DB(DATA_DIR);
   await db.initialize();
@@ -84,8 +110,11 @@ async function main() {
   const activity = new ActivityService(db, wallet);
   const analysis = new CryptoAnalysisService(market);
   const proofs = new ProofService(db, wallet, DATA_DIR, rewards);
+  const exclusive = new ExclusiveService(db, wallet, rewards,
+    (sym) => market.priceOf(sym) ?? price.priceOf(sym),
+    (sym) => (market.priceOf(sym) != null ? "real" : "virtual"));
 
-  const services = { db, sessions, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis, nowTs: () => new Date().toISOString() };
+  const services = { db, sessions, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis, exclusive, nowTs: () => new Date().toISOString() };
 
   const router = createRouter();
   require("./api/auth").register(router, { db, sessions, limiter });
@@ -102,6 +131,8 @@ async function main() {
   require("./api/engagement").register(router, services);
   require("./api/activity").register(router, services);
   require("./api/analysis").register(router, services);
+  require("./api/exclusive").register(router, services);
+  require("./api/site").register(router, services);
 
   const server = http.createServer(async (req, res) => {
     securityHeaders(res);
@@ -124,9 +155,9 @@ async function main() {
       if (!user && session) sessions.destroy(token); // session orpheline
       const ctx = {
         req, res, ip,
-        db, sessions, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis,
+        db, sessions, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis, exclusive,
         sessionToken: token, session, user: user || null,
-        params: m.params,
+        params: m ? m.params : {},
         query: Object.fromEntries(url.searchParams),
       };
       if (!m) return sendJson(res, 404, { ok: false, error: "not_found", message: "Endpoint inconnu." });
@@ -154,28 +185,40 @@ async function main() {
 
     // ----- /healthz -----
     if (pathname === "/healthz") {
-      return sendJson(res, 200, { ok: true, service: "gax", demo: true, time: new Date().toISOString() });
+      return sendJson(res, 200, { ok: true, service: "gax", version: PKG.version, edition: "officielle", virtualAssets: true, persistence: db.remote ? "supabase" : "local", time: new Date().toISOString() });
+    }
+
+    // ----- SEO : robots.txt + sitemap.xml (origine publique déduite de GAX_PUBLIC_URL ou de la requête) -----
+    if (pathname === "/robots.txt") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${publicOrigin(req)}/sitemap.xml\n`);
+    }
+    if (pathname === "/sitemap.xml") {
+      const o = publicOrigin(req);
+      const pages = ["", "#/elite", "#/legal", "#/cgu", "#/privacy", "#/contact"];
+      const urls = pages.map((p) => `  <url><loc>${o}/${p}</loc><changefreq>weekly</changefreq></url>`).join("\n");
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
     }
 
     // ----- Statique (SPA) -----
-    let filePath = path.join(PUBLIC_DIR, pathname === "/" ? "index.html" : pathname);
-    const safe = filePath.startsWith(PUBLIC_DIR) ? filePath : path.join(PUBLIC_DIR, "index.html");
-    fs.readFile(safe, (err, data) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return sendJson(res, 405, { ok: false, error: "method_not_allowed", message: "Méthode non autorisée." });
+    const isRoot = pathname === "/" || pathname === "/index.html";
+    const filePath = path.normalize(path.join(PUBLIC_DIR, isRoot ? "index.html" : decodeURIComponentSafe(pathname)));
+    if (!filePath.startsWith(PUBLIC_DIR + path.sep)) return serveIndex(req, res, 404);
+    if (filePath.endsWith("index.html")) return serveIndex(req, res, isRoot ? 200 : 404);
+    fs.readFile(filePath, (err, data) => {
       if (err) {
-        // SPA fallback
-        fs.readFile(path.join(PUBLIC_DIR, "index.html"), (e2, d2) => {
-          if (e2) return sendJson(res, 500, { ok: false, error: "no_frontend", message: "Frontend introuvable. Lancement : node server.js" });
-          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-          res.end(d2);
-        });
-        return;
+        // Fichier statique manquant : 404 sec. Chemin « page » inconnu : page 404 de la SPA.
+        if (path.extname(pathname)) return sendJson(res, 404, { ok: false, error: "not_found", message: "Ressource introuvable." });
+        return serveIndex(req, res, 404);
       }
-      const ext = path.extname(safe).toLowerCase();
-      const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2" };
-      // .html/.js/.css : jamais de cache agressif (les correctifs se propagent au rechargement).
-      const cacheControl = [".html", ".js", ".css"].includes(ext) ? "no-cache" : "public, max-age=3600";
+      const ext = path.extname(filePath).toLowerCase();
+      const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".json": "application/json", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
+      // .html/.js/.css : revalidation (les correctifs se propagent au rechargement) ; polices : cache long.
+      const cacheControl = [".html", ".js", ".css"].includes(ext) ? "no-cache" : ext === ".woff2" ? "public, max-age=31536000, immutable" : "public, max-age=86400";
       res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream", "Cache-Control": cacheControl });
-      res.end(data);
+      res.end(req.method === "HEAD" ? undefined : data);
     });
   });
 
@@ -189,11 +232,10 @@ async function main() {
     console.log(`  Health     :  http://localhost:${PORT}/healthz`);
     console.log(`  Données    :  ${DATA_DIR} (base JSON persistante)`);
     console.log("");
-    console.log("  ⚠️  MODE DÉMONSTRATION — voir /rapport final :");
-    console.log("  - Wallet : non-custodial SIMULÉ (seed côté client, aucune clé serveur).");
-    console.log("  - Jeux   : données de démo (aucune API officielle réelle).");
-    console.log("  - Crypto : PRIX & GRAPHIQUES RÉELS (Binance + CoinGecko), repli simulé");
-    console.log("            si les réseaux publics sont indisponibles (jamais de transaction réelle).");
+    console.log(`  Édition officielle v${PKG.version}`);
+    console.log("  - Marché crypto : cours, graphiques et carnets RÉELS (Binance + CoinGecko).");
+    console.log("  - Wallet GAX, token GAX, marketplace, DeFi, airdrops : solde VIRTUEL (aucune transaction réelle).");
+    console.log("  - Paiements : aucun encaissement (Stripe à brancher).");
     console.log("==============================================================\n");
   });
 

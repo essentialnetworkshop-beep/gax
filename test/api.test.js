@@ -34,7 +34,7 @@ async function main() {
 
   // healthz
   const hz = await fetch("http://127.0.0.1:45123/healthz").then((r) => r.json());
-  check("healthz ok", hz.ok === true && hz.demo === true, hz);
+  check("healthz ok", hz.ok === true && hz.service === "gax", hz);
 
   // signup
   const su = await req("POST", "/auth/signup", { email: "alice@ex.com", username: "alice", password: "superSecret1", country: "FR" });
@@ -398,6 +398,114 @@ async function main() {
   check("reset appliqué", ra.status === 200, ra);
   const log3 = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "anotherSecret9" });
   check("login avec nouveau mdp (2FA encore active)", log3.status === 200 && log3.data.twoFactorRequired === true, log3);
+
+  // ================= Édition officielle v1.0 : site, SEO, 404 =================
+  const BASE = "http://127.0.0.1:45123";
+  const hz1 = await fetch(BASE + "/healthz").then((r) => r.json());
+  check("healthz édition officielle v1.0", hz1.ok === true && hz1.edition === "officielle" && hz1.version === "1.0.0" && hz1.virtualAssets === true && hz1.demo === undefined, hz1);
+  const home = await fetch(BASE + "/");
+  const homeHtml = await home.text();
+  check("accueil 200 + Open Graph", home.status === 200 && homeHtml.includes('property="og:title"') && homeHtml.includes('property="og:image"'), home.status);
+  check("accueil : origine injectée (pas de gabarit brut)", !homeHtml.includes("{{ORIGIN}}") && homeHtml.includes("http://127.0.0.1:45123/marketing/og-cover.png"));
+  check("accueil : aucune mention « démo »", !/d[ée]mo(nstration)?\b/i.test(homeHtml));
+  const p404 = await fetch(BASE + "/page-qui-n-existe-pas");
+  check("chemin inconnu -> page 404 (HTML)", p404.status === 404 && (p404.headers.get("content-type") || "").includes("text/html"), p404.status);
+  const a404 = await fetch(BASE + "/inexistant.js");
+  check("fichier statique manquant -> 404", a404.status === 404, a404.status);
+  const api404 = await fetch(BASE + "/api/route/inconnue").then((r) => r.status);
+  check("endpoint API inconnu -> 404 JSON", api404 === 404, api404);
+  const robots = await fetch(BASE + "/robots.txt").then((r) => r.text());
+  check("robots.txt avec sitemap", robots.includes("Sitemap: http://127.0.0.1:45123/sitemap.xml") && robots.includes("Disallow: /api/"), robots);
+  const sitemap = await fetch(BASE + "/sitemap.xml").then((r) => r.text());
+  check("sitemap.xml valide", sitemap.includes("<urlset") && sitemap.includes("#/cgu"), sitemap.slice(0, 80));
+  for (const asset of ["/favicon.svg", "/manifest.webmanifest", "/fonts/inter.woff2", "/joyfx.js", "/views/exclusive.js", "/views/site.js", "/theme.css", "/marketing/og-cover.png", "/icon-192.png"]) {
+    const ar = await fetch(BASE + asset);
+    check("ressource " + asset + " servie", ar.status === 200, ar.status);
+  }
+  const meta = await req("GET", "/site/meta");
+  check("méta du site (édition officielle, Stripe à venir)", meta.data.edition === "officielle" && meta.data.payments.stripe === false && meta.data.virtual.length > 0, meta.data);
+  const cBad = await req("POST", "/site/contact", { name: "A", email: "pas-un-email", message: "court" });
+  check("contact : e-mail invalide -> 400", cBad.status === 400, cBad);
+  const cOk = await req("POST", "/site/contact", { name: "Florian", email: "florian@example.com", subject: "Question", message: "Bonjour, j'adore GAX, une question sur Elite." });
+  check("contact : message enregistré -> 201", cOk.status === 201 && cOk.data.received === true, cOk);
+
+  const sess0 = await req("GET", "/auth/session");
+  check("session publique sans cookie -> 200 non authentifié", sess0.status === 200 && sess0.data.authenticated === false, sess0);
+  // ================= Services exclusifs =================
+  const exNo = await req("GET", "/exclusive/elite");
+  check("services exclusifs protégés -> 401", exNo.status === 401, exNo.status);
+  const bob = await req("POST", "/auth/signup", { email: "bob@ex.com", username: "bob", password: "bobSecret123" });
+  const cb = bob.cookie;
+  const bw = await req("POST", "/wallet/create", { address: "0x1111111111111111111111111111111111111111", label: "Bob", network: "ethereum" }, cb);
+  const bwid = bw.data.wallet.id;
+  const sess1 = await req("GET", "/auth/session", undefined, cb);
+  check("session authentifiée (sans fuite de hash)", sess1.data.authenticated === true && sess1.data.user.username === "bob" && !JSON.stringify(sess1.data).includes("passwordHash"), sess1.data);
+
+  const el0 = await req("GET", "/exclusive/elite", undefined, cb);
+  check("Elite : inactif par défaut, 5 avantages, abonnement Stripe à venir", el0.data.active === false && el0.data.perks.length === 5 && el0.data.offers.subscription.available === false && el0.data.offers.subscription.provider === "stripe", el0.data);
+  const elPay = await req("POST", "/exclusive/elite/checkout", {}, cb);
+  check("Elite : paiement réel non branché -> 501", elPay.status === 501 && elPay.data.error === "payment_unavailable", elPay);
+  const elGems = await req("POST", "/exclusive/elite/gems", {}, cb);
+  check("Elite : gemmes insuffisantes -> 402", elGems.status === 402, elGems);
+
+  // Coffre : non-Elite -> coffre Élite verrouillé
+  const v0 = await req("GET", "/exclusive/vault", undefined, cb);
+  check("Coffre : 3 coffres, probabilités publiées = 100 %", v0.data.chests.length === 3 && v0.data.chests.every((c) => Math.abs(Object.values(c.odds).reduce((s, x) => s + x, 0) - 100) < 1e-9), v0.data.chests);
+  check("Coffre Élite verrouillé sans Elite", v0.data.chests.find((c) => c.id === "elite").locked === true);
+  const vLocked = await req("POST", "/exclusive/vault/open", { chestId: "elite" }, cb);
+  check("Coffre Élite sans Elite -> 403", vLocked.status === 403, vLocked);
+  const vd = await req("POST", "/exclusive/vault/open", { chestId: "daily" }, cb);
+  check("Coffre quotidien ouvert -> objet + rareté", vd.status === 200 && !!vd.data.item?.name && !!vd.data.item?.rarityLabel && vd.data.vault.stats.opens === 1, vd.data);
+  const vd2 = await req("POST", "/exclusive/vault/open", { chestId: "daily" }, cb);
+  check("Coffre quotidien : recharge -> 429", vd2.status === 429 && !!vd2.data.readyAt, vd2);
+  const vUnknown = await req("POST", "/exclusive/vault/open", { chestId: "nope" }, cb);
+  check("Coffre inconnu -> 400", vUnknown.status === 400, vUnknown);
+  await req("POST", "/rewards/gift/claim", {}, cb); // +200 gemmes
+  const vn = await req("POST", "/exclusive/vault/open", { chestId: "neon" }, cb);
+  check("Coffre Néon : 120 gemmes débitées", vn.status === 200 && vn.data.vault.gems === 80, vn.data.vault?.gems);
+
+  // Elite : essai gratuit unique
+  const tr = await req("POST", "/exclusive/elite/trial", {}, cb);
+  check("Elite : essai 7 jours activé", tr.status === 200 && tr.data.active === true && tr.data.plan === "trial" && tr.data.daysLeft === 7, tr.data);
+  const tr2 = await req("POST", "/exclusive/elite/trial", {}, cb);
+  check("Elite : essai déjà utilisé -> 409", tr2.status === 409, tr2);
+  const v1 = await req("GET", "/exclusive/vault", undefined, cb);
+  check("Elite : coffre Élite déverrouillé, coffre quotidien en 12 h", v1.data.elite === true && v1.data.chests.find((c) => c.id === "elite").locked === false, v1.data.chests);
+
+  // Saison : quêtes basées sur de vraies actions
+  const s0 = await req("GET", "/exclusive/season", undefined, cb);
+  check("Saison : 8 quêtes + saison courante", s0.data.quests.length === 8 && /^Saison /.test(s0.data.season.name) && s0.data.points === 0, s0.data.season);
+  check("Saison : progression coffres = 2/3", s0.data.quests.find((q) => q.id === "q_vault3").progress === 2);
+  check("Saison : bonus Elite +25 % gemmes", s0.data.quests.find((q) => q.id === "q_swap1").reward.gems === 50, s0.data.quests.find((q) => q.id === "q_swap1"));
+  const qNot = await req("POST", "/exclusive/season/claim", { questId: "q_swap1" }, cb);
+  check("Quête non terminée -> 400", qNot.status === 400 && qNot.data.error === "not_completed", qNot);
+  await req("POST", "/wallet/deposit", { walletId: bwid, symbol: "USDT", amount: 300 }, cb);
+  await req("POST", "/trade/swap", { from: "USDT", to: "ETH", amount: 40 }, cb);
+  const qOk = await req("POST", "/exclusive/season/claim", { questId: "q_swap1" }, cb);
+  check("Quête terminée réclamée (+90 points, +50 gemmes)", qOk.status === 200 && qOk.data.reward.sp === 90 && qOk.data.reward.gems === 50 && qOk.data.status.points === 90, qOk.data);
+  const qDup = await req("POST", "/exclusive/season/claim", { questId: "q_swap1" }, cb);
+  check("Quête déjà réclamée -> 409", qDup.status === 409, qDup);
+  const lb = await req("GET", "/exclusive/leaderboard", undefined, cb);
+  check("Classement réel : bob 1er avec 90 points", lb.data.top[0]?.username === "bob" && lb.data.top[0].points === 90 && lb.data.top[0].me === true && lb.data.me.rank === 1, lb.data);
+  check("Classement : aucun joueur fictif", lb.data.top.every((r) => ["bob", "alice"].includes(r.username)), lb.data.top);
+
+  // Profil joueur & estimation d'inventaire
+  const pr = await req("GET", "/exclusive/profile", undefined, cb);
+  const earned = (id) => pr.data.badges.find((b) => b.id === id)?.earned;
+  check("Profil : niveau, titre, badges (Elite + Stratège obtenus)", pr.data.level >= 1 && !!pr.data.title && earned("elite") && earned("trader") && !earned("fortress"), pr.data);
+  check("Profil : stats coffre/saison", pr.data.stats.vaultOpens === 2 && pr.data.stats.seasonPoints === 90 && pr.data.stats.seasonRank === 1, pr.data.stats);
+  const val = await req("GET", "/exclusive/valuation", undefined, cb);
+  check("Estimation : total > 0, crypto + collection + historique", val.status === 200 && val.data.totalUsd > 0 && val.data.crypto.length >= 1 && val.data.collection.items >= 1 && val.data.history.length === 1, val.data);
+  check("Estimation : sources réel/virtuel explicites", val.data.crypto.every((c) => ["real", "virtual"].includes(c.source)) && typeof val.data.note === "string");
+  check("Estimation : token GAX toujours virtuel", val.data.crypto.filter((c) => c.symbol === "GAX").every((c) => c.source === "virtual"));
+
+  // Production : le code de réinitialisation n'est jamais renvoyé (pas d'e-mail => pas de prise de compte possible)
+  process.env.NODE_ENV = "production";
+  const rsProd = await req("POST", "/auth/reset", { email: "bob@ex.com" });
+  const rsProdNone = await req("POST", "/auth/reset", { email: "personne@ex.com" });
+  delete process.env.NODE_ENV;
+  check("production : aucun code de reset exposé", rsProd.status === 200 && rsProd.data.code === undefined && rsProd.data.taskId === undefined, rsProd.data);
+  check("production : réponse identique compte existant/inexistant", JSON.stringify(rsProd.data) === JSON.stringify(rsProdNone.data));
 
   // sécurité : en-têtes
   const hr = await fetch("http://127.0.0.1:45123/healthz");

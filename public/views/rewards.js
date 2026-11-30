@@ -37,10 +37,10 @@ async function viewRewards() {
             h("div", { class: "inner" },
               h("b", {}, "Nv " + d.level),
               h("span", {}, d.intoLevel + "/" + d.outOfLevel + " XP"))),
-          h("p", { class: "hint center", style: "margin-top:8px" }, "Chaque action rapporte de l'XP : swap, ordre, sync jeu, récompenses… (démo)")),
+          h("p", { class: "hint center", style: "margin-top:8px" }, "Chaque action rapporte de l'XP : swap, ordre, sync jeu, récompenses… (virtuel)")),
         h("div", {},
           h("h2", {}, "Récompenses GAX"),
-          h("p", { class: "muted", style: "margin:6px 0 12px;max-width:560px" }, "Un système de récompenses ultra-complet pour démarrer sans rien : quotidien, roue de chance, battle pass et minage. Tout est virtuel et crédité dans votre wallet de démonstration."),
+          h("p", { class: "muted", style: "margin:6px 0 12px;max-width:560px" }, "Un système de récompenses ultra-complet pour démarrer sans rien : quotidien, roue de chance, battle pass et minage. Gains virtuels, crédités dans votre wallet GAX."),
           h("div", { class: "pill-row" },
             h("span", { class: "badge" }, "💎 " + d.gems + " gemmes"),
             h("span", { class: "badge " + (d.daily.claimable ? "ok" : "") }, d.daily.claimable ? "🎁 Quotidien prêt !" : "✅ Quotidien réclamé"),
@@ -67,7 +67,7 @@ async function viewRewards() {
               try {
                 const r = await api("/rewards/gift/claim", { method: "POST" });
                 confettiBurst(giftCard);
-                toast("Coffre ouvert 🎀", `+${gift.rewards.gax} GAX, +${gift.rewards.gems} 💎 et +${gift.rewards.xp} XP crédités (démo).`);
+                GAX.celebrate({ icon: "🎀", title: "Coffre de bienvenue ouvert !", text: `+${gift.rewards.gax} GAX, +${gift.rewards.gems} 💎 et +${gift.rewards.xp} XP virtuels crédités. Prochaine étape : votre premier coffre rare !`, cta: "Super !", level: "big" });
                 viewRewards();
               } catch (e) { toast("Coffre", e.message, "err"); }
             } }, "Ouvrir le coffre"))));
@@ -87,7 +87,7 @@ async function viewRewards() {
         try {
           const r = await api("/rewards/daily", { method: "POST" });
           confettiBurst(dailyCard);
-          toast("Streak ×" + r.daily.streak + " !", `+${r.daily.rewardGax} GAX et +${r.daily.rewardGems} gemmes (démo).`);
+          toast("Streak ×" + r.daily.streak + " !", `+${r.daily.rewardGax} GAX et +${r.daily.rewardGems} gemmes (virtuel).`);
           viewRewards();
         } catch (e) { toast("Quotidien", e.message, "err"); }
       } }, d.daily.claimable ? `Réclamer +${d.daily.rewardGax} GAX` : "Déjà réclamé aujourd'hui")),
@@ -108,7 +108,7 @@ async function viewRewards() {
         btn.classList.add("shake");
         setTimeout(() => btn.classList.remove("shake"), 500);
         const min = Math.ceil((new Date(d.wheel.cooldownEndsAt).getTime() - Date.now()) / 60000);
-        toast("Roue en recharge", min + " min restantes avant le prochain tirage (démo).", "warn");
+        toast("Roue en recharge", min + " min restantes avant le prochain tirage.", "warn");
         return;
       }
       btn.disabled = true;
@@ -120,9 +120,9 @@ async function viewRewards() {
         svg.classList.add("mine-glow");
         setTimeout(() => {
           confettiBurst(wheelWrap);
-          const box = h("div", { class: "wheel-result pop" }, r.prize.label, h("small", {}, "Gagné et crédité (" + (r.prize.gax ? r.prize.gax + " GAX · " : "") + (r.prize.gems ? r.prize.gems + " gemmes · " : "") + r.prize.xp + " XP) — démo"));
+          const box = h("div", { class: "wheel-result pop" }, r.prize.label, h("small", {}, "Gagné et crédité (" + (r.prize.gax ? r.prize.gax + " GAX · " : "") + (r.prize.gems ? r.prize.gems + " gemmes · " : "") + r.prize.xp + " XP) — virtuel"));
           wheelWrap.after(box);
-          toast("Roue : " + r.prize.label, "Récompense créditée (démo).");
+          toast("Roue : " + r.prize.label, "Récompense créditée (virtuel).");
           viewRewards();
         }, 4300);
       }
@@ -138,8 +138,8 @@ async function viewRewards() {
     bp.premium
       ? h("button", { class: "btn ghost sm", onclick: () => viewRewards() }, "Actif")
       : h("div", { style: "display:flex;gap:8px" },
-          h("button", { class: "btn sm", onclick: async () => { try { await api("/rewards/battlepass/premium", { method: "POST", body: { payWith: "gax" } }); toast("Premium débloqué !", "Piste or ouverte (démo)."); viewRewards(); } catch (e) { toast("Premium", e.message, "err"); } } }, "300 GAX"),
-          h("button", { class: "btn sm", onclick: async () => { try { await api("/rewards/battlepass/premium", { method: "POST", body: { payWith: "gems" } }); toast("Premium débloqué !", "Piste or ouverte via gemmes (démo)."); viewRewards(); } catch (e) { toast("Premium", e.message, "err"); } } }, "500 💎")));
+          h("button", { class: "btn sm", onclick: async () => { try { await api("/rewards/battlepass/premium", { method: "POST", body: { payWith: "gax" } }); toast("Premium débloqué !", "Piste or ouverte (virtuel)."); viewRewards(); } catch (e) { toast("Premium", e.message, "err"); } } }, "300 GAX"),
+          h("button", { class: "btn sm", onclick: async () => { try { await api("/rewards/battlepass/premium", { method: "POST", body: { payWith: "gems" } }); toast("Premium débloqué !", "Piste or ouverte via gemmes (virtuel)."); viewRewards(); } catch (e) { toast("Premium", e.message, "err"); } } }, "500 💎")));
   const bpCard = h("div", { class: "card" },
     h("div", { class: "section-head" }, h("h3", {}, "🎖 Battle pass"), h("span", { class: "badge" }, "NIVEAU " + bp.level), h("span", { class: "badge " + (bp.premium ? "on" : "") }, bp.premium ? "PREMIUM" : "GRATUIT")),
     bpBanner,
@@ -171,7 +171,7 @@ async function viewRewards() {
     const startBtn = h("button", { class: "btn sm full", disabled: (!afford || !slots) ? "" : "", onclick: async () => {
       try {
         const r = await api("/rewards/mining/start", { method: "POST", body: { rigId: rig.id } });
-        toast("Rig " + rig.name + " en route ⛏️", "Production de " + r.totalPerSec + " GAX pendant ~10 min (démo).");
+        toast("Rig " + rig.name + " en route ⛏️", "Production de " + r.totalPerSec + " GAX pendant ~10 min (virtuel).");
         viewRewards();
       } catch (e) { toast("Minage", e.message, "err"); }
     } }, btnLabel);
@@ -188,12 +188,12 @@ async function viewRewards() {
     const minersCol = activeRigs.map((m) => minerRow(m, mine.rigTypes));
     activeBlock = h("div", { style: "margin-top:14px" }, h("h4", { style: "margin-bottom:8px" }, "Vos rigs"), ...minersCol);
   } else {
-    activeBlock = h("p", { class: "hint" }, "Aucun rig en cours — lancez-en un ci-dessus : la barre avance en direct et vous récupérez le GAX au bout (~10 min, démo).");
+    activeBlock = h("p", { class: "hint" }, "Aucun rig en cours — lancez-en un ci-dessus : la barre avance en direct et vous récupérez le GAX au bout (~10 min, virtuel).");
   }
 
   const claimAllBtn = mine.claimable
     ? h("button", { class: "btn full", style: "margin-top:10px", onclick: async () => {
-        try { const r = await api("/rewards/mining/claim", { method: "POST" }); confettiBurst(mineCard); toast("Minage réclamé", "+" + r.gax + " GAX et +" + r.gems + " gemmes (démo)."); viewRewards(); }
+        try { const r = await api("/rewards/mining/claim", { method: "POST" }); confettiBurst(mineCard); toast("Minage réclamé", "+" + r.gax + " GAX et +" + r.gems + " gemmes (virtuel)."); viewRewards(); }
         catch (e) { toast("Minage", e.message, "err"); }
       } }, `Réclamer tous les gains (${mine.claimable} rig(s))`)
     : null;
@@ -213,7 +213,7 @@ async function viewRewards() {
     const bar = h("div", { class: "mine-bar" }, h("div", { class: "fill", style: "width:" + m.progress + "%" }));
     const claimOne = (m.done && !m.claimed)
       ? h("button", { class: "btn primary sm", onclick: async () => {
-          try { const r = await api("/rewards/mining/claim", { method: "POST" }); confettiBurst(mineCard); toast("Minage réclamé", "Gains crédités dans votre wallet (démo)."); viewRewards(); }
+          try { const r = await api("/rewards/mining/claim", { method: "POST" }); confettiBurst(mineCard); toast("Minage réclamé", "Gains crédités dans votre wallet (virtuel)."); viewRewards(); }
           catch (e) { toast("Minage", e.message, "err"); }
         } }, "Réclamer")
       : null;
@@ -238,25 +238,13 @@ async function viewRewards() {
     try {
       confettiBurst(bpCard);
       await api("/rewards/battlepass/claim", { method: "POST", body: { tier, track } });
-      toast("Palier " + (tier + 1) + " (" + track + ")", "Récompenses créditées (démo).");
+      toast("Palier " + (tier + 1) + " (" + track + ")", "Récompenses créditées (virtuel).");
       viewRewards();
     } catch (e) { toast("Battle pass", e.message, "err"); }
   }
 }
 
 function confettiBurst(anchor) {
-  const host = anchor.parentElement || anchor;
-  const layer = h("div", { class: "confetti" });
-  host.style.position = host.style.position || "relative";
-  const colors = ["#2ee6a6", "#37d3ff", "#ffd54a", "#a78bfa", "#ff5d6c"];
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement("span");
-    s.style.left = (10 + Math.random() * 80) + "%";
-    s.style.top = "30%";
-    s.style.background = colors[i % colors.length];
-    s.style.animationDelay = (Math.random() * 0.4) + "s";
-    layer.append(s);
-  }
-  host.append(layer);
-  setTimeout(() => layer.remove(), 2000);
+  // Explosion de confettis plein écran depuis l'élément récompensé (joyfx.js).
+  GAX.confetti({ el: anchor, count: 150, power: 1.1 });
 }

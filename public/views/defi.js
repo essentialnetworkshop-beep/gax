@@ -1,5 +1,5 @@
 // ============================================================
-// Services DeFi (staking, lending, borrowing — démo)
+// Services DeFi (staking, lending, borrowing — virtuel)
 // ============================================================
 const DEFI_ICON = { staking: "🏦", lending: "📈", borrowing: "💳" };
 const DEFI_TYPE_LABEL = { staking: "Placement (staking)", lending: "Prêt (lending)", borrowing: "Emprunt" };
@@ -23,7 +23,7 @@ async function viewDefi() {
       h("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px" },
         h("div", {},
           h("div", { class: "live-label" }, h("span", { class: "live-dot" }), "RENDEMENTS EN COURS"),
-          h("h2", { style: "margin-top:6px" }, "Vos positions DeFi (démo)"),
+          h("h2", { style: "margin-top:6px" }, "Vos positions DeFi (virtuel)"),
           h("p", { class: "muted", style: "margin:4px 0 0;max-width:520px" }, "Vos intérêts s'additionnent au fil du temps, selon le taux de chaque service (APY = rendement annuel en pourcentage). Tout est simulé : aucun contrat réel, aucune vraie crypto.")),
         h("div", { style: "text-align:right" },
           h("div", { class: "kpi lbl" }, "Intérêts accumulés (open)"),
@@ -41,8 +41,8 @@ async function viewDefi() {
           h("h4", {}, DEFI_ICON[s.type] + " " + s.name),
           h("div", { class: "tagline" }, s.symbol + " · " + s.type)),
         s.type === "borrowing"
-          ? h("div", { style: "text-align:right" }, h("div", { class: "apy" }, "max " + Math.round(s.ltv * 100) + "% empruntable"), h("div", { class: "tagline" }, "9 % par an (démo)"))
-          : h("div", { style: "text-align:right" }, h("div", { class: "apy" }, s.apy + " % par an"), h("div", { class: "tagline" }, "taux de rendement (démo)"))),
+          ? h("div", { style: "text-align:right" }, h("div", { class: "apy" }, "max " + Math.round(s.ltv * 100) + "% empruntable"), h("div", { class: "tagline" }, "9 % par an (virtuel)"))
+          : h("div", { style: "text-align:right" }, h("div", { class: "apy" }, s.apy + " % par an"), h("div", { class: "tagline" }, "taux de rendement (virtuel)"))),
       h("p", { class: "muted", style: "font-size:.86rem;margin:8px 0 12px" }, s.desc),
       h("div", { class: "row" },
         h("div", {}, amtInput),
@@ -50,7 +50,7 @@ async function viewDefi() {
           h("button", { class: "btn full", onclick: async () => {
             try {
               const r = await api(`/defi/${s.id}/open`, { method: "POST", body: { amount: Number(amtInput.value) } });
-              toast(s.name + " ouvert (démo)", s.type === "borrowing" ? "Votre caution est bloquée, vous recevez " + r.position.amount + " GAX." : "Votre placement est en cours, il rapporte " + s.apy + " % par an.");
+              toast(s.name + " ouvert (virtuel)", s.type === "borrowing" ? "Votre caution est bloquée, vous recevez " + r.position.amount + " GAX." : "Votre placement est en cours, il rapporte " + s.apy + " % par an.");
               viewDefi();
             } catch (e) { toast("Ouverture", e.message, "err"); }
           } }, s.type === "borrowing" ? "Emprunter" : "Ouvrir la position"))));
@@ -65,7 +65,7 @@ async function viewDefi() {
 
   function renderPositions() {
     const list = positionsRes.positions;
-    if (!list.length) { posBox.replaceChildren(h("p", { class: "muted" }, "Aucune position active. Ouvrez un service ci-dessus : les intérêts commenceront à s'accumuler en direct (démo).")); return; }
+    if (!list.length) { posBox.replaceChildren(h("p", { class: "muted" }, "Aucune position active. Ouvrez un service ci-dessus : les intérêts commenceront à s'accumuler en direct (virtuel).")); return; }
     posBox.replaceChildren(...list.map((p) => positionCard(p)));
   }
 
@@ -87,12 +87,12 @@ async function viewDefi() {
     const accrual = h("div", { class: "accrual" },
       h("div", { class: "lbl" }, isBorrow ? "Temps écoulé" : "Accrual en cours"),
       h("div", { class: "val" }, formatDuration(secs)),
-      h("div", { class: "hint" }, isBorrow ? "Le montant à rembourser grandit avec les intérêts (démo)." : "~" + Math.floor(etaH / 24) + " jours avant la remise en service automatique (démo)."));
+      h("div", { class: "hint" }, isBorrow ? "Le montant à rembourser grandit avec les intérêts (virtuel)." : "~" + Math.floor(etaH / 24) + " jours avant la remise en service automatique (virtuel)."));
 
     const closeBtn = h("button", { class: "btn sm", onclick: async () => {
       try {
         await api(`/defi/${p.serviceId}/close`, { method: "POST", body: { positionId: p.id, withdraw: !isBorrow } });
-        toast("Position clôturée (démo)", isBorrow ? "Emprunt remboursé, collatéral libéré." : "Capital + intérêts " + p.interest + " " + p.symbol + " retirés.");
+        toast("Position clôturée (virtuel)", isBorrow ? "Emprunt remboursé, collatéral libéré." : "Capital + intérêts " + p.interest + " " + p.symbol + " retirés.");
         viewDefi();
       } catch (e) { toast("Clôture", e.message, "err"); }
     } }, isBorrow ? "Rembourser & libérer" : "Réclamer & retirer");

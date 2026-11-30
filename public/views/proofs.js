@@ -1,6 +1,6 @@
 // ============================================================
 // Preuves & Conversion — capture d'écran de trésorerie en jeu
-// (plateformes sans API) + conversion en GAX (démo, plafonnée,
+// (plateformes sans API) + conversion en GAX (virtuel, plafonnée,
 // traçable, intégrité SHA-256 re-vérifiée à chaque lecture).
 // ============================================================
 const PROOF_PLATFORMS = [
@@ -35,15 +35,15 @@ async function viewProofs() {
     kpi("Maximum par preuve", GAX.fmtPrice(sum.maxUsdPerProof) + " $", "sécurité (montant limité)", "warn"),
     kpi("Preuves par jour", String(sum.dailyMax), "contre l'abus (plafond)", "warn")));
 
-  // ---------- Comment ça marche aujourd'hui (démo) ----------
+  // ---------- Comment ça marche aujourd'hui (virtuel) ----------
   wrap.append(h("div", { class: "card proof-howto" },
-    h("div", { class: "section-head" }, h("h3", {}, "Comment ça marche aujourd'hui (mode démo)"), h("span", { class: "badge demo" }, "GAX VIRTUEL")),
+    h("div", { class: "section-head" }, h("h3", {}, "Comment ça marche aujourd'hui (mode virtuel)"), h("span", { class: "badge demo" }, "GAX VIRTUEL")),
     h("div", { class: "proof-steps" },
       h("div", { class: "pstep" }, h("span", { class: "pstep-no" }, "1"), h("b", {}, "Capture"), h("p", {}, "Fais une capture d'écran de ton argent dans le jeu (Rockstar, Wizard101, autre) — l'écran où l'on voit le solde, jamais un mot de passe.")),
       h("div", { class: "pstep" }, h("span", { class: "pstep-no" }, "2"), h("b", {}, "Envoi"), h("p", {}, "Envoie la capture (image PNG, JPEG, GIF ou WebP, 4 Mo maximum), indique la quantité de monnaie de jeu et sa valeur estimée en dollars (plafond " + GAX.fmtPrice(sum.maxUsdPerProof) + " $ par preuve, " + sum.dailyMax + " par jour).")),
       h("div", { class: "pstep" }, h("span", { class: "pstep-no" }, "3"), h("b", {}, "Empreinte numérique"), h("p", {}, "Le fichier se voit attribuer une empreinte unique (SHA-256, comme une photo d'ADN) au moment de l'envoi, et on la re-vérifie à chaque consultation : si le fichier a été modifié après, c'est détecté (badge « FICHIER MODIFIÉ »).")),
-      h("div", { class: "pstep" }, h("span", { class: "pstep-no" }, "4"), h("b", {}, "Crédit GAX"), h("p", {}, "Ton GAX de démonstration est crédité dans ton portefeuille (chaque opération est enregistrée) : la valeur en dollars ÷ cours actuel = tes GAX."))),
-    h("p", { class: "hint" }, "En mode démo, le GAX est un token interne sans valeur réelle : c'est l'outil de preuve qui est testé, pas de l'argent. Ne donne jamais ton mot de passe, ta clé ou ta session de jeu.")));
+      h("div", { class: "pstep" }, h("span", { class: "pstep-no" }, "4"), h("b", {}, "Crédit GAX"), h("p", {}, "Ton GAX en mode virtuel est crédité dans ton portefeuille (chaque opération est enregistrée) : la valeur en dollars ÷ cours actuel = tes GAX."))),
+    h("p", { class: "hint" }, "En mode virtuel, le GAX est un token interne sans valeur réelle : c'est l'outil de preuve qui est testé, pas de l'argent. Ne donne jamais ton mot de passe, ta clé ou ta session de jeu.")));
 
   // ---------- Et au lancement du GXC (flux réel) ----------
   wrap.append(h("div", { class: "card proof-launch" },
@@ -67,7 +67,7 @@ async function viewProofs() {
 
   function refreshEst() {
     const v = Number(usdIn.value) || 0;
-    if (v > 0 && gaxPrice) estLine.textContent = "Estimation de conversion : " + v + " USD ÷ " + GAX.fmtPrice(gaxPrice) + " $/GAX ≈ " + (v / gaxPrice).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " GAX (démo)";
+    if (v > 0 && gaxPrice) estLine.textContent = "Estimation de conversion : " + v + " USD ÷ " + GAX.fmtPrice(gaxPrice) + " $/GAX ≈ " + (v / gaxPrice).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " GAX (virtuel)";
     else estLine.textContent = gaxPrice ? "Entrez la valeur USD pour estimer le montant de GAX." : "";
   }
   usdIn.addEventListener("input", refreshEst); refreshEst();
@@ -108,7 +108,7 @@ async function viewProofs() {
   }
 
   const formCard = h("div", { class: "card" },
-    h("div", { class: "section-head" }, h("h3", {}, "📸 Envoyer une preuve (capture d'écran)"), h("span", { class: "badge demo" }, "CONVERSION DÉMO")),
+    h("div", { class: "section-head" }, h("h3", {}, "📸 Envoyer une preuve (capture d'écran)"), h("span", { class: "badge demo" }, "CONVERSION VIRTUEL")),
     h("p", { class: "muted", style: "font-size:.88rem" },
       "Pour les jeux sans connexion automatique (Rockstar, Wizard101, autres), la capture d'écran de ton argent de jeu est ta ",
       h("b", {}, "preuve concrète de l'argent que tu possèdes"), ". Une empreinte SHA-256 est enregistrée et re-vérifiée à chaque consultation ; le montant converti en GAX est limité (" ,
@@ -154,8 +154,8 @@ async function viewProofs() {
       h("div", { class: "proof-actions" },
         p.status === "pending" ? h("button", { class: "btn primary sm", onclick: async () => {
           const est = gp ? "≈ " + (p.usdValue / gp).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " GAX " : "";
-          if (!confirm("Convertir cette preuve (" + p.usdValue + " USD) en GAX ?\n" + est + "(crédit de démonstration, tracé dans votre wallet)")) return;
-          try { const r = await api("/proofs/" + p.id + "/convert", { method: "POST" }); toast("Conversion GAX", "+" + r.tx.amount + " GAX crédités (démo) — preuve " + p.id + ".", "ok"); viewProofs(); }
+          if (!confirm("Convertir cette preuve (" + p.usdValue + " USD) en GAX ?\n" + est + "(crédit en mode virtuel, tracé dans votre wallet)")) return;
+          try { const r = await api("/proofs/" + p.id + "/convert", { method: "POST" }); toast("Conversion GAX", "+" + r.tx.amount + " GAX crédités (virtuel) — preuve " + p.id + ".", "ok"); viewProofs(); }
           catch (e) { toast("Conversion", e.message, "err"); }
         } }, "Convertir en GAX") : null,
         p.status === "pending" ? h("button", { class: "btn ghost sm", onclick: async () => {

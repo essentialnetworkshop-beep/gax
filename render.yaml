@@ -1,15 +1,21 @@
-﻿services:
+# GAX — Blueprint Render (édition officielle 1.0)
+# Secrets à saisir dans Render (jamais dans le code) : GAX_SUPABASE_URL, GAX_SUPABASE_SERVICE_ROLE_KEY.
+# Après création, ajouter dans Environment : GAX_PUBLIC_URL, GAX_CONTACT_EMAIL, GAX_LEGAL_NAME,
+# GAX_LEGAL_ADDRESS, GAX_LEGAL_SIREN, GAX_LEGAL_DIRECTOR (voir README).
+services:
   - type: web
     name: gax
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: "npm install --omit=dev"
     startCommand: npm start
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: GAX_PERSISTENCE_REQUIRED
         value: "1"
       - key: GAX_SUPABASE_URL

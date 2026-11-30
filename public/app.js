@@ -70,7 +70,7 @@ function addLive(ms, fn) {
 }
 
 // ============================================================
-// Hashing / wallet côté client (démo non-custodiale)
+// Hashing / wallet côté client (non-custodial)
 // ============================================================
 const WORDS = ["alpha","bravo","cipher","delta","ember","falcon","ghost","harbor","ion","jet","krypton","lambda","mango","noble","oasis","prism","quartz","raven","spark","titan","unity","vector","willow","xenon","yucca","zephyr","amber","basil","cobalt","drift","echo","fable","globe","helix","ink","jade","kilo","lumen","mint","nexus","onyx","pixel","quark","rune","sable","tide","uranus","volt","wave","orbit","ember","flux","glow","haze"];
 
@@ -83,7 +83,7 @@ function clientSeedPhrase() {
   const hex = clientRandomHex(24);
   return hex.match(/../g).map((p) => WORDS[parseInt(p, 16) % WORDS.length]).join(" ");
 }
-// Hachage FNV-1a -> pseudo-adresse EVM (démo, non déterministe cryptographique EVM réelle)
+// Hachage FNV-1a -> pseudo-adresse EVM (virtuel, non déterministe cryptographique EVM réelle)
 function clientAddressFromSeed(seed) {
   let hsh = 0x811c9dc5;
   const msg = seed + ":gax";
@@ -131,172 +131,7 @@ function donut(data, size = 150) {
   return `<svg class="donut" viewBox="0 0 ${size} ${size}">${arcs}<circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#0f1319"/></svg>`;
 }
 
-// ============================================================
-// Vues — Landing
-// ============================================================
-function viewLanding() {
-  const root = $("#root");
-  const demoTag = h("span", { class: "badge demo" }, "DÉMO");
-  const games = ["Axion Realms", "Nexara Tactics", "Mythforge", "Driftline", "Orbital", "Sentinels"];
-
-  // Carte de preuve sociale marketing (visuel ultra-réaliste + citation).
-  function mkCard(src, quote, who) {
-    return h("figure", { class: "mk-card", "data-tilt": "1" },
-      h("div", { class: "mk-ph" }, h("img", { src, alt: "Membre de la communauté GAX", loading: "lazy" })),
-      h("figcaption", {},
-        h("blockquote", {}, "« " + quote + " »"),
-        h("cite", {}, who)));
-  }
-
-  root.replaceChildren(
-    h("div", { class: "landing" },
-      // Nav
-      h("header", { class: "panel", style: "margin:18px 6vw 0;padding:14px 22px;display:flex;align-items:center;gap:16px;border-radius:var(--radius)" },
-        h("a", { href: "#/", class: "brand", style: "display:flex;align-items:center;gap:10px;color:inherit" },
-          h("svg", { class: "logo", viewBox: "0 0 32 32", width: "34", height: "34" },
-            h("rect", { width: "32", height: "32", rx: "7", fill: "#0d1117" }),
-            h("path", { d: "M10 8h9a7 7 0 0 1 0 14h-3", fill: "none", stroke: "#2ee6a6", "stroke-width": "2.6", "stroke-linecap": "round" }),
-            h("circle", { cx: "9", cy: "22", r: "2.4", fill: "#37d3ff" })),
-          h("div", {}, h("b", { style: "font-size:1.1rem" }, "GAX"), h("span", { class: "tagline" }, "GAMING ASSET EXCHANGE"))),
-        h("div", { class: "spacer" }),
-        h("nav", { style: "display:flex;gap:18px;font-size:.86rem;color:var(--muted)" },
-          h("a", { href: "#features" }, "Fonctions"),
-          h("a", { href: "#games" }, "Jeux"),
-          h("a", { href: "#security" }, "Sécurité"),
-          h("a", { href: "#faq" }, "FAQ")),
-        h("a", { href: "#login", class: "btn sm" }, "Connexion"),
-        h("a", { href: "#signup", class: "btn primary sm" }, "Créer un compte")),
-
-      // Hero
-      h("section", { class: "hero", "data-parallax": "0.05" },
-        h("div", { style: "position:absolute;right:8%;top:50%;margin-top:-60px;opacity:.55" },
-          h("div", { class: "coin3d" },
-            h("div", { class: "face front" }, "G"), h("div", { class: "face back" }, "Ξ"))),
-        h("div", { class: "kicker" }, "ONE GAMING WORLD · ONE WALLET · ONE ECONOMY", " ", demoTag),
-        h("h1", {}, "Votre univers gaming, "), h("span", { class: "accent" }, "un seul portefeuille."),
-        h("p", { class: "lead" },
-          "GAX centralise vos actifs numériques issus de jeux vidéo compatibles : inventaires, récompenses, monnaies, collection et crypto-actifs. Suivi, valorisation et marketplace dans un espace unique — sécurisé et évolutif."),
-        h("div", { class: "cta" },
-          h("a", { href: "#signup", class: "btn primary" }, "Démarrer gratuitement"),
-          h("a", { href: "#login", class: "btn" }, "J'ai déjà un compte"),
-          h("a", { href: "#features", class: "btn ghost" }, "Voir comment ça marche ↓"))),
-
-      // Bandeau marketing (visuel ultra-réaliste + appel à l'action)
-      h("div", { class: "mk-banner", style: "margin-top:18px" },
-        h("img", { src: "/marketing/happy-gamer.png", alt: "Joueur ravi avec GAX", loading: "lazy" }),
-        h("div", { class: "mk-copy" },
-          h("h3", {}, "Une communauté qui grandit chaque jour"),
-          h("p", {}, "Des milliers de joueurs unissent déjà leur univers gaming dans GAX : un seul portefeuille, un seul marché, une seule économie. Rejoignez-les et faites partie de l'ascension."),
-          h("div", { class: "cta" },
-            h("a", { href: "#signup", class: "btn primary sm" }, "Rejoindre maintenant"),
-            h("a", { href: "#community", class: "btn ghost sm" }, "Découvrir la communauté")))),
-
-      // Bento features
-      h("section", { class: "bento" , id:"features"},
-        h("div", { class: "panel big" },
-          h("h3", {}, "Un tableau de bord, tout votre empire"),
-          h("p", {}, "Solde global, valeur estimée de vos actifs gaming, transactions récentes et progression du portefeuille — au format fintech, pensé gaming.")),
-        h("a", { href: "#/crypto", class: "panel link" , style: "text-decoration:none;color:inherit;display:block" },
-          h("h3", {}, "Marché crypto mondial"),
-          h("p", {}, "Top 100 par capitalisation en temps réel (Binance + CoinGecko) : bougies, volume, carnet de profondeur, mouvements 24 h / 7 j."),
-          h("span", { class: "hint", style: "color:var(--accent);display:inline-block;margin-top:8px" }, "Ouvrir le marché →")),
-        h("a", { href: "#/integrations", class: "panel link", style: "text-decoration:none;color:inherit;display:block" },
-          h("h3", {}, "Connexion aux plateformes"),
-          h("p", {}, "Steam & Epic Games en réel (API officielle / OAuth2), Rockstar & Wizard101 en liaison manuelle honnête — jamais de mot de passe."),
-          h("span", { class: "hint", style: "color:var(--accent);display:inline-block;margin-top:8px" }, "Relier mes jeux →")),
-        h("a", { href: "#/proofs", class: "panel link", style: "text-decoration:none;color:inherit;display:block" },
-          h("h3", {}, "Preuves & conversion en GAX"),
-          h("p", {}, "Preuve de trésorerie en jeu par capture d'écran (plateformes sans API), hachée SHA-256, plafonnée, convertie en GAX de manière sécurisée et tracée."),
-          h("span", { class: "hint", style: "color:var(--accent);display:inline-block;margin-top:8px" }, "Déposer une preuve →")),
-        h("a", { href: "#/airdrop", class: "panel link", style: "text-decoration:none;color:inherit;display:block" },
-          h("h3", {}, "Airdrop de GAX"),
-          h("p", {}, "Campagnes de distribution GAX/gemmes : pool plafonné, compte à rebours, critères, réclamation unique et historique. Créez votre propre campagne (démo)."),
-          h("span", { class: "hint", style: "color:var(--accent);display:inline-block;margin-top:8px" }, "Voir les airdrops →")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Hub de jeux"),
-          h("p", {}, "Connectez vos jeux via OAuth officiel (ou suivi manuel non automatisé). Synchronisation des actifs et récompenses autorisés.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Wallet Web3"),
-          h("p", {}, "Portefeuille « non-custodial » : vous seul gardez vos clés, pas une tierce application. Multi-réseaux, historique, QR, frais.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Marketplace"),
-          h("p", {}, "Achetez et vendez des actifs compatibles entre jeux, de manière transparente.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Sécurité par design"),
-          h("p", {}, "Chiffrement fort, 2FA TOTP, sessions gérables, zéro mot de passe de gaming demandé, zéro scraping interdit.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Trading crypto"),
-          h("p", {}, "Cours du monde entier en temps réel (Binance + CoinGecko) : bougies OHLCV, volume, carnet de profondeur, swap, ordres limites auto-exécutés.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Services DeFi"),
-          h("p", {}, "Staking, lending, borrowing : plusieurs façons de faire fructifier vos actifs, avec intérêts accumulés en direct.")),
-        h("div", { class: "panel" },
-          h("h3", {}, "Récompenses"),
-          h("p", {}, "Quotidien à séries, roue de chance, battle pass premium et minage de GAX : commencez gratuitement, grimpez les niveaux.")),
-        h("div", { class: "panel big" },
-          h("h3", {}, "Moteur d'intégration universel"),
-          h("p", {}, "Un nouveau jeu = un nouvel adaptateur. L'architecture est extensible sans reconstruire GAX : auth, sync, inventaire, valorisation, export."))),
-
-      // Preuve sociale : visuels marketing ultra-réalistes
-      h("section", { class: "section", id: "community" },
-        h("h2", {}, "Ils ont déjà adopté GAX"),
-        h("p", { class: "sub" }, "Des joueurs du monde entier unissent leur univers gaming dans une seule économie. Voici ce que ça donne."),
-        h("div", { class: "mk-grid" },
-          mkCard("/marketing/happy-gamer.png", "Enfin un endroit unique pour tout mon empire gaming : je vois enfin la vraie valeur de mes actifs.", "Léo, 24 ans — gamer & collectionneur"),
-          mkCard("/marketing/team-dashboard.png", "Le centre d'analyse du marché est bluffant d'objectivité : on décide ensemble en s'appuyant sur les scores.", "Sofia & Sam — la team Discord"),
-          mkCard("/marketing/web3-gamer.png", "Je suis passée du jeu au Web3 en cinq minutes, et je suis même récompensée pour ma participation à la communauté.", "Amara, 22 ans — streamer"))),
-
-      // Jeux compatibles
-      h("section", { class: "section", id: "games" },
-        h("h2", {}, "Jeux compatibles"),
-        h("p", { class: "sub" }, "Bibliothèque extensible. Seules les intégrations officiellement autorisées sont synchronisées ; le reste reste en suivi manuel. (Démo)"),
-        h("div", { class: "marquee" }, ...games.map((g) => h("span", { class: "badge" }, "◈ " + g)))),
-
-      // Sécurité
-      h("section", { class: "section", id: "security" },
-        h("h2", {}, "Sécurité & confidentialité"),
-        h("div", { class: "feature-grid" },
-          h("div", { class: "faq-item" }, "Vos clés, vous en gardez", h("p", {}, "Vos clés privées ne quittent jamais votre appareil : vous seul en disposez. Jamais stockées en clair, jamais dans les logs.")),
-          h("div", { class: "faq-item" }, "Jamais de mot de passe de jeu", h("p", {}, "Seuls les mécanismes d'authentification officiellement disponibles (OAuth) sont utilisés.")),
-          h("div", { class: "faq-item" }, "2FA TOTP", h("p", {}, "Protection de votre compte par authentificateur (compatible apps TOTP).")),
-          h("div", { class: "faq-item" }, "Données de démo identifiées", h("p", {}, "Chaque donnée simulée est clairement marquée « démonstration ».")))),
-
-      // FAQ
-      h("section", { class: "section", id: "faq" },
-        h("h2", {}, "FAQ"),
-        h("details", { class: "faq-item", open: "" }, h("summary", {}, "GAX connecte-t-il mes jeux ?"), h("p", {}, "Oui, via des adaptateurs. Seules les intégrations officielles/autorisées sont synchronisées. Sinon, le statut est affiché et seul un suivi non automatisé est proposé.")),
-        h("details", { class: "faq-item" }, h("summary", {}, "Le wallet est-il sécurisé ?"), h("p", {}, "Non-custodial : vous seul gardez le contrôle de vos clés (l'application ne les voit jamais). Les transactions en mode démo sont simulées et ne quittent pas votre machine.")),
-        h("details", { class: "faq-item" }, h("summary", {}, "Puis-je gagner de l'argent ?"), h("p", {}, "GAX est une infrastructure de gestion d'actifs. Les données de cette démo sont simulées et ne représentent aucune valeur réelle.")),
-        h("details", { class: "faq-item" }, h("summary", {}, "Est-ce une vraie blockchain ?"), h("p", {}, "Non. C'est une plateforme de démonstration : les prix, transactions et récompenses sont simulés. L'architecture est prête pour des intégrations réelles."))),
-
-      // CTA final + footer
-      h("section", { class: "section center" },
-        h("h2", {}, "Prêt à unifier votre univers gaming ?"),
-        h("p", { class: "sub" }, "Créez votre compte et connectez vos jeux en quelques secondes."),
-        h("a", { href: "#signup", class: "btn primary" }, "Créer mon compte GAX")),
-      h("footer", { class: "foot" },
-        h("div", {}, h("b", {}, "GAX"), " — Gaming Asset Exchange", h("div", { class: "demo-tag" }, "⚠️ Plateforme de démonstration : données simulées.")),
-        h("div", {}, h("a", { href: "#terms" }, "Conditions"), " · ", h("a", { href: "#privacy" }, "Confidentialité"), " · ", h("a", { href: "#contact" }, "Contact"), " · v3.0"),
-      )));
-
-  // Animations 3D : tilt perspective sur les panneaux bento + parallaxe du héro.
-  $$(".bento .panel", root).forEach((p) => p.setAttribute("data-tilt", "1"));
-  GAX.applyTilt(root);
-  GAX.applyParallax();
-}
-
-// ============================================================
-// Vues — Auth (login / signup / forgot)
-// ============================================================
-function authShell(inner, title, sub, back = "#/") {
-  return h("div", { class: "landing" },
-    h("header", { class: "panel", style: "margin:18px 6vw 0;padding:14px 22px;display:flex;align-items:center;gap:12px" },
-      h("a", { href: back, style: "color:var(--muted)" }, "← Accueil"),
-      h("div", { class: "spacer" }), h("b", {}, "GAX")),
-    h("div", { style: "max-width:440px;margin:40px auto;padding:0 20px" },
-      h("div", { class: "panel", style: "padding:26px" },
-        h("h2", {}, title), h("p", { class: "muted", style: "margin:6px 0 20px" }, sub), inner)));
-}
+// (Landing, coquille d'authentification, pages légales et 404 : voir views/site.js)
 
 function viewLogin() {
   const root = $("#root");
@@ -305,7 +140,7 @@ function viewLogin() {
   const btn2fa = h("button", { class: "btn primary full", onclick: do2fa }, "Vérifier");
   twoFactorBox.append(
     h("p", { class: "muted" }, "Votre compte utilise l'authentification à deux facteurs."),
-    h("div", { class: "field" }, h("label", {}, "Code 2FA"), codeInput, h("button", { class: "btn sm", style: "margin-bottom:8px", onclick: showDevCode }, "🔑 Code (démo)")),
+    h("div", { class: "field" }, h("label", {}, "Code 2FA"), codeInput),
     h("div", {}, btn2fa));
 
   async function do2fa() {
@@ -315,9 +150,6 @@ function viewLogin() {
       const data = await api("/auth/2fa/verify", { method: "POST", body: { userId: state.twoFactor.userId, code: codeInput.value.trim() } });
       enterApp(data);
     } catch (e) { toast("2FA", e.message, "err"); btn2fa.disabled = false; btn2fa.textContent = "Vérifier"; }
-  }
-  function showDevCode() {
-    toast("Code 2FA (démo)", "En mode démo, le serveur peut générer le code. Utilisez votre app TOTP (provisionné lors de l'activation), ou réactivez la 2FA.", "warn");
   }
 
   root.replaceChildren(authShell(
@@ -351,7 +183,7 @@ function viewSignup() {
           email: $("#su-email").value, username: $("#su-username").value, password: $("#su-pw").value, country: $("#su-country").value,
         } });
         enterApp(data);
-        toast("Bienvenue sur GAX", "Compte créé. Vérifiez votre email (démo) et activez la 2FA pour plus de sécurité.");
+        GAX.celebrate({ icon: "🎮", title: "Bienvenue sur GAX !", text: "Votre aventure commence. Réclamez votre coffre de bienvenue dans Récompenses, puis activez la 2FA pour protéger votre compte.", cta: "C'est parti !", level: "big" });
       } catch (err) { toast("Inscription", err.message, "err"); btn.disabled = false; btn.textContent = "Créer mon compte"; }
     }
   });
@@ -372,13 +204,17 @@ function viewForgot() {
     try {
       const data = await api("/auth/reset", { method: "POST", body: { email: $("#f-email").value } });
       $("#f-step").classList.add("hidden");
-      $("#f-apply").classList.remove("hidden");
       if (data.code) {
+        $("#f-apply").classList.remove("hidden");
         window._resetTaskId = data.taskId;
         $("#f-codebox").classList.remove("hidden");
         $("#f-code-display").textContent = data.code;
-      } else $("#f-codebox").classList.add("hidden");
-      toast("Réinitialisation", "Demande traitée. Saisissez le code (démo).");
+      } else {
+        $("#f-codebox").classList.add("hidden");
+        $("#f-step").replaceWith(h("div", { class: "empty", style: "padding:10px 0" }, h("span", { class: "ei" }, "📨"), h("p", {}, data.note || "Demande enregistrée."), h("a", { href: "#/contact", class: "btn sm primary" }, "Contacter le support")));
+        return;
+      }
+      toast("Réinitialisation", "Demande traitée. Saisissez votre code de réinitialisation.");
     } catch (e) { toast("Erreur", e.message, "err"); reqBtn.disabled = false; reqBtn.textContent = "Envoyer le code"; }
   } }, "Envoyer le code");
 
@@ -388,9 +224,9 @@ function viewForgot() {
         h("div", { class: "field" }, h("label", {}, "Email du compte"), h("input", { id: "f-email", class: "input", type: "email", required: "", placeholder: "vous@exemple.com" })),
         reqBtn),
       h("div", { id: "f-codebox", class: "hidden" },
-        h("div", { class: "field" }, h("label", {}, "Code (démo, affiché ci-dessous)"),
+        h("div", { class: "field" }, h("label", {}, "Votre code de réinitialisation"),
           h("div", { id: "f-code-display", class: "mono", style: "padding:10px;background:var(--panel-2);border-radius:8px;text-align:center" }),
-        h("p", { class: "hint" }, "Le code est affiché à l'écran car aucun envoi d'e-mail réel n'a lieu en démo."))),
+        h("p", { class: "hint" }, "Environnement de développement : le code est affiché ici car aucun e-mail n'est envoyé."))),
       h("div", { id: "f-apply", class: "hidden" },
         h("div", { class: "field" }, h("label", {}, "Code de réinitialisation"), h("input", { id: "f-code", class: "input", type: "text", inputmode: "numeric", placeholder: "6 chiffres" })),
         h("div", { class: "field" }, h("label", {}, "Nouveau mot de passe"), h("input", { id: "f-npw", class: "input", type: "password", required: "", minlength: "8", placeholder: "••••••••" })),
@@ -404,7 +240,7 @@ function viewForgot() {
         } }, "Réinitialiser le mot de passe"),
         h("a", { href: "#login", class: "hint", style: "display:block;margin-top:8px" }, "← Retour à la connexion")),
       h("a", { href: "#login", class: "hint" }, "← Retour à la connexion")),
-    "Mot de passe oublié", "Recevez un code de réinitialisation (démonstration)."));
+    "Mot de passe oublié", "Recevez un code pour choisir un nouveau mot de passe."));
 }
 
 // (le code de reset est affiché dans #f-code-display, stocké dans window._resetTaskId)
@@ -415,6 +251,8 @@ function viewForgot() {
 async function enterApp(data) {
   if (data.user) state.user = data.user;
   await ensureWallet(data.user);
+  const next = state.afterLogin; state.afterLogin = null;
+  if (next && location.hash !== next) { location.hash = next; return; }
   router();
 }
 async function ensureWallet(user) {
@@ -428,24 +266,38 @@ async function ensureWallet(user) {
   } catch {}
 }
 
+const PROTECTED_ROUTES = ["dashboard", "wallet", "games", "market", "profile", "security", "trade", "defi", "rewards", "crypto", "integrations", "proofs", "airdrop", "elite", "vault", "season", "player"];
+const PUBLIC_ROUTES = ["landing", "login", "signup", "forgot", "legal", "cgu", "terms", "privacy", "contact"];
 function router() {
   clearLive();
+  document.body.classList.remove("nav-open");
+  if (GAX.clearFx) GAX.clearFx();
   const route = (location.hash || "#/").replace(/^#/, "") || "/";
   const pathname = route.split("?")[0];
   const p = pathname.split("/").filter(Boolean);
   const top = p[0] || "";
-  const protectedRoutes = ["dashboard", "wallet", "games", "market", "profile", "security", "trade", "defi", "rewards", "crypto", "integrations", "proofs", "airdrop"];
   let r = top;
   if (!r) r = state.user ? "dashboard" : "landing"; // racine : landing (visiteur) ou dashboard (connecté)
+  if (location.pathname !== "/" && location.pathname !== "/index.html") r = "404"; // chemin serveur inconnu
   if (state.user && ["login", "signup", "forgot"].includes(r)) { location.hash = "#/dashboard"; return; }
-  if (!state.user && protectedRoutes.includes(r)) { location.hash = "#/"; return; } // vers la landing
+  if (!state.user && PROTECTED_ROUTES.includes(r)) { state.afterLogin = "#/" + pathname.replace(/^\//, ""); location.hash = "#login"; return; }
+  if (!PROTECTED_ROUTES.includes(r) && !PUBLIC_ROUTES.includes(r)) r = "404";
+  const changed = state.route !== r;
   state.route = r;
   state.params = p;
   render();
+  if (changed) window.scrollTo(0, 0);
 }
 
+const PAGE_TITLES = {
+  landing: "GAX — Gaming Asset Exchange | L'économie du jeu vidéo réunie",
+  login: "Connexion", signup: "Créer un compte", forgot: "Mot de passe oublié",
+  legal: "Mentions légales", cgu: "Conditions d'utilisation", terms: "Conditions d'utilisation", privacy: "Confidentialité", contact: "Contact", "404": "Page introuvable",
+};
 function render() {
   clearLive();
+  const t = PAGE_TITLES[state.route] || pageTitle();
+  document.title = state.route === "landing" ? t : t + " · GAX";
   try {
     switch (state.route) {
     case "login": viewLogin(); break;
@@ -464,77 +316,72 @@ function render() {
     case "rewards": viewRewards(); break;
     case "profile": viewProfile(); break;
     case "security": viewSecurity(); break;
-    case "terms": viewStaticPage("Conditions d'utilisation", "Conditions de démonstration GAX", ["Cette plateforme est une démonstration technique.", "Les données affichées (prix, transactions, récompenses) sont simulées et n'ont aucune valeur réelle.", "Aucune clé privée réelle n'est générée ; le seed est un artefact de démonstration côté client.", "Le respect des ToS de chaque jeu est impératif : aucune automatisé interdite."]); break;
-    case "privacy": viewStaticPage("Politique de confidentialité", "Vos données", ["Mot de passe : haché (scrypt + sel) et jamais stocké en clair.", "Clés privées : jamais demandées, jamais stockées (architecture non-custodiale).", "Sessions : jetons aléatoires, révocables, avec durée de vie 7 jours.", "Logs : aucune donnée sensible (adresse, seed) n'est journalisée."]); break;
-    case "contact": viewStaticPage("Contact", "Nous joindre", ["Cette démo n'inclut pas de formulaire de contact opérationnel.", "Pour une intégration réelle, une API officielle et les autorisations requises sont nécessaires."]); break;
-    default: viewLanding();
+    case "elite": viewElite(); break;
+    case "vault": viewVault(); break;
+    case "season": viewSeason(); break;
+    case "player": viewPlayer(); break;
+    case "legal": viewLegal(); break;
+    case "cgu": case "terms": viewCgu(); break;
+    case "privacy": viewPrivacy(); break;
+    case "contact": viewContact(); break;
+    case "landing": viewLanding(); break;
+    default: viewNotFound();
     }
+    if (!PROTECTED_ROUTES.includes(state.route)) GAX.pageTransition($("#root"));
   } catch (err) {
-    // Filet de sécurité : jamais d'écran noir — l'erreur s'affiche pour être corrigée.
+    // Filet de sécurité : jamais d'écran noir.
     console.error("[GAX] erreur de rendu de la vue :", err);
     $("#root").replaceChildren(h("div", { class: "card", style: "max-width:720px;margin:40px auto;padding:24px" },
-      h("h2", { class: "danger" }, "Erreur d'affichage"),
-      h("p", { class: "muted" }, "Le rendu de la vue « " + (state.route || "inconnue") + " » a échoué. Les détails techniques sont ci-dessous (F12 → Console pour plus)."),
-      h("pre", { style: "background:var(--panel-2);padding:12px;border-radius:8px;overflow:auto;max-height:240px;font-size:.8rem" }, String(err && err.stack ? err.stack : err)),
+      h("h2", { class: "danger" }, "Oups, cet écran n'a pas pu s'afficher"),
+      h("p", { class: "muted" }, "Une erreur inattendue est survenue. Rechargez la page ; si le problème persiste, contactez-nous."),
       h("div", { style: "display:flex;gap:10px;margin-top:14px" },
         h("button", { class: "btn primary", onclick: () => { location.reload(); } }, "Recharger la page"),
-        h("button", { class: "btn", onclick: () => { location.hash = "#/dashboard"; } }, "Retour au tableau de bord"))));
+        h("a", { class: "btn", href: "#/contact" }, "Nous contacter"))));
   }
-}
-
-function viewStaticPage(title, sub, lines) {
-  $("#root").replaceChildren(authShell(
-    h("div", {}, ...lines.map((l) => h("p", { class: "muted", style: "margin-bottom:10px" }, "• " + l))),
-    title, sub));
 }
 
 // ============================================================
 // Layout de l'appli (dashboard/wallet/...)
 // ============================================================
 function appShell(content) {
-  const nav = [
-    ["dashboard", "◧", "Tableau de bord"],
-    ["wallet", "▤", "Wallet"],
-    ["trade", "↗", "Trading"],
-    ["crypto", "₿", "Marché mondial"],
-    ["defi", "∞", "Services DeFi"],
-    ["integrations", "⊕", "Plateformes"],
-    ["proofs", "🛡", "Preuves & Conversion"],
-    ["airdrop", "🪂", "Airdrop"],
-    ["rewards", "★", "Récompenses"],
-    ["games", "◈", "Game Hub"],
-    ["market", "⌬", "Marketplace"],
-    ["profile", "⚙", "Profil"],
-    ["security", "🛡", "Sécurité"],
+  const groups = [
+    ["Mon espace", [["dashboard", "◧", "Tableau de bord"], ["player", "🪪", "Profil joueur"], ["wallet", "▤", "Wallet"]]],
+    ["Exclusif", [["elite", "👑", "GAX Elite", true], ["vault", "🎁", "Coffre rare", true], ["season", "🏆", "Saison & classement", true]]],
+    ["Marché", [["crypto", "₿", "Marché mondial"], ["trade", "↗", "Trading"], ["defi", "∞", "Services DeFi"], ["market", "⌬", "Marketplace"]]],
+    ["Jeux & récompenses", [["rewards", "★", "Récompenses"], ["airdrop", "🪂", "Airdrop"], ["games", "◈", "Game Hub"], ["integrations", "⊕", "Plateformes"], ["proofs", "🛡", "Preuves & Conversion"]]],
+    ["Compte", [["profile", "⚙", "Paramètres"], ["security", "🔐", "Sécurité"]]],
   ];
-  const side = h("aside", { class: "side" },
-    h("a", { href: "#/dashboard", class: "brand" },
-      h("svg", { class: "logo", viewBox: "0 0 32 32", width: "38", height: "38" },
-        h("rect", { width: "32", height: "32", rx: "7", fill: "#0d1117" }),
-        h("path", { d: "M10 8h9a7 7 0 0 1 0 14h-3", fill: "none", stroke: "#2ee6a6", "stroke-width": "2.6", "stroke-linecap": "round" }),
-        h("circle", { cx: "9", cy: "22", r: "2.4", fill: "#37d3ff" })),
+  const side = h("aside", { class: "side", id: "app-side", "aria-label": "Navigation" },
+    h("a", { href: "#/dashboard", class: "brand" }, brandLogo(38),
       h("div", {}, h("b", {}, "GAX"), h("span", {}, "GAMING ASSET EXCHANGE"))),
     h("nav", { class: "nav", style: "flex:1;display:flex;flex-direction:column;gap:2px" },
-      ...nav.map(([r, ico, label]) => h("a", { href: "#/" + r, class: state.route === r ? "active" : "" },
-        h("span", { class: "ico" }, ico), label))),
+      ...groups.flatMap(([g, items]) => [h("div", { class: "nav-group" }, g),
+        ...items.map(([r, ico, label, isNew]) => h("a", { href: "#/" + r, class: state.route === r ? "active" : "", "aria-current": state.route === r ? "page" : null },
+          h("span", { class: "ico" }, ico), label, isNew ? h("span", { class: "tag-new" }, "EXCLU") : null))])),
     h("div", { style: "padding:10px" },
       h("button", { class: "btn ghost sm full", onclick: doLogout }, "Se déconnecter"),
-      h("span", { class: "hint", style: "display:block;margin-top:6px;text-align:center" }, "v2.0 · démo")));
+      h("span", { class: "hint", style: "display:block;margin-top:8px;text-align:center" }, "GAX v1.0 · ", h("a", { href: "#/legal" }, "Légal"), " · ", h("a", { href: "#/contact" }, "Contact"))));
 
-  // Ticker de prix global (auto-actualisation 5 s) — l'app paraît « vivante » sur toutes les pages
   const ticker = h("div", { class: "ticker" }, h("span", { class: "live-label" }, h("span", { class: "live-dot" }), "MARCHÉ LIVE"));
+  const avatar = h("a", { href: "#/player", class: "avatar" + (state.elite ? " elite" : ""), title: (state.user?.username || "") + " — profil joueur", "aria-label": "Profil joueur" }, (state.user?.username || "?")[0].toUpperCase());
   const topbar = h("div", { class: "topbar" },
-    h("div", {}, h("div", { class: "title" }, pageTitle()), h("div", { class: "crumbs" }, "gax.app / " + state.route)),
+    h("button", { class: "btn sm menu-btn", "aria-label": "Ouvrir le menu", "aria-controls": "app-side", onclick: () => document.body.classList.toggle("nav-open") }, "☰"),
+    h("div", {}, h("div", { class: "title" }, pageTitle()), h("div", { class: "crumbs" }, "GAX / " + pageTitle())),
     h("div", { class: "spacer" }),
     ticker,
-    h("span", { class: "badge demo" }, "DÉMO"),
-    h("button", { class: "btn sm", onclick: refreshAll }, "↻"),
-    h("div", { class: "avatar", title: state.user?.username }, (state.user?.username || "?")[0].toUpperCase()));
+    h("span", { class: "pill-virtual hide-m", title: "Les soldes GAX, gemmes, objets et transactions du wallet sont virtuels. Les cours crypto sont réels." }, "Solde virtuel"),
+    h("button", { class: "btn sm hide-m", onclick: refreshAll, "aria-label": "Actualiser" }, "↻"),
+    avatar);
+  const bottom = h("nav", { class: "bottom-nav", "aria-label": "Navigation rapide" },
+    ...[["dashboard", "◧", "Accueil"], ["vault", "🎁", "Coffre"], ["season", "🏆", "Saison"], ["crypto", "₿", "Marché"], ["player", "🪪", "Profil"]].map(([r, i, l]) =>
+      h("a", { href: "#/" + r, class: state.route === r ? "active" : "" }, h("span", { class: "i" }, i), l)));
+  const backdrop = h("div", { class: "side-backdrop", onclick: () => document.body.classList.remove("nav-open") });
+  content.classList.add("page-enter");
 
-  $("#root").replaceChildren(h("div", { class: "app" }, side, h("main", { class: "main" }, topbar, content)));
+  $("#root").replaceChildren(h("div", { class: "app" }, side, backdrop, h("main", { class: "main", id: "main-content" }, topbar, content), bottom));
 
-  // Alimenter le ticker + badge de niveau (global)
   startGlobalTicker(ticker);
+  if (state.elite === undefined) api("/exclusive/elite").then((e) => { state.elite = e.active; avatar.classList.toggle("elite", !!e.active); }).catch(() => {});
 }
 function startGlobalTicker(tickerEl) {
   let prev = {};
@@ -551,7 +398,7 @@ function startGlobalTicker(tickerEl) {
           h("div", {}, h("div", { class: "gc-lbl" }, "Mcap monde"), h("div", { class: "gv", id: "tg-mcap" }, "…")),
           h("div", {}, h("div", { class: "gc-lbl" }, "Source"), h("div", { class: "gv" }, st.source === "sim" ? "SIMULÉ" : st.source.toUpperCase())));
       }
-      const mc = $("#tg-mcap");
+      const mc = globalStrip.querySelector("#tg-mcap");
       if (g && !g.null && g.totalMarketCap != null) mc.textContent = GAX.fmtMcap(g.totalMarketCap);
       tickerEl.append(globalStrip);
       tickerEl.replaceChildren(
@@ -568,7 +415,7 @@ function startGlobalTicker(tickerEl) {
           prev[q.symbol] = q.price;
           return el;
         }),
-        sim ? h("div", { class: "tick-item" }, h("span", { class: "sym" }, "G " + sim.symbol), h("span", { class: "px" }, fmtUsd(sim.price)), h("span", { class: "hint" }, "démo")) : null);
+        sim ? h("div", { class: "tick-item" }, h("span", { class: "sym" }, "G " + sim.symbol), h("span", { class: "px" }, fmtUsd(sim.price)), h("span", { class: "hint" }, "virtuel")) : null);
     } catch { if (globalStrip && !tickerEl.contains(globalStrip)) tickerEl.append(globalStrip); }
   }
   pull();
@@ -577,12 +424,13 @@ function startGlobalTicker(tickerEl) {
 function pageTitle() {
   return {
     dashboard: "Tableau de bord", wallet: "GAX Wallet", trade: "Trading", crypto: "Marché mondial", integrations: "Plateformes de connexion", proofs: "Preuves & Conversion", airdrop: "Airdrop", defi: "Services DeFi",
-    rewards: "Récompenses", games: "Game Hub", market: "Marketplace", profile: "Profil", security: "Sécurité",
+    rewards: "Récompenses", games: "Game Hub", market: "Marketplace", profile: "Paramètres", security: "Sécurité",
+    elite: "GAX Elite", vault: "Coffre d'objets rares", season: "Saison & classement", player: "Profil joueur",
   }[state.route] || "GAX";
 }
 async function doLogout() {
   try { await api("/auth/logout", { method: "POST" }); } catch {}
-  state.user = null; window._gaxSeed = null;
+  state.user = null; state.elite = undefined; window._gaxSeed = null;
   location.hash = "#/";
 }
 let _refreshing = false;
@@ -606,16 +454,33 @@ async function viewDashboard() {
   const p = d.portfolio;
   const r = d.rewards || { level: 1, gems: 0, xp: 0 };
   const mk = d.market || { global: null, topMovers: [] };
+  // Héro de bienvenue : niveau animé + gamers qui célèbrent + accès aux services exclusifs
+  const lvlPct = Math.round((((r.xp || 0) % 500) / 500) * 100);
+  const ring = h("div", { class: "lvl-ring", html: `<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><defs><linearGradient id="lvlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><circle class="lvl-arc" cx="42" cy="42" r="36" fill="none" stroke="url(#lvlg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/><text x="42" y="40" text-anchor="middle" fill="#fff" font-family="Space Grotesk" font-weight="700" font-size="22">${r.level}</text><text x="42" y="56" text-anchor="middle" fill="#a5abd0" font-size="9" letter-spacing="1.5">NIVEAU</text></svg>` });
+  const hour = new Date().getHours();
+  wrap.append(h("section", { class: "dash-hero card glow-border" },
+    ring,
+    h("div", {},
+      h("h2", {}, (hour < 6 ? "Bonne nuit" : hour < 18 ? "Bonjour" : "Bonsoir") + ", ", h("span", { class: "grad-text" }, d.user.username), " 👋"),
+      h("p", {}, "Niveau " + r.level + " · " + fmtNum(r.gems) + " 💎 · " + lvlPct + " % vers le niveau " + (r.level + 1) + ". Votre coffre quotidien vous attend !")),
+    h("div", { class: "dh-cta", style: "display:flex;align-items:center;gap:12px;flex-wrap:wrap" },
+      h("div", { class: "hide-m", html: GAX.gamerSvg(0, 46, 0) + GAX.gamerSvg(2, 42, 0.3) , style: "display:flex;gap:2px" }),
+      h("a", { href: "#/vault", class: "btn primary" }, "🎁 Ouvrir mon coffre"))));
+  requestAnimationFrame(() => setTimeout(() => { const arc = $(".lvl-arc", ring); if (arc) arc.style.strokeDashoffset = String(226.2 * (1 - lvlPct / 100)); }, 60));
+  wrap.append(h("div", { class: "quick-excl" },
+    ...[["#/elite", "👑", "GAX Elite", "Avantages premium"], ["#/vault", "🎁", "Coffre rare", "Objets à collectionner"], ["#/season", "🏆", "Saison", "Quêtes & classement"], ["#/player", "🪪", "Profil joueur", "Badges & estimation"]]
+      .map(([href, i, t, sub]) => h("a", { href, class: "qx card" }, h("span", { class: "i" }, i), h("div", {}, h("b", {}, t), h("span", {}, sub))))));
+
   const kpis = h("div", { class: "grid cols-4" },
-    kpi("Valeur totale (est.)", fmtUsd(p.totalUsd), "Actifs gaming + wallet · démo", "ok"),
+    kpi("Valeur totale (est.)", fmtUsd(p.totalUsd), "Wallet + jeux · soldes virtuels", "ok"),
     kpi("Wallet (USD)", fmtUsd(p.wallet.usd), Object.keys(p.wallet.bySymbol).length + " actifs", "info"),
-    kpi("Niveau & gemmes", "Nv " + r.level, r.gems + " 💎 · " + r.xp + " XP · démo", "gold"),
+    kpi("Niveau & gemmes", "Nv " + r.level, r.gems + " 💎 · " + r.xp + " XP", "gold"),
     kpi("Transactions en attente", String(p.pending.length || 0), p.pending.length ? "en cours de finalisation" : "aucune", p.pending.length ? "warn" : "ok"));
   wrap.append(kpis);
 
   // Bandeau marketing : communauté + invitation (visuel ultra-réaliste)
   wrap.append(h("div", { class: "mk-banner", style: "margin-top:16px" },
-    h("img", { src: "/marketing/team-dashboard.png", alt: "Communauté GAX devant un écran", loading: "lazy" }),
+    h("img", { src: "/marketing/team-dashboard.jpg", alt: "Communauté GAX devant un écran", loading: "lazy" }),
     h("div", { class: "mk-copy" },
       h("h3", {}, "Fais partie d'une communauté qui gagne"),
       h("p", {}, "Partage ta progression, grimpe au classement et augmente ta part de GXC en publiant chaque jour. Ta régularité est ta récompense."),
@@ -651,7 +516,7 @@ async function viewDashboard() {
 
   // Récompenses rapides (accès en un clic)
   const rq = h("div", { class: "card", style: "margin-top:16px" },
-    h("div", { class: "section-head" }, h("h3", {}, "★ Récompenses rapides"), h("span", { class: "badge demo" }, "POUR DÉMARRER SANS RIEN")),
+    h("div", { class: "section-head" }, h("h3", {}, "★ Récompenses rapides"), h("span", { class: "badge virtual" }, "POUR DÉMARRER SANS RIEN")),
     h("div", { class: "reward-quick" },
       h("a", { href: "#/rewards", class: "rq-card" }, h("div", { class: "ico" }, "🎁"), h("div", { class: "t" }, "Quotidien"), h("div", { class: "v gold" }, "STREAK 🔥")),
       h("a", { href: "#/rewards", class: "rq-card" }, h("div", { class: "ico" }, "🎡"), h("div", { class: "t" }, "Roue de chance"), h("div", { class: "v" }, "JUSQU'À 500 GAX")),
@@ -683,7 +548,13 @@ async function viewDashboard() {
     wrap.append(decayCard);
   }
 
-  // Répartition + évolution
+  // Répartition + évolution (historique réel des estimations, aucun point inventé)
+  const evoBox = h("div", {}, h("div", { class: "skeleton", style: "height:90px" }));
+  api("/exclusive/valuation").then((v) => {
+    evoBox.replaceChildren(v.history.length > 1
+      ? h("div", { html: sparkline(v.history.map((x) => x.totalUsd), "#8b5cf6") })
+      : h("div", { class: "empty", style: "padding:18px" }, h("span", { class: "ei" }, "📈"), h("p", { style: "margin:0" }, "Estimation du jour : " + fmtUsd(v.totalUsd) + ". La courbe se construit jour après jour.")));
+  }).catch(() => evoBox.replaceChildren(h("p", { class: "muted" }, "Estimation indisponible pour le moment.")));
   const breakdown = h("div", { class: "grid cols-2", style: "margin-top:16px" },
     h("div", { class: "card" },
       h("div", { class: "section-head" }, h("h3", {}, "Répartition des actifs")),
@@ -693,9 +564,8 @@ async function viewDashboard() {
           h("span", { class: "stat-dot " + (x.key === "wallet" ? "ok" : x.key === "games" ? "info" : "warn") }),
           x.label, h("span", { class: "muted" }, " — " + fmtUsd(x.value))))))),
     h("div", { class: "card" },
-      h("div", { class: "section-head" }, h("h3", {}, "Évolution (7 j — démo)")),
-      h("div", { html: sparkline(pseudoSeries(p.totalUsd), "#2ee6a6") }),
-      h("p", { class: "hint" }, "Série simulée pour illustration — aucune donnée réelle.")));
+      h("div", { class: "section-head" }, h("h3", {}, "Évolution de mon inventaire"), h("a", { href: "#/player", class: "hint" }, "Détail →")),
+      evoBox));
   wrap.append(breakdown);
 
   // Transactions récentes
@@ -707,7 +577,7 @@ async function viewDashboard() {
           h("tbody", {}, ...d.recentTxs.map((t) => h("tr", {},
             td(t.type), td(t.symbol), td(fmtNum(t.amount)), td(t.network),
             h("td", {}, badge(t.status)), td(timeAgo(t.timestamp))))))
-      : h("p", { class: "muted" }, "Aucune transaction pour l'instant. Créez un dépôt simulé depuis le Wallet.")));
+      : h("div", { class: "empty" }, h("span", { class: "ei" }, "🧾"), h("p", { style: "margin:0 0 10px" }, "Aucune transaction pour l'instant."), h("a", { href: "#/rewards", class: "btn sm primary" }, "Réclamer mon coffre de bienvenue"))));
 
   // Alertes + notifications
   const right = h("div", { class: "grid cols-2", style: "margin-top:16px" },
@@ -735,15 +605,6 @@ function donationData(p) {
   for (const g of p.games.byGame) out.push({ key: "games", label: g.name, value: g.valueUsd });
   return out.filter((x) => x.value > 0);
 }
-function pseudoSeries(total) {
-  // série pseudo-aléatoire mais déterministe basée sur total
-  const base = Math.max(total, 10);
-  const out = [];
-  let v = base * (0.85 + ((base % 97) / 97) * 0.2);
-  for (let i = 0; i < 14; i++) { v += (Math.sin(i * 1.3) + Math.cos(i * 0.7)) * base * 0.03; out.push(Math.max(0, +v.toFixed(2))); }
-  out[out.length - 1] = total || out[out.length - 1];
-  return out;
-}
 
 // ============================================================
 // Wallet
@@ -766,7 +627,7 @@ async function viewWallet() {
       h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" },
         h("div", {}, h("b", {}, w.label || "Wallet"), h("div", { class: "tagline mono" }, short(w.address, 8))),
         badge(w.network, "ok")),
-      h("div", {}, h("div", { class: "kpi val accent" }, fmtUsd(total)), h("div", { class: "tagline" }, "Vos clés restent chez vous (non-custodial, démo)")),
+      h("div", {}, h("div", { class: "kpi val accent" }, fmtUsd(total)), h("div", { class: "tagline" }, "Vos clés restent chez vous (non-custodial, virtuel)")),
       h("div", { class: "pill-row", style: "margin-top:12px" }, ...Object.entries(w.balances || {}).map(([sym, b]) => h("span", { class: "chip" }, `${sym} ${b.amount}`))));
   }));
   wrap.append(walletsRow);
@@ -775,15 +636,15 @@ async function viewWallet() {
   const actions = h("div", { class: "grid cols-3", style: "margin-top:16px" },
     // Déposer
     h("div", { class: "card" },
-      h("h3", {}, "Déposer (démo)"),
-      h("p", { class: "hint" }, "Simule un dépôt entrant : aucun vrai réseau crypto, mode démonstration."),
+      h("h3", {}, "Déposer (virtuel)"),
+      h("p", { class: "hint" }, "Simule un dépôt entrant : aucun vrai réseau crypto, mode virtuel."),
       h("div", { class: "field" }, h("label", {}, "Actif"), selectCoins(d.coins, "dep-sym")),
       h("div", { class: "field" }, h("label", {}, "Montant"), h("input", { id: "dep-amt", class: "input", type: "number", min: "0", step: "any", placeholder: "10" })),
       h("button", { class: "btn primary full", onclick: async () => {
         try {
           const w = d.wallets[0];
           await api("/wallet/deposit", { method: "POST", body: { walletId: w.id, symbol: $("#dep-sym").value, amount: Number($("#dep-amt").value) || 0 } });
-          toast("Dépôt simulé", "Solde mis à jour (démo)."); viewWallet();
+          toast("Dépôt virtuel", "Solde virtuel mis à jour."); viewWallet();
         } catch (e) { toast("Dépôt", e.message, "err"); }
       } }, "Déposer")),
     // Retrait GXC (indisponible avant le lancement du token)
@@ -855,14 +716,14 @@ async function viewGames() {
     h("div", {}, h("div", { class: "field" }, h("label", {}, "Blockchain"), bcF)),
   ));
 
-  const statusBadge = (st) => ({ demo: badge("DÉMO", "demo"), coming_soon: badge("À VENIR", "warn"), manual: badge("SUIVI MANUEL", ""), live: badge("LIVE", "on") }[st] || badge(st));
+  const statusBadge = (st) => ({ demo: badge("VIRTUEL", "demo"), coming_soon: badge("À VENIR", "warn"), manual: badge("SUIVI MANUEL", ""), live: badge("LIVE", "on") }[st] || badge(st));
 
   const list = h("div", { class: "grid cols-3" });
   wrap.append(list);
   wrap.append(h("div", { class: "card", style: "margin-top:16px" },
     h("h3", {}, "Note de conformité"),
     h("p", { class: "muted", style: "font-size:.86rem" },
-      "Aucun mot de passe de gaming n'est demandé. Aucune automatisation interdite (bot, scraping) n'est utilisée. Seules les intégrations officiellement autorisées (API officielle) sont synchronisées. Tous les jeux affichés ici sont en mode démonstration ou suivi manuel.", " ", h("span", { class: "badge demo" }, "DÉMO"))));
+      "Aucun mot de passe de gaming n'est demandé. Aucune automatisation interdite (bot, scraping) n'est utilisée. Seules les intégrations officiellement autorisées (API officielle) sont synchronisées. Tous les jeux affichés ici sont en mode virtuel ou suivi manuel.", " ", h("span", { class: "badge demo" }, "VIRTUEL"))));
 
   let conns = conn.connections;
   let seq = 0;
@@ -888,7 +749,7 @@ async function viewGames() {
       } }, "Connecter"));
     } else {
       actions.push(h("button", { class: "btn sm", onclick: async () => {
-        try { const r = await api(`/games/${game.id}/sync`, { method: "POST" }); toast("Synchronisé", `${r.assets.length} actifs démo · ${fmtUsd(r.valuation.totalUsd)}`); refreshConns(); }
+        try { const r = await api(`/games/${game.id}/sync`, { method: "POST" }); toast("Synchronisé", `${r.assets.length} actifs virtuels · ${fmtUsd(r.valuation.totalUsd)}`); refreshConns(); }
         catch (e) { toast("Sync", e.message, "err"); }
       } }, "Synchroniser"));
     }
@@ -963,7 +824,7 @@ async function viewMarket() {
 
   const grid = h("div", { class: "grid cols-3" });
   wrap.append(grid);
-  wrap.append(h("p", { class: "hint", style: "margin-top:14px" }, "Marché de démonstration : les achats sont simulés, aucun actif réel n'est transféré. ", h("span", { class: "badge demo" }, "DÉMO")));
+  wrap.append(h("p", { class: "hint", style: "margin-top:14px" }, "Marché en mode virtuel : les achats sont simulés, aucun actif réel n'est transféré. ", h("span", { class: "badge demo" }, "VIRTUEL")));
 
   const gameLib = await api("/games").then((r) => r.games).catch(() => []);
   let marketItems = [];
@@ -979,11 +840,11 @@ async function viewMarket() {
       actionEl = badge("VENDU", "warn");
     } else {
       actionEl = h("button", { class: "btn primary sm", onclick: async () => {
-        if (!conn.wallets.length) { toast("Wallet requis", "Créez un wallet pour payer (démo).", "warn"); return; }
-        if (!confirm(`Acheter « ${it.name} » pour ${fmtUsd(it.priceUsd)} (démo — aucun actif réel transféré) ?`)) return;
+        if (!conn.wallets.length) { toast("Wallet requis", "Créez un wallet pour payer (virtuel).", "warn"); return; }
+        if (!confirm(`Acheter « ${it.name} » pour ${fmtUsd(it.priceUsd)} (mode virtuel — aucun actif réel transféré) ?`)) return;
         try {
           const r = await api(`/market/${it.id}/buy`, { method: "POST", body: { payment: "GAX" } });
-          toast("Achat simulé", `« ${it.name} » acheté. ${fmtUsd(r.purchase.tx.usd)} débités (démo).`);
+          toast("Achat simulé", `« ${it.name} » acheté. ${fmtUsd(r.purchase.tx.usd)} débités (virtuel).`);
           refreshItems();
         } catch (e) { toast("Achat", e.message, "err"); }
       } }, "Acheter");
@@ -1028,16 +889,16 @@ async function viewMarket() {
     const rar = h("select", { class: "input" }, ...["common", "uncommon", "rare", "epic", "legendary", "mythic"].map((c) => h("option", { value: c }, c)));
     const m = h("div", { class: "modal-wrap", onclick: (e) => { if (e.target === m) m.remove(); } },
       h("div", { class: "modal" },
-        h("h3", {}, "Publier une offre (démo)"),
+        h("h3", {}, "Publier une offre (virtuel)"),
         h("div", { class: "field" }, h("label", {}, "Nom"), name),
         h("div", { class: "row" }, h("div", {}, h("div", { class: "field" }, h("label", {}, "Prix USD"), price)), h("div", {}, h("div", { class: "field" }, h("label", {}, "Catégorie"), cat))),
         h("div", { class: "field" }, h("label", {}, "Rareté"), rar),
         h("div", { class: "row" },
           h("button", { class: "btn ghost", onclick: () => m.remove() }, "Annuler"),
           h("button", { class: "btn primary", onclick: async () => {
-            try { await api("/market/offer", { method: "POST", body: { name: name.value, priceUsd: Number(price.value), category: cat.value, rarity: rar.value } }); toast("Offre publiée", name.value + " (démo)."); m.remove(); refreshItems(); }
+            try { await api("/market/offer", { method: "POST", body: { name: name.value, priceUsd: Number(price.value), category: cat.value, rarity: rar.value } }); toast("Offre publiée", name.value + " (virtuel)."); m.remove(); refreshItems(); }
             catch (e) { toast("Publication", e.message, "err"); }
-          } }, "Publier (démo)"))));
+          } }, "Publier (virtuel)"))));
     document.body.append(m);
   }
 }
@@ -1142,10 +1003,10 @@ async function viewSecurity() {
     h("div", { class: "section-head" }, h("h3", {}, "Vérification d'email"), emailBadge),
     emailContent));
 
-  // Seed démo
+  // Seed mode virtuel
   if (window._gaxSeed) {
     const seedCard = h("div", { class: "card" },
-      h("div", { class: "section-head" }, h("h3", {}, "Seed du wallet (démo)"), badge("NON-CUSTODIAL", "demo")),
+      h("div", { class: "section-head" }, h("h3", {}, "Seed du wallet (virtuel)"), badge("NON-CUSTODIAL", "demo")),
       h("p", { class: "hint" }, "Généré et stocké CÔTÉ CLIENT uniquement. Le serveur ne reçoit que l'adresse publique. Conservez ce seed : c'est votre seul moyen de récupération."),
       h("div", { class: "mono", style: "padding:12px;background:var(--panel-2);border-radius:8px;word-break:break-all;line-height:1.8" }, window._gaxSeed),
       h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(window._gaxSeed) }, "Copier le seed"));
@@ -1161,8 +1022,8 @@ async function viewSecurity() {
         secretBox.classList.remove("hidden");
         secretBox.innerHTML = "";
         secretBox.append(
-          h("p", { class: "hint" }, "Scannez ce QR (démo) ou saisissez le secret dans votre app TOTP :"),
-          h("div", { class: "qr", html: r.provisioning.qr }, {}),
+          h("p", { class: "hint" }, "Ajoutez ce secret dans votre application d'authentification (Google Authenticator, Authy, 1Password…), ou ouvrez le lien sur votre téléphone :"),
+          h("a", { class: "btn sm", href: r.provisioning.otpauth, style: "margin:6px 0 10px" }, "📱 Ouvrir dans mon application 2FA"),
           h("div", { class: "mono", style: "padding:10px;background:var(--panel-2);border-radius:8px;text-align:center;letter-spacing:.15em" }, r.provisioning.secret));
         confirmBtn.disabled = false;
       } catch (e) { toast("2FA", e.message, "err"); }
@@ -1180,7 +1041,7 @@ async function viewSecurity() {
 
   function emailVerifyCard(u) {
     const card = h("div", {},
-      h("p", { class: "hint" }, "En démo, aucun e-mail réel n'est envoyé. Le code de vérification est récupéré ci-dessous :"),
+      h("p", { class: "hint" }, "L'envoi d'e-mails n'est pas encore activé : votre code de vérification s'affiche ci-dessous."),
       h("div", { id: "ev-code", class: "mono", style: "padding:10px;background:var(--panel-2);border-radius:8px;text-align:center;letter-spacing:.2em" }, "…"),
       h("div", { class: "row", style: "margin-top:8px" },
         h("div", {}, h("div", { class: "field" }, h("label", {}, "Code"), h("input", { id: "ev-code-in", class: "input", placeholder: "6 chiffres", inputmode: "numeric" }))),
@@ -1202,8 +1063,8 @@ window.addEventListener("hashchange", router);
 (async function boot() {
   // restaure la session si cookie présent
   try {
-    const res = await fetch("/api/dashboard/summary", { credentials: "same-origin" }).then((r) => r.json());
-    if (res.ok) { state.user = res.user; await ensureWallet(res.user); }
+    const res = await fetch("/api/auth/session", { credentials: "same-origin" }).then((r) => r.json());
+    if (res.ok && res.authenticated) { state.user = res.user; await ensureWallet(res.user); }
   } catch {}
   router();
 })();

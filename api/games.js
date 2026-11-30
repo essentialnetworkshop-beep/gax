@@ -62,7 +62,7 @@ function register(reg, services) {
     ok(ctx.res, { revoked: true });
   });
 
-  // ---------- Synchronisation (démo) ----------
+  // ---------- Synchronisation (virtuel) ----------
   reg.post("/games/:gameId/sync", async (ctx) => {
     const user = requireAuth(ctx);
     const result = await engine.sync(user.id, ctx.params.gameId);
@@ -70,23 +70,23 @@ function register(reg, services) {
       if (result.error === "revoked") throw new HttpError(403, "revoked", "Connexion révoquée — reconnectez le jeu.");
       throw new HttpError(400, result.error, "Synchronisation impossible.");
     }
-    // Stocke le résultat de sync (données démo) dans la connexion pour l'agrégation dashboard
+    // Stocke le résultat de sync (données virtuelles) dans la connexion pour l'agrégation dashboard
     const connKey = `${user.id}:${ctx.params.gameId}`;
     db.patch("connections", connKey, { lastSyncAssets: { valuation: result.valuation, assets: result.assets.length } });
-    // Crédit des récompenses dans le wallet par défaut (démo)
+    // Crédit des récompenses dans le wallet par défaut (virtuel)
     const wallets = wallet.walletsOf(user.id);
     if (wallets.length && result.rewards.length) {
       const g = db.get("game_lib", ctx.params.gameId);
       for (const r of result.rewards) {
         const tx = wallet.creditGameReward(user.id, wallets[0].id, { ...r, source: g.name });
-        db.insert("events", { userId: user.id, type: "wallet.game_reward", detail: `Récompense ${g.name} (démo).` });
+        db.insert("events", { userId: user.id, type: "wallet.game_reward", detail: `Récompense ${g.name} (virtuel).` });
       }
     }
-    db.insert("notifications", { userId: user.id, type: "game", title: "Synchronisation réussie", body: `${result.assets.length} actifs démo détectés — valeur estimée ${result.valuation.totalUsd} USD.`, demo: true, read: false });
+    db.insert("notifications", { userId: user.id, type: "game", title: "Synchronisation réussie", body: `${result.assets.length} actifs virtuels détectés — valeur estimée ${result.valuation.totalUsd} USD.`, demo: true, read: false });
     ok(ctx.res, result);
   });
 
-  // ---------- Valeur estimée d'un actif sélectionné (démo) ----------
+  // ---------- Valeur estimée d'un actif sélectionné (virtuel) ----------
   reg.get("/games/:gameId/estimate", (ctx) => {
     const user = requireAuth(ctx);
     const assets = ctx.query.assets ? ctx.query.assets.split(",") : [];

@@ -16,7 +16,7 @@ async function viewTrade() {
   const coins = prices.quotes;
   const sel = coins.find((c) => c.symbol === "BTC")?.symbol || coins[0]?.symbol || "BTC";
   const selEl = h("select", { class: "input", style: "width:200px", onchange: () => loadAll() },
-    ...coins.map((c) => h("option", { value: c.symbol }, c.symbol + (c.source === "sim" ? " (GAX démo)" : ""))));
+    ...coins.map((c) => h("option", { value: c.symbol }, c.symbol + (c.source === "sim" ? " (GAX virtuel)" : ""))));
   selEl.value = sel;
 
   const src = status.source || "sim";
@@ -105,22 +105,24 @@ async function viewTrade() {
     try {
       const d = await api("/trade/depth?symbol=" + sym);
       const el = $("#depth-book");
+      if (!el) return; // vue quittée entre-temps
       if (d.bids && d.bids.length) GAX.depthBook(d.bids, d.asks, d.last, el);
       else { el.innerHTML = "<p class='muted' style='padding:14px'>" + (d.note || "Carnet indisponible pour cet actif.") + "</p>"; }
-    } catch { $("#depth-book").innerHTML = "<p class='muted' style='padding:14px'>Indisponible (démo).</p>"; }
+    } catch { const el = $("#depth-book"); if (el) el.innerHTML = "<p class='muted' style='padding:14px'>Carnet momentanément indisponible.</p>"; }
   }
   async function loadTrades(sym) {
     try {
       const d = await api("/trade/trades?symbol=" + sym + "&limit=20");
       const el = $("#recent-trades");
+      if (!el) return; // vue quittée entre-temps
       if (d.trades && d.trades.length) {
         el.innerHTML = "<table class='table' style='font-family:var(--mono);font-size:.78rem'><tbody>" +
           d.trades.map((t) => {
             const buy = !t.m;
             return `<tr><td class="${buy ? "up" : "down"}">${buy ? "BUY" : "SELL"}</td><td>${GAX.fmtPrice(t.p)}</td><td>${Number(t.q).toPrecision(6)}</td><td>${new Date(t.t).toLocaleTimeString("fr-FR")}</td></tr>`;
           }).join("") + "</tbody></table>";
-      } else el.innerHTML = "<p class='muted' style='padding:10px'>" + (d.note || "Flux indisponible (démo).") + "</p>";
-    } catch { $("#recent-trades").innerHTML = "<p class='muted' style='padding:10px'>Flux indisponible.</p>"; }
+      } else el.innerHTML = "<p class='muted' style='padding:10px'>" + (d.note || "Flux momentanément indisponible.") + "</p>";
+    } catch { const el = $("#recent-trades"); if (el) el.innerHTML = "<p class='muted' style='padding:10px'>Flux indisponible.</p>"; }
   }
   loadAll();
   addLive(60000, loadAll);
@@ -143,7 +145,7 @@ async function viewTrade() {
   updateBalInfo();
 
   const swapCard = h("div", { class: "card" },
-    h("div", { class: "section-head" }, h("h3", {}, "↔️ Swap instantané"), h("span", { class: "badge demo" }, "SPREAD 0,5 % — DÉMO")),
+    h("div", { class: "section-head" }, h("h3", {}, "↔️ Swap instantané"), h("span", { class: "badge demo" }, "SPREAD 0,5 % — VIRTUEL")),
     h("div", { class: "swap-grid" },
       h("div", { class: "field" }, h("label", {}, "De (vous payez)"), fromSel, h("div", { class: "field" }, h("label", {}, "Montant"), amtInput), updateBalInfo(), balInfo),
       h("div", { class: "swap-mid" }, h("div", { class: "arrow", title: "Inverser", onclick: () => { const t = fromSel.value; fromSel.value = toSel.value; toSel.value = t; } }, "⇅")),
@@ -152,11 +154,11 @@ async function viewTrade() {
       try {
         const d = await api("/trade/swap", { method: "POST", body: { from: fromSel.value, to: toSel.value, amount: Number(amtInput.value) } });
         resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `<div class="swap-result pop"><b class="big accent">+${d.conversion.out.toFixed(4)} ${toSel.value}</b><br><span class="hint">1 ${fromSel.value} ≈ ${d.conversion.rate} ${toSel.value} · cours ${d.conversion.priceSource || "mélange"} · frais ${(d.conversion.feePct * 100)} % (démo)</span></div>`;
-        toast("Swap exécuté (démo)", `+${d.conversion.out.toFixed(4)} ${toSel.value} crédité (aucune transaction réelle).`);
+        resultBox.innerHTML = `<div class="swap-result pop"><b class="big accent">+${d.conversion.out.toFixed(4)} ${toSel.value}</b><br><span class="hint">1 ${fromSel.value} ≈ ${d.conversion.rate} ${toSel.value} · cours ${d.conversion.priceSource || "mélange"} · frais ${(d.conversion.feePct * 100)} % (virtuel)</span></div>`;
+        toast("Swap exécuté (virtuel)", `+${d.conversion.out.toFixed(4)} ${toSel.value} crédité (aucune transaction réelle).`);
         updateBalInfo();
       } catch (e) { toast("Swap", e.message, "err"); }
-    } }, "Exécuter le swap (démo)"),
+    } }, "Exécuter le swap (virtuel)"),
     resultBox);
   wrap.append(swapCard);
 
@@ -176,7 +178,7 @@ async function viewTrade() {
       h("div", { style: "display:flex;align-items:flex-end" }, h("button", { class: "btn full", onclick: async () => {
         try {
           await api("/trade/orders", { method: "POST", body: { side: sideSel.value, symbol: ordSym.value, amount: Number(ordAmt.value), limitPrice: Number(ordPrice.value) } });
-          toast("Ordre placé (démo)", "Exécuté quand le cours traverse " + ordPrice.value + " $US.");
+          toast("Ordre placé (virtuel)", "Exécuté quand le cours traverse " + ordPrice.value + " $US.");
           refreshOrders();
         } catch (e) { toast("Ordre", e.message, "err"); }
       } }, "Placer l'ordre"))),

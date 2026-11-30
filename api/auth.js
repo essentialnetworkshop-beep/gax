@@ -41,16 +41,16 @@ function register(reg) {
       createdAccountAt: now(),
     });
 
-    // Tâche de vérification d'email (code simulé, jamais envoyé par email réel en démo).
+    // Tâche de vérification d'email (code simulé, jamais envoyé par email réel en mode virtuel).
     const task = createRecoveryTask(user.id, "email_verification");
     ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
     ctx.db.patch("users", user.id, { emailVerificationTaskId: task.id });
     ctx.db.insert("events", { userId: user.id, type: "account.created", detail: "Compte créé." });
 
-    // Session immédiate (démonstration)
+    // Session immédiate (virtuel)
     const session = ctx.sessions.create(user.id, { device: "web", ip: ctx.ip });
     sessionCookie(ctx.res, session.token);
-    ok(ctx.res, { user: sanitize(user), emailVerification: { taskId: task.id, code: task.code, note: "DÉMO : code de vérification (jamais envoyé par un vrai e-mail)." } }, 201);
+    ok(ctx.res, { user: sanitize(user), emailVerification: { taskId: task.id, code: task.code, note: "MODE VIRTUEL : code de vérification (jamais envoyé par un vrai e-mail)." } }, 201);
   });
 
   // ---------- Connexion (1er facteur) ----------
@@ -123,17 +123,22 @@ function register(reg) {
     ok(ctx.res, { disabled: true });
   });
 
-  // ---------- Mot de passe oublié (démo : code simulé) ----------
+  // ---------- Mot de passe oublié (mode virtuel : code simulé) ----------
   reg.post("/auth/reset", async (ctx) => {
     const b = await readBody(ctx.req);
     const email = cleanString(b.email, 160);
     if (!email) throw new HttpError(400, "email_required", "Email requis.");
     const user = Object.values(ctx.db.read("users")).find((u) => u.email.toLowerCase() === email.toLowerCase());
-    if (!user) { ok(ctx.res, { sent: true, note: "Si un compte existe, un code a été généré." }); return; }
+    // Production : aucun e-mail n'est encore envoyé, donc le code n'est JAMAIS renvoyé dans la réponse
+    // (sinon n'importe qui pourrait réinitialiser le compte d'autrui). Réponse identique que le compte existe ou non.
+    const screenCode = process.env.NODE_ENV !== "production";
+    const generic = { sent: true, emailDelivery: false, note: "Si un compte existe pour cette adresse, une demande a été enregistrée. La réinitialisation par e-mail sera activée prochainement : contactez le support via la page Contact." };
+    if (!user) { ok(ctx.res, screenCode ? { sent: true, note: "Si un compte existe, un code a été généré." } : generic); return; }
     const task = createRecoveryTask(user.id, "password_reset");
     ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
     ctx.db.insert("events", { userId: user.id, type: "auth.reset_requested", detail: "Demande de réinitialisation." });
-    ok(ctx.res, { sent: true, taskId: task.id, code: task.code, note: "DÉMO : code fourni à l'écran (jamais envoyé par e-mail réel)." });
+    if (!screenCode) { ok(ctx.res, generic); return; }
+    ok(ctx.res, { sent: true, taskId: task.id, code: task.code, note: "Développement local : code affiché à l'écran (aucun e-mail envoyé)." });
   });
 
   reg.post("/auth/reset/apply", async (ctx) => {
@@ -154,14 +159,20 @@ function register(reg) {
     ok(ctx.res, { done: true });
   });
 
-  // ---------- Démo : code de vérification email (jamais envoyé par e-mail réel) ----------
+  // ---------- Session courante (public : 200 même sans connexion, évite une erreur 401 au chargement) ----------
+  reg.get("/auth/session", (ctx) => {
+    const u = ctx.user;
+    ok(ctx.res, { authenticated: !!u, user: u ? { id: u.id, username: u.username, email: u.email, totpEnabled: !!u.totpEnabled, emailVerified: !!u.emailVerified } : null });
+  });
+
+  // ---------- Mode virtuel : code de vérification email (jamais envoyé par e-mail réel) ----------
   reg.get("/auth/email-code", (ctx) => {
     const user = requireAuth(ctx);
     const t = user.emailVerificationTaskId ? ctx.db.get("recovery_tasks", user.emailVerificationTaskId) : null;
     ok(ctx.res, {
       code: t && !t.used ? t.code : null,
       demo: true,
-      note: "DÉMO : le code est retourné à l'écran ; aucun e-mail réel n'est envoyé.",
+      note: "MODE VIRTUEL : le code est retourné à l'écran ; aucun e-mail réel n'est envoyé.",
     });
   });
 

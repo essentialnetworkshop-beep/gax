@@ -82,7 +82,7 @@ function fail(res, err) {
   }
   // Erreurs simples jetées sous forme d'objet { status, code, message } (services de domaine)
   if (err && typeof err === "object" && err.status && err.message) {
-    sendJson(res, err.status, { ok: false, error: err.code || "error", message: err.message });
+    sendJson(res, err.status, { ok: false, error: err.code || "error", message: err.message, ...(err.extra && typeof err.extra === "object" ? err.extra : {}) });
     return;
   }
   // Ne jamais fuiter de détails internes
@@ -118,7 +118,7 @@ function sessionFromRequest(req) {
     const kv = part.trim();
     if (kv.startsWith("gax_session=")) return kv.slice("gax_session=".length);
   }
-  // Permet aussi un header explicite pour les clients API (démo)
+  // Permet aussi un header explicite pour les clients API (virtuel)
   const ah = req.headers["x-gax-session"];
   if (ah) return String(ah);
   return null;

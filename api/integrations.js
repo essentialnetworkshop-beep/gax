@@ -41,7 +41,7 @@ function register(reg, services) {
     const b = await readBody(ctx.req);
     const conn = await integrations.epicConnect(user.id, b);
     rewards.grant(user.id, { xp: 40, gems: 20, reason: "Connexion Epic (OAuth2 réel)" });
-    ok(ctx.res, { conn: { ...conn, epicToken: undefined }, entitlements: conn.entitlements || [], source: "epic-oauth2", demo: false, note: "Token OAuth2 stocké pour vos lectures (démo). En production : coffre fort (KMS)." }, 201);
+    ok(ctx.res, { conn: { ...conn, epicToken: undefined }, entitlements: conn.entitlements || [], source: "epic-oauth2", demo: false, note: "Token OAuth2 stocké pour vos lectures (virtuel). En production : coffre fort (KMS)." }, 201);
   });
 
   // ----- Rockstar / Wizard101 (liaison manuelle) -----

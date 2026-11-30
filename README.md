@@ -1,108 +1,111 @@
-﻿# GAX — Gaming Asset Exchange
+# GAX — Gaming Asset Exchange · Édition officielle 1.0
 
-**ONE GAMING WORLD. ONE WALLET. ONE ECONOMY.**
+**L'économie du jeu vidéo, réunie en un seul univers.**
 
-GAX est une plateforme de gestion d'actifs gaming : elle connecte l'économie numérique de jeux
-video compatibles, unifie un wallet Web3 (non-custodial) et met en place une marketplace.
-Ce depot contient une **application complete et utilisable** (API + frontend premium + base
-de donnees), construite sans aucune dependance externe (Node.js natif uniquement).
+GAX rassemble les jeux, les récompenses et le marché crypto mondial d'un joueur dans un espace unique :
+marché crypto en temps réel, wallet non-custodial, connexions Steam/Epic, et des **services exclusifs**
+(GAX Elite, coffre d'objets rares, saisons avec classement, profil joueur, estimation d'inventaire).
+Node.js natif, **zéro dépendance npm**, interface 100 % française.
 
-> ⚠️ **MODE DEMONSTRATION** — les transactions on-chain, la synchronisation de jeux et les e-mails
-> restent **simules** et clairement marques `demo: true` partout (UI + API). Le GAX (token interne)
-> est aussi simule. **Les prix, graphiques et carnets du marche mondial sont en revanche REELS**
-> (flux publics Binance + CoinGecko), avec repli simule clairement identifie quand les reseaux
-> publics sont indisponibles. Aucune clee privee reelle n'est geree, aucune transaction reelle
-> n'est jamais executee. L'architecture est prete pour des integractions complétes.
+## Transparence : ce qui est réel, ce qui est virtuel
 
----
+| Domaine | Statut |
+|---|---|
+| Cours, graphiques OHLCV, carnets, exécutions, stats globales (Binance + CoinGecko) | **Réel** (repli simulé clairement signalé si les API publiques tombent) |
+| Connexion Steam (API officielle) / Epic Games (OAuth2) | **Réel** (identifiants de l'utilisateur) |
+| Comptes, mots de passe (scrypt), 2FA TOTP, sessions | **Réel** |
+| Classement de saison | **Réel** : uniquement les comptes inscrits, aucun joueur fictif |
+| Estimation d'inventaire | **Hybride** : actifs crypto valorisés au cours réel, le reste en valeur virtuelle (sources affichées) |
+| Token GAX, gemmes, objets du coffre, points de saison | **Virtuel** (sans valeur monétaire, non achetable, non retirable) |
+| Soldes et transactions du wallet GAX | **Virtuel** (aucune transaction on-chain) |
+| Trading (swap, ordres limites) | **Mode entraînement** : cours réels, solde virtuel |
+| Marketplace, DeFi (staking/prêts), airdrops, minage, battle pass | **Virtuel** |
+| Jeux du Game Hub hors Steam/Epic (sync, valorisation) | **Virtuel** (données déterministes) |
+| Abonnement GAX Elite payant | **Bientôt disponible** — `POST /api/exclusive/elite/checkout` répond `501 payment_unavailable` tant que Stripe n'est pas branché |
+| E-mails (vérification, mot de passe oublié) | **Non activés** — en production le code de réinitialisation n'est jamais exposé ; l'utilisateur est orienté vers le support |
+
+L'API conserve le marqueur technique `demo: true` sur les objets virtuels (compatibilité) ; l'interface les présente
+comme « Solde virtuel », « Mode entraînement » ou « Bientôt disponible ». Aucun faux chiffre d'utilisateurs ni faux
+témoignage : les visuels marketing sont légendés « Illustration ».
 
 ## Démarrage
 
 ```bash
-# Aucun npm install requis (zéro dependance)
-node server.js
-# Interface : http://localhost:4399
-# Health    : http://localhost:4399/healthz
+node server.js            # aucun npm install requis
+# Interface : http://localhost:4399   ·   Santé : http://localhost:4399/healthz
+npm test                  # tests d'intégration de bout en bout (196 vérifications)
 ```
 
-Variables d'environnement :
-- `PORT` (defaut `4399`)
-- `GAX_DATA_DIR` (defaut `./data` — base JSON persistante)
-- `GAX_SUPABASE_URL` et `GAX_SUPABASE_SERVICE_ROLE_KEY` — stockage Supabase pour Render
-- `GAX_PERSISTENCE_REQUIRED=1` — refuse de démarrer si le stockage distant manque
-- `GAX_DEBUG=1` — journalise les stacks d'erreurs 500 (developpement uniquement)
-- `GAX_PROOF_MAX_MB` (defaut `4`), `GAX_PROOF_DAILY_MAX` (defaut `10`), `GAX_PROOF_MAX_USD` (defaut `1000`) — plafonds des preuves
+## Variables d'environnement
 
-Tests :
-```bash
-node test/api.test.js   # 61 tests de bout en bout
-```
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port HTTP (défaut `4399`, fourni par Render) |
+| `NODE_ENV=production` | Active le mode production (aucun code de reset exposé, gabarit HTML mis en cache) |
+| `GAX_SUPABASE_URL`, `GAX_SUPABASE_SERVICE_ROLE_KEY` | Persistance Supabase (obligatoires ensemble ; secrets, jamais dans le code) |
+| `GAX_PERSISTENCE_REQUIRED=1` | Refuse de démarrer sans stockage distant |
+| `GAX_PUBLIC_URL` | URL publique canonique (ex. `https://gax.onrender.com`) pour Open Graph, `canonical`, `robots.txt`, `sitemap.xml` (sinon déduite de la requête) |
+| `GAX_LEGAL_NAME`, `GAX_LEGAL_ADDRESS`, `GAX_LEGAL_SIREN`, `GAX_LEGAL_DIRECTOR` | Mentions légales de l'éditeur (affichées « à compléter » tant qu'absentes) |
+| `GAX_CONTACT_EMAIL` | E-mail de contact public (page Contact / Mentions légales) |
+| `GAX_HOST_NAME` | Texte « Hébergeur » des mentions légales (défaut : Render Services, Inc.) |
+| `GAX_DATA_DIR` | Dossier de la base JSON locale (défaut `./data`, ignoré par git) |
+| `GAX_DEBUG=1` | Journalise les stacks d'erreurs 500 (développement uniquement) |
+| `GAX_PROOF_MAX_MB`, `GAX_PROOF_DAILY_MAX`, `GAX_PROOF_MAX_USD` | Plafonds des preuves |
 
-## Flux de données crypto en temps réel (Phase 3)
-
-`lib/market-data.js` (`RealMarketFeed`) consomme deux API publiques sans clé :
-
-- **Binance Spot** — tickers 24 h (3 700+ paires, top 100 par volume), bougies OHLCV
-  (`/klines`), carnet de profondeur (`/depth`), dernières exécutions (`/trades`).
-- **CoinGecko** — top 100 mondial par capitalisation (icônes officielles, sparklines 7 j,
-  variations 24 h/7 j), statistiques globales (mcap totale, volume, dominances).
-
-Rafraîchissement en arrière-plan (Binance 60 s, CoinGecko 15 min), cache mémoire + disque
-(`data/market_cache.json`), modes `live` / `replay` / `offline` annoncés dans chaque réponse
-(les prix simulés en repli sont toujours marqués `demo: true`). Les icônes sont mises en
-cache côté serveur puis servies localement (`/api/trade/coin-img/:id`) — compatible CSP.
-Le moteur d'ordres limites utilise le cours réel quand l'actif est connu (sinon le GAX simulé).
+## Architecture
 
 ```
-gax/
-├── server.js            HTTP natif : router, sessions, rate-limit, static SPA
-├── lib/
-│   ├── db.js            Base de donnees JSON multi-tables, ecritures atomiques
-│   ├── security.js      scrypt (mots de passe), sessions, TOTP (RFC 6238), rate-limit, CSRF-like
-│   ├── game-engine.js   Moteur d'integration universel (adaptateurs de jeux)
-│   ├── wallet.js        Wallet non-custodial (demo) — adresses uniquement cote serveur
-│   ├── market-data.js   Flux crypto REEL (Binance + CoinGecko) + repli simule honnete
-│   ├── services.js      Moteur de prix + ordres limites (cours reel si actif connu)
-│   ├── seed.js          Jeu bibliotheque + marche + prix de reference
-│   └── util.js
-├── api/
-│   ├── router.js        Mini-framework HTTP (routes, HttpError, lecture body)
-│   ├── auth.js          signup / login / 2FA / reset / logout / appareils
-│   ├── dashboard.js     aggregation portefeuille (prix reels) + notifications + profil
-│   ├── wallet.js        wallets / deposes / envois / historique / reseaux (valorisation reel)
-│   ├── games.js         bibliotheque / recherche / connect / sync / revoke
-│   ├── market.js        marche (achat / vente simules)
-│   └── trade.js         top 100 / klines / depth / trades / global / status / swap / ordres
-├── public/
-│   ├── index.html       SPA (hash router)
-│   ├── app.js           Vues : landing, auth, dashboard, wallet, crypto, games, market, ...
-│   ├── charts3.js       Graphiques pro (bougies/volume/MA/crosshair) + animations 3D
-│   ├── views/           trade.js (bougies + carnet), market.js (marche mondial), defi, rewards
-│   └── styles.css / styles2.css / styles3.css   Design system + animations 3D
-├── data/                Persistance JSON (creee a l'exécution, + market_cache)
-└── test/api.test.js     Suite de tests API (serveur eféfacé sur port aleatoire)
+server.js              HTTP natif : API, sessions, rate-limit, SPA, SEO (robots/sitemap), 404, /healthz
+lib/
+  db.js                Base JSON multi-tables + snapshot Supabase
+  security.js          scrypt, sessions, TOTP, rate-limit, en-têtes (CSP stricte)
+  market-data.js       Flux crypto RÉEL Binance + CoinGecko (+ repli signalé)
+  exclusive.js         Services exclusifs : Elite, coffre, saisons, profil, estimation
+  rewards.js, defi.js, airdrop.js, engagement.js, activity.js, proofs.js, wallet.js, game-engine.js, analysis.js …
+api/
+  exclusive.js         /api/exclusive/*        site.js   /api/site/meta, /api/site/contact
+  auth.js dashboard.js wallet.js trade.js market.js games.js rewards.js defi.js …
+public/
+  index.html           SEO + Open Graph (gabarit {{ORIGIN}} rempli par le serveur), manifest, favicon
+  theme.css            Design system v1.0 (néon, verre dépoli, responsive, prefers-reduced-motion)
+  joyfx.js             Confettis, célébrations avec gamers SVG animés, compteurs, héro canvas, transitions
+  views/site.js        Landing, authentification, mentions légales, CGU, confidentialité, contact, 404
+  views/exclusive.js   GAX Elite, Coffre, Saison & classement, Profil joueur + estimation
+  fonts/               Inter, Space Grotesk, JetBrains Mono (OFL, servies localement)
+  marketing/           Visuels (illustrations) + og-cover.png
 ```
+
+## Services exclusifs (v1.0)
+
+| Service | Endpoints | Détails |
+|---|---|---|
+| GAX Elite | `GET /exclusive/elite`, `POST /exclusive/elite/trial`, `POST /exclusive/elite/gems`, `POST /exclusive/elite/checkout` (501) | Essai unique 7 j, 30 j contre 1 500 gemmes virtuelles, abonnement 4,99 €/mois prévu (Stripe). Avantages : coffre quotidien 12 h, Coffre Élite, +25 % de gemmes sur les quêtes, cadre et badge |
+| Coffre d'objets rares | `GET /exclusive/vault`, `POST /exclusive/vault/open` | 3 coffres (quotidien gratuit, Néon 120 💎, Élite 250 💎 réservé Elite), 20 objets, 5 raretés, probabilités publiées, tirage `crypto.randomInt` côté serveur |
+| Saison & classement | `GET /exclusive/season`, `POST /exclusive/season/claim`, `GET /exclusive/leaderboard` | Saisons trimestrielles, 8 quêtes mesurées sur le journal d'événements réel, points de saison, classement des joueurs inscrits |
+| Profil joueur | `GET /exclusive/profile` | Niveau, titre, 10 badges, vitrine de collection, statistiques |
+| Estimation d'inventaire | `GET /exclusive/valuation` | Crypto au cours réel + valeurs virtuelles séparées, historique journalier construit uniquement à partir des consultations |
+| Site public | `GET /site/meta`, `POST /site/contact`, `GET /auth/session` | Méta et mentions légales, formulaire de contact (stocké dans `contact_messages`, anti-spam), session publique |
 
 ## Endpoints clés
 
 | Zone | Endpoint | Description |
 |---|---|---|
-| Auth | `POST /auth/signup` | Inscription (retourne code de vérification e-mail démo) |
+| Auth | `POST /auth/signup` | Inscription (retourne code de vérification e-mail (affiché, e-mails non activés)) |
 | | `POST /auth/login` | Connexion ; si 2FA active : `twoFactorRequired` |
 | | `POST /auth/2fa/verify` | Validation du code TOTP |
-| | `POST /auth/2fa/enable` / `confirm` / `disable` | Activation/désactivation 2FA (secret + QR démo) |
-| | `POST /auth/reset` / `apply` | Mot de passe oublié (code démo à l'écran) |
+| | `POST /auth/2fa/enable` / `confirm` / `disable` | Activation/désactivation 2FA (secret + lien otpauth) |
+| | `POST /auth/reset` / `apply` | Mot de passe oublié (code affiché en développement uniquement ; jamais en production) |
 | | `GET /auth/devices`, `POST /auth/devices/revoke` | Gestion des sessions/appareils |
 | Dashboard | `GET /dashboard/summary` | Solde global, actifs gaming, transactions, alertes, notifications |
-| Wallet | `GET /wallet`, `/wallet/networks`, `/wallet/coins` | Wallets, réseaux (démo), prix |
+| Wallet | `GET /wallet`, `/wallet/networks`, `/wallet/coins` | Wallets, réseaux (virtuels), prix |
 | | `POST /wallet/create` | Registre l'adresse publique (le seed reste côté client) |
 | | `POST /wallet/deposit` / `send` | Déposit/envoi simules (statut pending ou confirmed) |
 | | `GET /wallet/history` | Historique complet |
 | Games | `GET /games`, `/games/:id`, `/games/connections` | Bibliographie, fiche, connexions |
 | | `POST /games/:id/connect` | OAuth simule ou suivi manuel — **jamais de mot de passe de jeu** |
-| | `POST /games/:id/sync` | Synchronisation (données démo déterministes) + récompenses créditées |
+| | `POST /games/:id/sync` | Synchronisation (données virtuelles déterministes) + récompenses créditées |
 | | `POST /games/:id/disconnect` / `revoke` | Déconnexion / révocation des autorisations |
-| Market | `GET /market`, `/market/:id`, `POST /market/:id/buy`, `POST /market/offer` | Marché (démo) |
+| Market | `GET /market`, `/market/:id`, `POST /market/:id/buy`, `POST /market/offer` | Marché (virtuel) |
 | Trading réel | `GET /trade/top?limit` | Top 250 mondial (Binance + CoinGecko, repli sim) |
 | | `GET /trade/global` | Stats globales CoinGecko (mcap, volume, dominances) |
 | | `GET /trade/klines?symbol&interval&limit` | Bougies OHLCV (Binance, repli sim) |
@@ -110,8 +113,8 @@ gax/
 | | `GET /trade/trades?symbol` | Dernières exécutions (Binance) |
 | | `GET /trade/status` | Mode des flux : live / replay / offline |
 | | `GET /trade/coin-img/:id` | Icône officielle (cache serveur, CSP-safe) |
-| | `GET /trade/prices` | 24 quotes réelles + GAX (démo) — ticker UI |
-| | `POST /trade/convert`, `POST /trade/swap` | Conversion/swap (démo, cours réel si connu) |
+| | `GET /trade/prices` | 24 quotes réelles + GAX (virtuel) — ticker UI |
+| | `POST /trade/convert`, `POST /trade/swap` | Conversion/swap (mode entraînement, cours réel si connu) |
 | | `POST /trade/orders`, `GET /trade/orders`, `.../cancel`, `GET /trade/history` | Ordres limites (exécutés au cours réel si l'actif y figure) |
 | Profil | `GET/PATCH /profile`, `POST /profile/change-password`, `POST /profile/verify-email` | Paramètres |
 | Notifications | `GET /notifications`, `POST /notifications/read` | Boîte de réception |
@@ -121,344 +124,35 @@ gax/
 | | `POST /engagement/verify` (201) | Déclarer une publication (fairplay : domaine, 1/jour, plafond 5) |
 | | `POST /engagement/claim-tier/:n` (201) | Réclamer un palier de points atteint |
 | Activité & rétention | `GET /activity` | État de décote : règle, GAX total, jours d'inactivité, scénarios ; appliquée la décote différée (tx `inactivity_decay`) |
-| | `POST /activity/simulate-inactivity` (201) | (démo) Remonter l'ancre d'activité de N jours pour tester la décote |
+| | `POST /activity/simulate-inactivity` (201) | (test) Remonter l'ancre d'activité de N jours pour tester la décote |
 | Analyse marché | `GET /analysis` | Vue d'ensemble : régime risk-on/off, 8 secteurs + overlays, 8 événements géo, méthode, 4 suggestions, top 250 scoré |
 | | `GET /analysis/asset/:sym` | Fiche détaillée : score décomposé par pilier + bougies 4 h + événements du secteur (404 si inconnu) |
 
 ## Sécurité (implémenté)
 
 - **Mots de passe** : `scrypt` + sel 16 octets, comparaison en temps constant. Jamais stockés en clair.
-- **2FA TOTP** : implémentation RFC 6238 (HMAC-SHA1, fenêtre ±1), provisioning via `otpauth://` + QR (SVG démo).
+- **2FA TOTP** : implémentation RFC 6238 (HMAC-SHA1, fenêtre ±1), provisioning via un lien `otpauth://` et le secret affiché (pas de QR code tant qu'un encodeur QR standard n'est pas intégré).
 - **Sessions** : jetons aléatoires 192 bits, HttpOnly, SameSite=Lax, TTL 7 j, révocables, purge périodique.
 - **Wallet non-custodial** : le seed et les clés privées sont générés **côté navigateur** ; le serveur ne stocke que les adresses publiques (`keyStored: false`). Aucune clé dans les logs, ni dans l'API, ni dans l'admin.
-- **Jeux** : aucun mot de passe gaming demandé ; aucune automatisation interdite (bot/scraping) ; seules les intégrations `officialApi: true` autorisent la synchro automatique — toutes sont en mode démo par défaut.
+- **Jeux** : aucun mot de passe gaming demandé ; aucune automatisation interdite (bot/scraping) ; seules les intégrations `officialApi: true` autorisent la synchro automatique — les autres jeux restent en mode virtuel.
 - **HTTP** : CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Anti-abus** : rate limiting par IP (60 req/min), validation et assainissement des entrées, tailles de corps plafonnées.
 
-## Moteur d'intégration de jeux (extensible)
 
-Chaque jeu est porté par un **adaptateur** implementant une interface standard
-(`auth, sync, inventory, rewards, assets, metadata, valuation, export, verification, notifications`).
-Ajouter un jeu = ajouter une fiche + un adaptateur, sans toucher au reste de GAX.
-`lib/game-engine.js` documente l'interface ; les jeux de démo sont deterministes (pas de valeurs aleatoires entre deux synchro du meme compte).
+## Déploiement Render
 
-## Connexions aux plateformes de jeux (Phase 4)
+1. Créer la table Supabase (voir `GUIDE DEPLOY RENDER.txt`).
+2. Render → **New → Blueprint** → dépôt `gax` (le fichier `render.yaml` est lu automatiquement).
+3. Renseigner `GAX_SUPABASE_URL`, `GAX_SUPABASE_SERVICE_ROLE_KEY` (secrets) puis, une fois l'URL connue,
+   `GAX_PUBLIC_URL` et les mentions légales (`GAX_LEGAL_*`, `GAX_CONTACT_EMAIL`).
+4. Vérifier `https://<service>.onrender.com/healthz` → `{"ok":true,"edition":"officielle"}`.
 
-`lib/real-integrations.js` (`RealIntegrations`) relie GAX aux plateformes réelles,
-au niveau techniquement possible, **sans jamais demander un mot de passe de jeu** :
+## Avant d'encaisser de l'argent réel
 
-- **Steam — API officielle réelle** : l'utilisateur fournit sa clé Web API Steam
-  (gratuite, `steamcommunity.com/dev/apikey`) + son SteamID64. GAX appelle en direct
-  `GetPlayerSummaries` (profil) puis `GetOwnedGames` (bibliothèque réelle : nombre de
-  jeux, heures de jeu, icônes). Rate-limit 1 appel / 2 s par clé. Clé invalide ⇒
-  rejet propre.
-- **Epic Games — OAuth2 réel** : l'utilisateur fournit le `client_id` / `client_secret`
-  de sa propre application Epic + le code d'autorisation. GAX échange le code contre un
-  token sur l'endpoint officiel Epic puis lit les entitlements de l'account.
-- **Rockstar Games — liaison manuelle** : aucune API publique n'existe. GAX n'en
-  invente pas une : liaison déclarative (pseudonyme Social Club), aucun scraping,
-  aucune donnée lue ni envoyée.
-- **Wizard101 — liaison manuelle** : idem, déclaration de pseudo de royaume.
-
-Endpoints : `GET /integrations` (état des 4 plateformes), `POST /integrations/steam/connect`,
-`GET/POST /integrations/steam/library|refresh`, `POST /integrations/epic/connect`,
-`POST /integrations/{rockstar|wizard}/link`, `POST /integrations/:platform/disconnect`,
-`GET /integrations/:platform`, `GET /integrations/steam/img/:appid` (proxy CSP-safe).
-
-## Preuves de trésorerie & conversion en GAX (Phase 5)
-
-Pour les plateformes SANS API publique (Rockstar, Wizard101, ou tout autre jeu),
-GAX propose une **preuve concrète par capture d'écran** de la trésorerie en jeu :
-
-- **Dépôt** : l'utilisateur téléverse une capture (PNG/JPEG/GIF/WebP, vérifiée par
-  **signature binaire** — l'extension n'est pas trustée), déclare la quantité de
-  monnaie du jeu et sa valeur USD estimée.
-- **Intégrité** : le fichier est **haché (SHA-256)** au dépôt ; chaque re-lecture
-  re-vérifie le hash (statut `ok` / `tampered` / `missing`) — détection de toute
-  modification a posteriori.
-- **Conversion en GAX** : `GAX = valeur USD / cours GAX courant`, créditée dans le
-  wallet comme transaction `proof_conversion`, entièrement tracée (preuve,
-  événement, notification). C'est une **accréditation de démo** (GAX interne) :
-  en production, une revue humaine précéderait tout crédit réel.
-- **Plafonds anti-abus** : 10 preuves/jour et 1 000 USD/preuve par défaut
-  (`GAX_PROOF_DAILY_MAX`, `GAX_PROOF_MAX_USD`), taille max 4 Mo (`GAX_PROOF_MAX_MB`).
-- **Sécurité des fichiers** : noms générés côté serveur (aucun champ utilisateur
-  dans le chemin), possession stricte (une preuve n'est lisible/convertible que par
-  son déposant), image servie `no-store`.
-
-Endpoints : `GET /proofs/summary`, `GET /proofs`, `POST /proofs`,
-`GET /proofs/:id/img`, `POST /proofs/:id/convert`, `POST /proofs/:id/cancel`.
-
-## Durcissement sécurité (Phase 5)
-
-- **CSP resserrée** : `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`,
-  `form-action 'self'`, `upgrade-insecure-requests`.
-- **Isolement cross-origin** : `Cross-Origin-Opener-Policy` + `Cross-Origin-Resource-Policy`
-  (`same-origin`) ; `Permissions-Policy` étendu (geolocation, payment, usb désactivés).
-- **HSTS** : émis uniquement si le service est servi en HTTPS (`X-Forwarded-Proto`),
-  `max-age=63072000; includeSubDomains; preload`.
-- **Cookie de session** : `Secure` de façon conditionnelle (HTTPS), via un helper unique
-  `sessionCookie()` (plus de duplication d'attributs dans les routes).
-
-## Mega Airdrop GXC & engagement social (Phase 7)
-
-Campagne d'ultra-large distribution **« Mega Airdrop GXC — Genesis »** (pool
-100 000 GAX, 500 parts de 200 GAX + 100 gemmes) qui récompense la
-participation **quotidienne et fairplay** à la communauté avant le lancement
-du token GXC. Les points d'engagement social sont la clé d'accès et le
-multiplicateur : plus un membre publie régulièrement et de bonne foi, plus il
-grimpe au classement et amplifie sa part.
-
-- **7 réseaux sociaux** (X/Twitter, Facebook, Instagram, YouTube, TikTok,
-  Discord, Reddit) : chaque carte expose le **lien de publication pré-rempli**
-  (intent X, sharer Facebook, submit Reddit, upload YouTube/TikTok…) et le
-  **texte du post du jour** (10 publications tournantes) à copier-coller,
-  avec hashtags `#GAX #GXC #MegaAirdrop`.
-- **Publication automatique assistée** : l'utilisateur publie 1 fois/jour sur
-  chaque réseau, puis **vérifie** la publication dans GAX (lien de sa pub
-  collé : +10 pts, sans lien : +5 pts).
-- **Fairplay vérifié côté serveur** : le lien fourni doit matcher le
-  **domaine du réseau déclaré** (un post X ne compte pas pour Facebook —
-  `url_mismatch` 400), **1 post par réseau par jour** (`same_day` 409),
-  plafond global de **5 publications vérifiées/jour** (la qualité prime sur
-  la quantité, anti-spam `day_cap` 429). Bienveillance : règles d'or
-  affichées, aucun bot ni contenu toxique.
-- **Bonus de série** : +2 pts × jours consécutifs (plafonné à 7) sur le
-  premier post du jour.
-- **Paliers de récompenses** (6 tiers : Initié → Gardien GXC, seuils
-  20 / 100 / 250 / 500 / 1000 / 2500 pts) réclamables une seule fois chacun.
-- **Critère `minPoints`** : la campagne Mega est réclamable **uniquement** si
-  l'utilisateur a ≥ 20 points d'engagement (critère évalué côté serveur,
-  `not_eligible` 403 sinon) ; le critère est aussi exposé à la création de
-  campagne.
-- **Classement communautaire** : top 10 des points des 7 derniers jours
-  (public, affiché dans le hub).
-- **Sécurité** : toutes les routes `/engagement` sont authentifiées ; les
-  points/paliers sont stockés sur l'utilisateur avec ré-évaluation
-  idempotente ; les récompenses passent par `rewards.grant` (wallet tracé).
-
-Endpoints : `GET /engagement` (hub : réseaux + post du jour + fairplay + mes
-stats/paliers/classement), `POST /engagement/verify` (déclarer une
-publication), `POST /engagement/claim-tier/:n` (réclamer un palier atteint).
-
-## Preuves expliquées, retrait suspendu & décote d'inactivité (Phase 8)
-
-- **Espace Preuves & Conversion — rendu explicatif** : le bug racine était
-  `index.html` qui chargeait `/views/proofs` (sans `.js`) → le navigateur
-  recevait le fallback SPA et `viewProofs` restait undefined (espace blanc /
-  non fonctionnel). Corrigé en `/views/proofs.js`. La vue documente désormais
-  les deux régimes : (a) **aujourd'hui (démo)** : 4 étapes — capture de
-  trésorerie en jeu → dépôt (plafonds, SHA-256) → intégrité re-vérifiée →
-  conversion GAX interne tracée ; (b) **au lancement du GXC (flux réel)** :
-  revue humaine → allocation de tokens GXC + lock/vesting → retrait post-TGE
-  via réseau Web3.
-- **Retrait retiré du wallet** : la carte « Envoyer » (retrait démo) est
-  remplacée par une carte **« Retrait GXC — NON DISPONIBLE »** : le token
-  GXC n'a ni réseau ni TGE, donc aucun retrait on-chain avant le lancement —
-  on peut en revanche commencer à **gagner** du GAX/GXC dans l'app (airdrop
-  Mega, engagement social, paliers, minage). Les endpoints `POST /wallet/send`
-  restent en API (compat tests) mais ne sont plus exposés dans l'UI.
-- **Système de décote d'inactivité (rétention des gains)** : `lib/activity.js`
-  (ActivityService). Toute requête authentifiée rafraîchit l'horodatage
-  `lastActivityAt` (throttlé 30 min). Après **24 h d'absence**, 2 % du GAX
-  s'érode par jour d'inactivité (**plafond 30 %**). La décote est appliquée de
-  façon **différée** au premier retour (dashboard / `GET /activity`) : prélèvement
-  sur les soldes GAX, transaction wallet `inactivity_decay` (sortante, confirmée),
-  notification, puis **remise à zéro du compteur**. Toute activité réelle
-  annule la décote : les gains restent réservés aux membres actifs, fairplay et
-  réguliers. `POST /activity/simulate-inactivity` (démo) remonte l'ancre de N
-  jours pour tester le mécanisme sans attendre.
-
-  `GET /activity` expose : règle (2 %/j, max 30 %), GAX total, jours
-  d'inactivité, scénarios hypothétiques (3/7/14/30 j) et dernière décote.
-
-Endpoints : `GET /activity`, `POST /activity/simulate-inactivity`.
-
-## Marché mondial ultra-détaillé : centre d'analyse objectif (Phase 9)
-
-L'espace **Marché mondial** devient un centre d'analyse : 250 actifs scorés,
-suggestions objectives et surcouche géopolitique/macro.
-
-- **Couverture élargie** : le flux CoinGecko passe du top 100 au **top 250**,
-  avec nouveaux champs (variation 30 j, ATH + écart ATH, offre circulaente) ;
-  les API `/trade/top` et la recherche acceptent 250.
-- **Moteur d'analyse objectif (`lib/analysis.js`)** : chaque actif reçoit un
-  **score 0–100** calculé de façon 100 % transparente sur 5 piliers pondérés
-  fixes — momentum (30), qualité (25), liquidité (15), stabilité (15),
-  opportunité (15) — chaque pilier noté 0–1, pondéré et décomposé (UI :
-  barres par pilier). La méthode, la formule et le disclaimer sont exposés
-  dans l'UI (`details` repliable).
-- **4 suggestions automatiques** : *opportunités relatives* (retard 30 j +
-  potentiel), *momentum fort*, *à surveiller* (45–70), *à éviter* (< 45) —
-  chaque suggestion pointe ses **raisons chiffrées** (jamais de conseil
-  subjectif).
-- **Surcouche géopolitique curatée** : 8 événements macro/géo (Fed, ETF,
-  énergie, tensions, sanctions, régulation, cycle IA, élections) avec
-  **sentiment par secteur** ; 8 secteurs classés (Majeurs, L1, L2, DeFi,
-  Oracles & Infra, Gaming/Meme/RWA, Stables, Autres) avec **overlay net
-  (−30…+30)** qui module le pilier « opportunité ». Le qualitatif (géopolitique)
-  reste explicitement séparé du quantitatif (prix/volumes réels).
-- **Régime objectif risk-on / risk-off / neutre** : calculé sur les données
-  réelles (mcap globale 24 h, majeurs 24 h, BTC/ETH 7 j, dominance BTC) —
-  score −100…+100 avec facteurs explicites ; `indéterminé` si hors-ligne.
-- **Fiche détaillée** par actif (clique sur une ligne) : bougies 4 h
-  (Binance), décomposition du score par pilier, signal objectif, drapeaux
-  (⚑ surchauffe, retard de marché, liquidité, près de l'ATH, volatilité),
-  et événements géopolitiques du secteur.
-
-Endpoints : `GET /analysis` (vue d'ensemble : régime, secteurs, événements,
-méthode, 4 suggestions, top 250 scoré), `GET /analysis/asset/:sym` (fiche).
-`POST /activity/simulate-inactivity` (201) et `GET /activity` restent
-disponibles (Phase 8).
-
-## Marketing : preuve sociale ultra-réaliste (Phase 10)
-
-L'interface est revisitée avec des visuels marketing **ultra-réalistes**
-(personnes heureuses utilisant l'application) générés par IA, intégrés à
-travers l'app pour un rendu bien plus commercial :
-
-- **3 visuels** dans `public/marketing/` (servis statiquement, `no-cache`
-  off, cache 1 h) :
-  - `happy-gamer.png` — gamer ravi tenant son téléphone (dashboard vert) ;
-  - `team-dashboard.png` — équipe de joueurs devant un écran d'analyse ;
-  - `web3-gamer.png` — jeune femme ravie avec sa tablette Web3.
-- **Landing** (`#/`) : bandeau marketing sous le héro (« Une communauté qui
-  grandit chaque jour » + CTA Rejoindre / Découvrir la communauté) + nouvelle
-  section **« Ils ont déjà adopté GAX »** (3 cartes de preuve sociale : photo
-  + citation + auteur, tilt 3D au survol).
-- **Tableau de bord** : bandeau marketing « Fais partie d'une communauté qui
-  gagne » (photo équipe + CTA vers l'Airdrop et les Récompenses).
-- **Airdrop** : l'héro remplace l'icône 🪂 par le visuel `web3-gamer.png`
-  (photo de membre réelle) + texte communauté (badge COMMUNAUTÉ).
-- Styles : `.mk-banner` (photo + dégradé + copie + CTA), `.mk-grid` /
-  `.mk-card` (cartes photo + citation + hover zoom), respect
-  `prefers-reduced-motion`.
-
-Ces visuels sont de la preuve sociale marketing (citations fictives de
-démo) : ils ne représentent pas des utilisateurs réels et aucune donnée
-personnelle n'est utilisée.
-
-## Refonte visuelle néon premium (Phase 11)
-
-L'interface a été revisitée **traits pour traits** selon la direction
-artistique des maquettes de référence (sombre profond indigo, néons
-violet/cyan/magenta, cartes glassy arrondies, grands chiffres, CTA jaunes,
-orbes 3D flottantes) :
-
-- **Couche thème `public/styles4.css`** (chargée en dernier, surcharge pure
-  : le layout, le markup et le JS sont intouchés) :
-  - palette néon (fond indigo `#05030d`, violet `#8b5cf6`, cyan `#22d3ee`,
-    magenta `#e254ff`, jaune CTA `#ffd11a`) ;
-  - fond multi-dégradés + **orbes 3D coniques flottantes** (décoratif,
-    `prefers-reduced-motion` respecté) ;
-  - sidebar à items pill (actif en dégradé violet + glow), panneaux/cartes
-    glassy arrondis 20px avec halo néon ;
-  - KPI aux **grands chiffres** (1,7 rem, 800) et labels petits gris,
-    valeurs lueuses (accent/cyan/gold) ;
-  - boutons : primaire = dégradé violet→magenta + glow, ghost = outline
-    néon, classe `gold` = jaune style CTA de maquette ;
-  - chips/badges en pills, inputs sombres focus violets, tableaux aux
-    lignes néon douces, scrollbar violette.
-- **Versionnement** : `?v=16` sur tous les assets (`index.html`), le
-  rafraîchissement force la charge du thème.
-
-Le thème est 100 % cosmétique : aucune donnée, logique, endpoint ou test
-n'est modifié.
-
-## Mise en ligne sur internet (Phase 13)
-
-L'application est prête pour le cloud : le port et le dossier de données se
-lisent via variables d'environnement (`PORT`, `GAX_DATA_DIR`), il n'y a
-aucune dépendance npm, et le cookie de session passe automatiquement en
-`Secure` quand la requête arrive en HTTPS (détection `X-Forwarded-Proto`).
-
-### A) Accès public immédiat (tunnel gratuit, sans compte)
-
-Le plus rapide pour montrer l'application depuis ta machine :
-
-1. Double-cliquer **`GAX Public.bat`** (dans le dossier `GAX App`).
-2. La fenêtre affiche une URL du type
-   `https://quelque-chose.trycloudflare.com` (également écrite dans
-   `URL PUBLIQUE.txt`).
-3. Cette URL est publique : n'importe qui, sur n'importe quel appareil,
-   peut y accéder avec un navigateur. Aucune installation, aucun compte.
-4. Le lien reste valide **tant que la fenêtre est ouverte et la machine
-   allumée**. Pour l'arrêter : **`GAX Private.bat`**.
-
-Détails techniques : le tunnel utilise `cloudflared` (déjà installé sur
-cette machine ; sinon le .bat le télécharge automatiquement dans `tools/`).
-Le serveur local tourne sur le port 4399 et le tunnel le rebat en HTTPS.
-Les données restent dans `GAX App/data/` (la base JSON locale).
-
-### B) Hébergement gratuit sur Render avec données persistantes
-
-Render gratuit met le service en veille après 15 minutes sans visite et efface
-son disque local au redémarrage. Pour conserver les comptes, wallets et preuves,
-le blueprint utilise Supabase comme stockage persistant (snapshot JSON côté
-serveur, images de preuve incluses). Les données locales du dossier `data/` ne
-sont pas publiées ni importées automatiquement.
-
-1. Crée un projet Supabase et exécute ce SQL dans **SQL Editor** :
-   ```sql
-   create table public.gax_state (
-     id text primary key check (id = 'main'),
-     snapshot jsonb not null,
-     updated_at timestamptz not null default now()
-   );
-   alter table public.gax_state enable row level security;
-   ```
-2. Dans Supabase, copie l'URL du projet et la clé secrète serveur
-   (`service_role`, jamais la clé `anon`).
-3. Envoie le code sur GitHub sans le dossier `data/` (ignoré par `.gitignore`).
-4. Dans Render, connecte le dépôt via **New → Blueprint**. Le blueprint demande
-   `GAX_SUPABASE_URL` et `GAX_SUPABASE_SERVICE_ROLE_KEY` ; renseigne-les comme
-   variables secrètes. Ne les mets jamais dans GitHub.
-5. Render démarre le service gratuit et déploie automatiquement les prochains
-   changements poussés sur GitHub. Vérifie `/healthz`.
-
-Le service gratuit peut mettre environ une minute à redémarrer après sa veille.
-La base Supabase conserve l'état complet de l'application, y compris les images
-des preuves. Cette sauvegarde est un snapshot JSON adapté à cette application
-de démonstration et à une seule instance Render ; ce n'est pas une architecture
-de base relationnelle destinée à une charge de production. Les projets gratuits
-Supabase peuvent avoir des limites ou être mis en pause selon les règles du
-fournisseur.
-
-### Ce qui reste à faire avant une vraie production
-
-- **Nom de domaine** + HTTPS sur le domaine propre (Render le gère
-  nativement) ;
-- **Base de données SQL** à la place du JSON persistant pour les écritures
-  simultanées ;
-- **Emails réels** (vérification compte, reset) ;
-- **Authentification 2FA** : la TOTP est déjà implémentée, brancher un
-  vrai flux (code par e-mail/app) ;
-- **Ratios de frais / limites** : les plafonds anti-abus sont déjà en
-  place (50 Mo body, rate-limit 60 req/min par IP) ;
-- **Monitoring** : le `/healthz` existe déjà pour sonde.
-
-## Ce qui est REAL et ce qui est DEMO
-
-| Fonction | Etat |
-|---|---|
-| Comptes, sessions, 2FA TOTP, reset mdp | **Real** (chiffrement & logique reel ; envoi e-mail simule) |
-| Base de donnees persistante (JSON atomique) | **Real** |
-| Dashboard agregé, notifications, historique | **Real** (donnees internes a la plateforme) |
-| Wallet : creation, soldes, historique | **Real** (gestion locale) — **non-custodial simule** : seed genere cote client, pas de broadcast on-chain |
-| **Prix & graphiques du marche mondial** | **REAL** (Binance + CoinGecko : top 100, bougies, carnet, executions, stats globales) — repli simule clairement marque quand les reseaux publics sont indisponibles |
-| **Valorisation du portefeuille** | **REAL** : les soldes sont re-evaluees aux cours reels courants |
-| Ordres limites | **Hybride** : execute au cours reel si l'actif est sur Binance/CG, sinon moteur GAX simule ; la transaction elle-meme reste une demo |
-| Preuves par capture d'ecran + conversion GAX | **Hybride** : hachage SHA-256, integration re-verifiee, plafonds et tracabilite = reel ; le credit GAX est une accreditation de **demo** (revue humaine attendue en production) |
-| Decote d'inactivite (reduction des gains) | **Hybride** : mecanisme de reduction et de suivi reel (traçé en wallet), montants en GAX **demo** |
-| Moteur d'analyse marché (scores 0-100, suggestions, régime) | **REAL (calcul)** : scores et régime calculés sur prix/volumes **réels** (Binance+CoinGecko) ; pondérations fixes et transparentes |
-| Surcouche géopolitique / macro | **DÉMO curatée** : événements + sentiments par secteur curatés (qualitatif), clairement séparés des données chiffrées — à faire vivre par un modérateur en production |
-| Connexions plateformes (Steam/Epic) | **REAL** (API Steam officielle + OAuth2 Epic, credentials de l'utilisateur) — Rockstar/Wizard101 : **liaison manuelle declarative** (aucune API publique) |
-| Jeux : connect / sync / valuation / recompenses | **DEMO** (aucune API officielle reelle ; deterministe, marque `demo`) |
-| Marketplace | **DEMO** (aucun transfert d'actifs reel) |
-| QR code | **DEMO** (rendu SVG decoratif, non scannable) |
-| Verification e-mail / codes reset | **DEMO** (codes affiches a l'ecran, aucun e-mail envoye) |
-
-Pour passer en production : brancher des reseaux reels (adapters on-chain), des e-mails
-reels (SMTP/SES), des API officielles de jeux (OAuth reel + scopes limites) et passer la
-persistance JSON vers une base (PostgreSQL) en conservant la couche `lib/db.js` comme interface.
-
+- **Stripe** : brancher Checkout + webhooks sur `POST /api/exclusive/elite/checkout` (aujourd'hui 501).
+- **E-mails transactionnels** (SMTP/SES/Resend) pour la vérification et la réinitialisation de mot de passe.
+- **QR code 2FA** : intégrer un encodeur QR standard (aujourd'hui lien `otpauth://` + secret).
+- **Crypto réelle** : toute conservation ou échange réel de crypto-actifs pour le public en France/UE relève de
+  MiCA (agrément CASP auprès de l'AMF) — c'est pourquoi GAX reste en valeurs virtuelles.
+- **Base de données** : le snapshot JSON convient à une instance ; passer à PostgreSQL pour monter en charge.
+- **Mentions légales** : renseigner l'identité de l'éditeur (variables `GAX_LEGAL_*`).

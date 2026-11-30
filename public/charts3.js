@@ -22,7 +22,7 @@ GAX.fmtVol = function (n) {
 };
 GAX.fmtMcap = function (n) {
   if (n == null || !isFinite(n)) return "—";
-  const u = ["", "B", "T", "Q"]; let i = 0; let v = n / 1e9;
+  const u = ["B", "T", "Q"]; let i = 0; let v = n / 1e9; // milliards → billions (T) → Q
   while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; }
   return "$" + v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + " " + u[i];
 };
