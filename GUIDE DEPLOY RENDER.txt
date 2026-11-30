@@ -39,9 +39,12 @@ dans une base Supabase. Ne publie jamais la base locale data/ ni de secrets.
   e. Verifie l'URL Render et /healthz (reponse attendue : "edition":"officielle").
   f. Dans Environment, ajoute ensuite :
        GAX_PUBLIC_URL      = l'URL publique (ex. https://gax.onrender.com)
-       GAX_CONTACT_EMAIL   = l'e-mail de contact public
-       GAX_LEGAL_NAME / GAX_LEGAL_ADDRESS / GAX_LEGAL_SIREN / GAX_LEGAL_DIRECTOR
-                           = identite de l'editeur (mentions legales obligatoires)
+       GAX_LEGAL_ADDRESS / GAX_LEGAL_SIREN / GAX_LEGAL_FORM (+ GAX_LEGAL_VAT,
+       GAX_LEGAL_CAPITAL, GAX_LEGAL_PHONE si applicables)
+                           = identite legale manquante de l'editeur
+       Deja par defaut dans le code (surchargeables) : GAX_LEGAL_NAME=Essential Network,
+       GAX_LEGAL_DIRECTOR=Florian Blanchard,
+       GAX_CONTACT_EMAIL=essential.network.shop@gmail.com, hebergeur Render (Francfort).
      puis redeploie.
 
 Les variables restent dans Render, jamais dans le code. En cas d'indisponibilite

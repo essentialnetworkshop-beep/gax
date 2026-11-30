@@ -1,7 +1,7 @@
 # GAX — Blueprint Render (édition officielle 1.0)
 # Secrets à saisir dans Render (jamais dans le code) : GAX_SUPABASE_URL, GAX_SUPABASE_SERVICE_ROLE_KEY.
-# Après création, ajouter dans Environment : GAX_PUBLIC_URL, GAX_CONTACT_EMAIL, GAX_LEGAL_NAME,
-# GAX_LEGAL_ADDRESS, GAX_LEGAL_SIREN, GAX_LEGAL_DIRECTOR (voir README).
+# Après création, ajouter dans Environment : GAX_PUBLIC_URL, GAX_LEGAL_ADDRESS, GAX_LEGAL_SIREN,
+# GAX_LEGAL_FORM (éditeur, directeur, contact et hébergeur ont des valeurs par défaut — voir README).
 services:
   - type: web
     name: gax

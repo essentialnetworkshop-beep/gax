@@ -424,6 +424,18 @@ async function main() {
   }
   const meta = await req("GET", "/site/meta");
   check("méta du site (édition officielle, Stripe à venir)", meta.data.edition === "officielle" && meta.data.payments.stripe === false && meta.data.virtual.length > 0, meta.data);
+  const LG = meta.data.legal || {};
+  check("mentions légales : éditeur, directeur et contact par défaut", LG.publisher === "Essential Network" && LG.director === "Florian Blanchard" && LG.email === "essential.network.shop@gmail.com", LG);
+  check("mentions légales : hébergeur Render vérifié (adresse + téléphone)", LG.host && LG.host.name === "Render Services, Inc." && /525 Brannan Street/.test(LG.host.address) && !!LG.host.phone, LG.host);
+  check("mentions légales : aucun SIREN inventé (non vérifié -> null)", LG.registration === null && LG.address === null, LG);
+  {
+    const { legal } = require("../api/site.js");
+    const saved = { n: process.env.GAX_LEGAL_NAME, s: process.env.GAX_LEGAL_SIREN, e: process.env.GAX_CONTACT_EMAIL };
+    process.env.GAX_LEGAL_NAME = "Exemple SAS"; process.env.GAX_LEGAL_SIREN = "123 456 789"; process.env.GAX_CONTACT_EMAIL = "  ";
+    const o = legal();
+    check("mentions légales : surcharge par variables GAX_LEGAL_* (valeur vide ignorée)", o.publisher === "Exemple SAS" && o.registration === "123 456 789" && o.email === "essential.network.shop@gmail.com", o);
+    for (const [k, v] of [["GAX_LEGAL_NAME", saved.n], ["GAX_LEGAL_SIREN", saved.s], ["GAX_CONTACT_EMAIL", saved.e]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
   const cBad = await req("POST", "/site/contact", { name: "A", email: "pas-un-email", message: "court" });
   check("contact : e-mail invalide -> 400", cBad.status === 400, cBad);
   const cOk = await req("POST", "/site/contact", { name: "Florian", email: "florian@example.com", subject: "Question", message: "Bonjour, j'adore GAX, une question sur Elite." });

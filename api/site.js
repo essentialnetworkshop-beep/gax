@@ -5,15 +5,56 @@ const pkg = require("../package.json");
 const { createRateLimiter } = require("../lib/security");
 const contactLimiter = createRateLimiter({ max: 5, windowMs: 10 * 60_000 });
 
+// Valeurs par défaut vérifiées le 30/11/2026 (sources publiques) ; chaque champ reste surchargeable
+// par variable d'environnement. Aucune valeur n'est inventée : un champ non vérifié reste à null
+// et s'affiche « à compléter » côté interface.
+const LEGAL_DEFAULTS = {
+  publisher: "Essential Network",            // nom commercial utilisé par l'éditeur (essential-network.fr)
+  form: null,                                 // forme juridique : aucune immatriculation trouvée au répertoire SIRENE
+  capital: null,
+  address: null,                              // adresse du siège / domicile professionnel : non publiée
+  registration: null,                         // SIREN / RCS : aucune entité « ESSENTIAL NETWORK » au répertoire SIRENE
+  vat: null,
+  director: "Florian Blanchard",             // directeur de la publication
+  email: "essential.network.shop@gmail.com", // adresse publique d'Essential Network
+  phone: null,
+  website: "https://essential-network.fr",
+};
+const HOST = {
+  name: "Render Services, Inc.",
+  address: "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
+  phone: "+1 415-319-8186",
+  email: "legal@render.com",
+  website: "https://render.com",
+  region: "Francfort (Allemagne, Union européenne)",
+};
+const DB_HOST = {
+  name: "Supabase Pte. Ltd.",
+  address: "65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513",
+  website: "https://supabase.com",
+};
+
 function legal() {
   const env = process.env;
+  const pick = (k, d) => (typeof env[k] === "string" && env[k].trim() ? env[k].trim() : d);
   return {
-    publisher: env.GAX_LEGAL_NAME || null,
-    address: env.GAX_LEGAL_ADDRESS || null,
-    registration: env.GAX_LEGAL_SIREN || null,
-    director: env.GAX_LEGAL_DIRECTOR || null,
-    email: env.GAX_CONTACT_EMAIL || null,
-    host: env.GAX_HOST_NAME || "Render Services, Inc. — San Francisco (Californie, États-Unis) — https://render.com",
+    publisher: pick("GAX_LEGAL_NAME", LEGAL_DEFAULTS.publisher),
+    form: pick("GAX_LEGAL_FORM", LEGAL_DEFAULTS.form),
+    capital: pick("GAX_LEGAL_CAPITAL", LEGAL_DEFAULTS.capital),
+    address: pick("GAX_LEGAL_ADDRESS", LEGAL_DEFAULTS.address),
+    registration: pick("GAX_LEGAL_SIREN", LEGAL_DEFAULTS.registration),
+    vat: pick("GAX_LEGAL_VAT", LEGAL_DEFAULTS.vat),
+    director: pick("GAX_LEGAL_DIRECTOR", LEGAL_DEFAULTS.director),
+    email: pick("GAX_CONTACT_EMAIL", LEGAL_DEFAULTS.email),
+    phone: pick("GAX_LEGAL_PHONE", LEGAL_DEFAULTS.phone),
+    website: pick("GAX_LEGAL_WEBSITE", LEGAL_DEFAULTS.website),
+    host: {
+      ...HOST,
+      name: pick("GAX_HOST_NAME", HOST.name),
+      region: pick("GAX_HOST_REGION", HOST.region),
+    },
+    database: env.GAX_SUPABASE_URL ? DB_HOST : null,
+    updated: "2026-11-30",
   };
 }
 
@@ -48,4 +89,4 @@ function register(reg, services) {
   });
 }
 
-module.exports = { register, legal };
+module.exports = { register, legal, LEGAL_DEFAULTS, HOST };

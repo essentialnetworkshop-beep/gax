@@ -45,9 +45,11 @@ npm test                  # tests d'intégration de bout en bout (196 vérificat
 | `GAX_SUPABASE_URL`, `GAX_SUPABASE_SERVICE_ROLE_KEY` | Persistance Supabase (obligatoires ensemble ; secrets, jamais dans le code) |
 | `GAX_PERSISTENCE_REQUIRED=1` | Refuse de démarrer sans stockage distant |
 | `GAX_PUBLIC_URL` | URL publique canonique (ex. `https://gax.onrender.com`) pour Open Graph, `canonical`, `robots.txt`, `sitemap.xml` (sinon déduite de la requête) |
-| `GAX_LEGAL_NAME`, `GAX_LEGAL_ADDRESS`, `GAX_LEGAL_SIREN`, `GAX_LEGAL_DIRECTOR` | Mentions légales de l'éditeur (affichées « à compléter » tant qu'absentes) |
-| `GAX_CONTACT_EMAIL` | E-mail de contact public (page Contact / Mentions légales) |
-| `GAX_HOST_NAME` | Texte « Hébergeur » des mentions légales (défaut : Render Services, Inc.) |
+| `GAX_LEGAL_NAME`, `GAX_LEGAL_DIRECTOR` | Éditeur et directeur de la publication (défauts : « Essential Network », « Florian Blanchard ») |
+| `GAX_LEGAL_FORM`, `GAX_LEGAL_CAPITAL`, `GAX_LEGAL_ADDRESS`, `GAX_LEGAL_SIREN`, `GAX_LEGAL_VAT`, `GAX_LEGAL_PHONE` | Identité légale complémentaire (affichée « à compléter » tant qu'absente — aucune valeur inventée) |
+| `GAX_CONTACT_EMAIL` | E-mail de contact public (défaut : `essential.network.shop@gmail.com`) |
+| `GAX_LEGAL_WEBSITE` | Site de l'éditeur (défaut : `https://essential-network.fr`) |
+| `GAX_HOST_NAME`, `GAX_HOST_REGION` | Hébergeur affiché (défaut : Render Services, Inc., 525 Brannan Street, Suite 300, San Francisco, CA 94107 ; région Francfort) |
 | `GAX_DATA_DIR` | Dossier de la base JSON locale (défaut `./data`, ignoré par git) |
 | `GAX_DEBUG=1` | Journalise les stacks d'erreurs 500 (développement uniquement) |
 | `GAX_PROOF_MAX_MB`, `GAX_PROOF_DAILY_MAX`, `GAX_PROOF_MAX_USD` | Plafonds des preuves |
@@ -155,4 +157,4 @@ public/
 - **Crypto réelle** : toute conservation ou échange réel de crypto-actifs pour le public en France/UE relève de
   MiCA (agrément CASP auprès de l'AMF) — c'est pourquoi GAX reste en valeurs virtuelles.
 - **Base de données** : le snapshot JSON convient à une instance ; passer à PostgreSQL pour monter en charge.
-- **Mentions légales** : renseigner l'identité de l'éditeur (variables `GAX_LEGAL_*`).
+- **Mentions légales** : compléter l'adresse, la forme juridique et le SIREN de l'éditeur dès l'immatriculation (variables `GAX_LEGAL_*`).

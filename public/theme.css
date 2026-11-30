@@ -204,6 +204,22 @@ a{color:var(--accent-2)}
 .doc h2{font-size:1.15rem;margin:26px 0 8px}
 .doc p,.doc li{color:var(--muted);line-height:1.7}
 .doc .todo{color:var(--gold)}
+.doc-toc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.doc-toc a{font-size:.8rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.12));background:rgba(255,255,255,.04);color:var(--text);text-decoration:none;transition:border-color .2s,background .2s}
+.doc-toc a:hover{border-color:rgba(55,211,255,.6);background:rgba(55,211,255,.08)}
+.doc-sec{scroll-margin-top:90px}
+.legal-dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:0;margin:8px 0 4px;border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+.legal-dl dt,.legal-dl dd{margin:0;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.5}
+.legal-dl dt{color:var(--dim);font-size:.85rem;background:rgba(255,255,255,.03)}
+.legal-dl dd{color:var(--text);overflow-wrap:anywhere}
+.legal-dl dt:nth-last-of-type(1),.legal-dl dd:last-child{border-bottom:0}
+.legal-callout{margin:10px 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(55,211,255,.35);background:linear-gradient(135deg,rgba(55,211,255,.08),rgba(167,107,255,.08));color:var(--text);line-height:1.6}
+.table-wrap{overflow-x:auto;margin:8px 0;border-radius:14px;border:1px solid rgba(255,255,255,.08)}
+.legal-table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px}
+.legal-table th,.legal-table td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;color:var(--muted);line-height:1.5}
+.legal-table th{color:var(--text);background:rgba(255,255,255,.04);font-weight:600}
+.doc code{font-family:"JetBrains Mono",monospace;font-size:.85em;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.07)}
+@media(max-width:560px){.doc{padding:22px 18px}.legal-dl{grid-template-columns:1fr}.legal-dl dt{border-bottom:0;padding-bottom:2px}}
 .nf{min-height:70vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
 .nf .code{font-family:var(--display);font-size:clamp(5rem,16vw,10rem);font-weight:700;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:glitch 3s infinite}
 @keyframes glitch{0%,92%,100%{transform:none;filter:none}93%{transform:translate(-3px,1px);filter:hue-rotate(40deg)}95%{transform:translate(3px,-1px)}97%{transform:translate(-1px,0);filter:hue-rotate(-40deg)}}

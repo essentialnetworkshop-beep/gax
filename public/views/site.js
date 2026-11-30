@@ -224,49 +224,134 @@ async function siteMeta() {
 }
 const LEGAL_UPDATED = "30 novembre 2026";
 const todo = (v, label) => (v ? v : h("span", { class: "todo" }, "[" + label + " — à compléter par l'éditeur]"));
+const ext = (url, label) => h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, label || url.replace(/^https?:\/\//, ""));
+const mailLink = (e) => h("a", { href: "mailto:" + e }, e);
+const dl = (...rows) => h("dl", { class: "legal-dl" }, ...rows.filter(Boolean).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]));
+const docToc = (items) => h("nav", { class: "doc-toc", "aria-label": "Sommaire" }, ...items.map(([id, t]) => h("a", { href: "#", onclick: (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, t)));
+const sec = (id, title, ...body) => h("section", { id, class: "doc-sec" }, h("h2", {}, title), ...body);
+const contactOf = (L) => (L.email ? [mailLink(L.email), " ou le ", h("a", { href: "#/contact" }, "formulaire de contact")] : [h("a", { href: "#/contact" }, "formulaire de contact")]);
+const virtualNotice = () => h("div", { class: "legal-callout" },
+  h("b", {}, "Valeurs 100 % virtuelles. "),
+  "Le token GAX, les gemmes, les objets des coffres, les points de saison et les soldes du wallet GAX n'ont aucune valeur monétaire : ils ne s'achètent pas avec de l'argent réel et ne se revendent, ne se retirent ni ne se convertissent en euros ou en crypto-actifs. GAX ne fournit aucun service sur crypto-actifs au sens du règlement (UE) 2023/1114 « MiCA » et ne délivre aucun conseil en investissement.");
 
 async function viewLegal() {
-  const m = await siteMeta(); const L = m.legal || {};
+  const m = await siteMeta(); const L = m.legal || {}; const H = (L.host && typeof L.host === "object") ? L.host : { name: L.host || "Render Services, Inc." };
   docShell(h("article", { class: "doc card" },
     h("h1", {}, "Mentions légales"), h("div", { class: "updated" }, "Dernière mise à jour : " + LEGAL_UPDATED),
-    h("h2", {}, "Éditeur du site"),
-    h("p", {}, "Raison sociale / nom : ", todo(L.publisher, "Nom ou raison sociale")), h("p", {}, "Adresse : ", todo(L.address, "Adresse")),
-    h("p", {}, "Immatriculation : ", todo(L.registration, "SIREN / RCS")), h("p", {}, "Directeur de la publication : ", todo(L.director, "Nom")),
-    h("p", {}, "Contact : ", L.email ? h("a", { href: "mailto:" + L.email }, L.email) : h("a", { href: "#/contact" }, "formulaire de contact")),
-    h("h2", {}, "Hébergement"), h("p", {}, L.host || "Render Services, Inc."),
-    h("h2", {}, "Propriété intellectuelle"), h("p", {}, "La marque GAX, l'interface, les textes, les illustrations et le code sont protégés. Toute reproduction sans autorisation est interdite. Les noms et logos de tiers (Steam, Epic Games, Binance, CoinGecko…) appartiennent à leurs propriétaires respectifs ; GAX n'est ni affilié ni approuvé par eux."),
-    h("h2", {}, "Nature du service"), h("p", {}, "GAX est une plateforme de gestion et de divertissement autour des actifs gaming. Le token GAX, les gemmes, les objets de collection, les soldes du wallet GAX, le trading, la DeFi, les airdrops et la marketplace fonctionnent avec des valeurs virtuelles, sans valeur monétaire et non convertibles en monnaie réelle. GAX ne fournit aucun service sur crypto-actifs au sens du règlement MiCA et ne délivre aucun conseil en investissement."),
-    h("h2", {}, "Données de marché"), h("p", {}, "Les cours affichés proviennent des API publiques de Binance et CoinGecko, fournis à titre informatif, sans garantie d'exactitude ni de disponibilité.")));
+    h("p", {}, "Conformément à l'article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), voici l'identité des intervenants de l'application GAX — Gaming Asset Exchange, accessible notamment à l'adresse ", ext(location.origin), "."),
+    docToc([["ml-editeur", "Éditeur"], ["ml-dirpub", "Publication"], ["ml-hebergeur", "Hébergement"], ["ml-service", "Nature du service"], ["ml-pi", "Propriété intellectuelle"], ["ml-resp", "Responsabilité"], ["ml-signal", "Signalement"], ["ml-droit", "Droit applicable"]]),
+    sec("ml-editeur", "1. Éditeur de l'application",
+      dl(["Nom / dénomination", L.publisher || todo(null, "Nom ou dénomination")],
+        ["Forme juridique", todo(L.form, "Forme juridique")],
+        L.capital ? ["Capital social", L.capital] : null,
+        ["Adresse", todo(L.address, "Adresse du siège ou du domicile professionnel")],
+        ["SIREN / RCS", todo(L.registration, "Numéro SIREN / RCS")],
+        L.vat ? ["TVA intracommunautaire", L.vat] : null,
+        ["E-mail", L.email ? mailLink(L.email) : h("a", { href: "#/contact" }, "formulaire de contact")],
+        L.phone ? ["Téléphone", L.phone] : null,
+        L.website ? ["Site", ext(L.website)] : null)),
+    sec("ml-dirpub", "2. Directeur de la publication",
+      h("p", {}, "Directeur de la publication : ", h("b", {}, todo(L.director, "Nom du directeur de la publication")), ". Contact : ", ...contactOf(L), ".")),
+    sec("ml-hebergeur", "3. Hébergement",
+      dl(["Hébergeur", h("b", {}, H.name || "Render Services, Inc.")],
+        H.address ? ["Adresse", H.address] : null,
+        H.phone ? ["Téléphone", H.phone] : null,
+        H.email ? ["E-mail", mailLink(H.email)] : null,
+        H.website ? ["Site", ext(H.website)] : null,
+        H.region ? ["Région d'hébergement", H.region] : null),
+      L.database ? h("p", {}, "Sauvegarde de la base de données : ", h("b", {}, L.database.name), " — " + L.database.address + " — ", ext(L.database.website), ".") : null),
+    sec("ml-service", "4. Nature du service", virtualNotice(),
+      h("p", {}, "GAX est une application de divertissement et de pédagogie autour de l'économie du jeu vidéo : suivi de bibliothèques de jeux, coffres d'objets, saisons, classement, et un marché crypto en mode entraînement. Les cours affichés proviennent des API publiques de Binance et CoinGecko : ils sont réels mais fournis à titre informatif, sans garantie d'exactitude, d'exhaustivité ni de disponibilité. Aucun paiement réel n'est accepté à ce jour.")),
+    sec("ml-pi", "5. Propriété intellectuelle",
+      h("p", {}, "La marque et le logo GAX, l'interface, les textes, les illustrations, les animations et le code source de l'application sont la propriété de l'éditeur ou font l'objet d'une licence. Toute reproduction, représentation ou extraction, totale ou partielle, sans autorisation écrite préalable est interdite (articles L.335-2 et suivants du Code de la propriété intellectuelle)."),
+      h("p", {}, "Les polices Inter, Space Grotesk et JetBrains Mono sont distribuées sous licence SIL Open Font License 1.1. Les noms, marques et logos de tiers (Steam / Valve, Epic Games, Binance, CoinGecko…) appartiennent à leurs propriétaires respectifs ; GAX n'est ni affilié à ces sociétés, ni approuvé ou sponsorisé par elles.")),
+    sec("ml-resp", "6. Limitation de responsabilité",
+      h("p", {}, "L'éditeur s'efforce d'assurer l'exactitude des informations et la disponibilité de l'application, sans pouvoir les garantir. Il ne saurait être tenu responsable des interruptions, des erreurs de données de marché fournies par des tiers, ni des décisions prises sur la base des informations affichées. Les liens vers des sites tiers n'engagent pas l'éditeur.")),
+    sec("ml-signal", "7. Signalement d'un contenu illicite",
+      h("p", {}, "Tout contenu manifestement illicite peut être signalé à l'éditeur via ", ...contactOf(L), ", en précisant la page concernée et le motif du signalement. Les données personnelles sont traitées comme décrit dans la ", h("a", { href: "#/privacy" }, "Politique de confidentialité"), ".")),
+    sec("ml-droit", "8. Droit applicable",
+      h("p", {}, "Les présentes mentions sont soumises au droit français. Voir aussi les ", h("a", { href: "#/cgu" }, "Conditions générales d'utilisation"), "."))));
 }
 
-function viewCgu() {
+async function viewCgu() {
+  const m = await siteMeta(); const L = m.legal || {};
+  const ed = L.publisher || "l'éditeur";
   docShell(h("article", { class: "doc card" },
     h("h1", {}, "Conditions générales d'utilisation"), h("div", { class: "updated" }, "Dernière mise à jour : " + LEGAL_UPDATED),
-    h("h2", {}, "1. Objet"), h("p", {}, "Les présentes conditions encadrent l'utilisation de la plateforme GAX (« le Service ») par toute personne disposant d'un compte (« l'Utilisateur »)."),
-    h("h2", {}, "2. Compte"), h("p", {}, "L'inscription est gratuite et réservée aux personnes âgées d'au moins 16 ans ou disposant de l'accord d'un représentant légal. L'Utilisateur est responsable de la confidentialité de ses identifiants ; l'activation de la double authentification (2FA) est fortement recommandée."),
-    h("h2", {}, "3. Valeurs virtuelles"), h("p", {}, "Le token GAX, les gemmes, les objets du coffre, les points de saison et les soldes du wallet GAX sont des éléments virtuels de divertissement. Ils n'ont aucune valeur monétaire, ne peuvent être ni achetés avec de l'argent réel, ni revendus, ni retirés, ni convertis en euros ou en crypto-actifs. Les fonctions de trading, de DeFi, d'airdrop et de marketplace s'exercent en mode entraînement."),
-    h("h2", {}, "4. Coffres d'objets"), h("p", {}, "Les probabilités d'obtention par rareté sont affichées avant chaque ouverture. Les coffres s'ouvrent gratuitement ou avec des gemmes virtuelles, jamais avec de l'argent réel."),
-    h("h2", {}, "5. GAX Elite"), h("p", {}, "Le statut Elite peut être obtenu via un essai gratuit unique de 7 jours ou avec des gemmes virtuelles. Un abonnement payant pourra être proposé ultérieurement : ses conditions tarifaires et le droit de rétractation applicable seront alors communiqués avant toute souscription."),
-    h("h2", {}, "6. Connexions tierces"), h("p", {}, "La liaison de comptes Steam ou Epic Games passe exclusivement par les mécanismes officiels de ces plateformes. L'Utilisateur reste soumis à leurs conditions d'utilisation. GAX n'automatise aucune action interdite par les éditeurs de jeux."),
-    h("h2", {}, "7. Comportement"), h("p", {}, "Sont interdits : la fraude, l'exploitation de failles, l'usage de robots, l'usurpation d'identité et toute atteinte à la sécurité du Service. GAX peut suspendre un compte en cas de manquement."),
-    h("h2", {}, "8. Responsabilité"), h("p", {}, "Les informations de marché sont fournies à titre indicatif. GAX ne saurait être tenu responsable des décisions prises sur la base de ces informations. Le Service est fourni en l'état et peut évoluer."),
-    h("h2", {}, "9. Résiliation"), h("p", {}, "L'Utilisateur peut cesser d'utiliser le Service à tout moment et demander la suppression de son compte via la page Contact."),
-    h("h2", {}, "10. Droit applicable"), h("p", {}, "Les présentes conditions sont soumises au droit français. En cas de litige, une solution amiable sera recherchée avant toute action ; le consommateur peut recourir gratuitement à un médiateur de la consommation.")));
+    docToc([["cgu-1", "Objet"], ["cgu-3", "Compte"], ["cgu-4", "Valeurs virtuelles"], ["cgu-7", "Elite"], ["cgu-10", "Responsabilité"], ["cgu-13", "Litiges"]]),
+    sec("cgu-1", "1. Objet et acceptation",
+      h("p", {}, "Les présentes conditions générales d'utilisation (« CGU ») encadrent l'accès et l'utilisation de l'application GAX — Gaming Asset Exchange (« le Service »), éditée par ", h("b", {}, ed), " (voir les ", h("a", { href: "#/legal" }, "Mentions légales"), "), par toute personne qui la consulte ou y crée un compte (« l'Utilisateur »). La création d'un compte vaut acceptation des CGU.")),
+    sec("cgu-2", "2. Description du Service",
+      h("p", {}, "GAX réunit : un tableau de bord gaming, la liaison facultative de comptes Steam et Epic Games, un marché crypto en mode entraînement alimenté par des cours réels, des récompenses (quotidien, roue, battle pass, minage virtuel), des coffres d'objets, des saisons avec quêtes et classement, un profil joueur et le statut GAX Elite. Le Service est actuellement gratuit.")),
+    sec("cgu-3", "3. Compte utilisateur",
+      h("p", {}, "L'inscription est gratuite et réservée aux personnes âgées d'au moins 15 ans ; en dessous, l'accord d'un titulaire de l'autorité parentale est requis. L'Utilisateur fournit des informations exactes, choisit un mot de passe robuste et en garde la confidentialité ; l'activation de la double authentification (2FA) est fortement recommandée. Un compte est personnel et non cessible.")),
+    sec("cgu-4", "4. Valeurs virtuelles", virtualNotice(),
+      h("p", {}, "Les fonctions de trading, de DeFi (staking, prêts), d'airdrop et de marketplace s'exercent exclusivement avec ces valeurs virtuelles, en mode entraînement. Elles n'ouvrent droit à aucun gain financier. L'éditeur peut ajuster les paramètres du jeu (gains, décote d'inactivité, prix en gemmes) pour préserver l'équilibre du Service ; les éléments virtuels ne constituent pas un bien appartenant à l'Utilisateur et peuvent être réinitialisés en cas de fraude ou de fermeture du Service.")),
+    sec("cgu-5", "5. Wallet",
+      h("p", {}, "La phrase secrète du wallet est générée dans le navigateur de l'Utilisateur, qui doit la sauvegarder lui-même ; elle n'est jamais transmise à GAX, qui ne peut donc pas la récupérer. Seule l'adresse publique est enregistrée. Le solde affiché dans GAX est virtuel.")),
+    sec("cgu-6", "6. Coffres d'objets",
+      h("p", {}, "Les probabilités d'obtention par rareté sont publiées avant chaque ouverture et le tirage repose sur un générateur aléatoire cryptographique. Les coffres s'ouvrent gratuitement ou avec des gemmes virtuelles, jamais avec de l'argent réel ; les objets obtenus ne sont ni échangeables contre de l'argent, ni revendables.")),
+    sec("cgu-7", "7. GAX Elite",
+      h("p", {}, "Le statut Elite s'obtient par un essai gratuit unique de 7 jours ou contre des gemmes virtuelles. Aucun paiement réel n'est possible à ce jour. Si un abonnement payant est proposé ultérieurement, son prix, sa durée, ses modalités de résiliation et le droit de rétractation de 14 jours (articles L.221-18 et suivants du Code de la consommation) seront présentés et acceptés avant toute souscription, et les présentes CGU seront complétées en conséquence.")),
+    sec("cgu-8", "8. Services tiers",
+      h("p", {}, "La liaison de comptes Steam ou Epic Games utilise uniquement les mécanismes officiels de ces plateformes (clé Web API Steam fournie par l'Utilisateur, OAuth2 Epic). L'Utilisateur reste soumis à leurs propres conditions. GAX n'automatise aucune action interdite par les éditeurs de jeux et peut supprimer une liaison à tout moment.")),
+    sec("cgu-9", "9. Règles de conduite",
+      h("p", {}, "Sont notamment interdits : la fraude et l'exploitation de failles, l'usage de robots ou de scripts, la création de comptes multiples pour cumuler des récompenses, l'usurpation d'identité, les pseudonymes injurieux ou trompeurs, et toute atteinte à la sécurité ou au fonctionnement du Service. En cas de manquement, l'éditeur peut, après avertissement sauf urgence, suspendre ou supprimer le compte concerné.")),
+    sec("cgu-10", "10. Responsabilité",
+      h("p", {}, "Le Service est fourni « en l'état », avec une obligation de moyens. Les données de marché proviennent de tiers et sont indicatives ; aucune information affichée ne constitue un conseil en investissement. L'éditeur n'est pas responsable des décisions prises sur la base de ces informations, des indisponibilités temporaires, ni des dommages liés à une utilisation non conforme. Rien dans les présentes ne limite les droits que l'Utilisateur consommateur tient de la loi.")),
+    sec("cgu-11", "11. Propriété intellectuelle",
+      h("p", {}, "Le Service et ses contenus sont protégés (voir les ", h("a", { href: "#/legal" }, "Mentions légales"), "). L'Utilisateur bénéficie d'un droit d'usage personnel, non exclusif et non transférable, limité à la durée de son compte.")),
+    sec("cgu-12", "12. Durée, résiliation et évolution",
+      h("p", {}, "L'Utilisateur peut cesser d'utiliser le Service à tout moment et demander la suppression de son compte via ", ...contactOf(L), ". L'éditeur peut faire évoluer le Service et les CGU ; toute modification substantielle sera signalée dans l'application avant son entrée en vigueur.")),
+    sec("cgu-13", "13. Droit applicable et litiges",
+      h("p", {}, "Les CGU sont soumises au droit français. En cas de difficulté, l'Utilisateur est invité à contacter d'abord l'éditeur pour rechercher une solution amiable. L'Utilisateur consommateur peut également recourir gratuitement à un médiateur de la consommation (articles L.612-1 et suivants du Code de la consommation) ; à défaut d'accord, les tribunaux compétents sont ceux désignés par les règles de droit commun."))));
 }
 
-function viewPrivacy() {
+async function viewPrivacy() {
+  const m = await siteMeta(); const L = m.legal || {}; const H = (L.host && typeof L.host === "object") ? L.host : { name: "Render Services, Inc." };
+  const row = (...c) => h("tr", {}, ...c.map((x) => h("td", {}, x)));
   docShell(h("article", { class: "doc card" },
     h("h1", {}, "Politique de confidentialité"), h("div", { class: "updated" }, "Dernière mise à jour : " + LEGAL_UPDATED),
-    h("h2", {}, "Données collectées"), h("ul", {},
-      h("li", {}, "Compte : adresse e-mail, pseudonyme, pays (facultatif), mot de passe haché (scrypt + sel, jamais stocké en clair)."),
-      h("li", {}, "Wallet : adresse publique uniquement. La phrase secrète est générée et conservée sur votre appareil, jamais transmise."),
-      h("li", {}, "Activité : journal des actions dans l'application (connexions, récompenses, quêtes) pour la sécurité et les fonctionnalités de progression."),
-      h("li", {}, "Contact : nom, e-mail et contenu des messages envoyés via le formulaire.")),
-    h("h2", {}, "Finalités et bases légales"), h("p", {}, "Exécution du service (compte, progression, classement), sécurité (prévention de la fraude, 2FA) et réponse à vos demandes. Aucune donnée n'est vendue ni utilisée à des fins publicitaires."),
-    h("h2", {}, "Classement public"), h("p", {}, "Votre pseudonyme, votre niveau et vos points de saison apparaissent dans le classement visible par les autres joueurs connectés. Votre e-mail n'y figure jamais."),
-    h("h2", {}, "Cookies"), h("p", {}, "Un unique cookie technique de session (HttpOnly, SameSite=Lax) est utilisé pour vous maintenir connecté. Aucun cookie publicitaire ou de mesure d'audience tiers."),
-    h("h2", {}, "Hébergement et durée"), h("p", {}, "Les données sont hébergées chez notre hébergeur (voir Mentions légales) et conservées tant que le compte est actif, puis supprimées sur demande."),
-    h("h2", {}, "Vos droits"), h("p", {}, "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et d'opposition. Exercez-les via la page ", h("a", { href: "#/contact" }, "Contact"), ". Vous pouvez également introduire une réclamation auprès de la CNIL (cnil.fr).")));
+    h("p", {}, "Cette politique explique quelles données personnelles l'application GAX traite, pourquoi, combien de temps, et comment exercer vos droits, conformément au règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés."),
+    docToc([["pc-resp", "Responsable"], ["pc-donnees", "Données & finalités"], ["pc-dest", "Destinataires"], ["pc-duree", "Durées"], ["pc-cookies", "Cookies"], ["pc-droits", "Vos droits"]]),
+    sec("pc-resp", "1. Responsable du traitement",
+      h("p", {}, "Le responsable du traitement est ", h("b", {}, L.publisher || "l'éditeur"), L.director ? ", représenté par " + L.director : "", " (coordonnées complètes dans les ", h("a", { href: "#/legal" }, "Mentions légales"), "). Contact pour toute question relative à vos données : ", ...contactOf(L), " (sujet « Données personnelles (RGPD) »).")),
+    sec("pc-donnees", "2. Données traitées, finalités et bases légales",
+      h("div", { class: "table-wrap" }, h("table", { class: "legal-table" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Données"), h("th", {}, "Finalité"), h("th", {}, "Base légale"))),
+        h("tbody", {},
+          row("E-mail, pseudonyme, pays (facultatif), mot de passe haché (scrypt + sel, jamais stocké en clair), secret 2FA si activée", "Créer et sécuriser votre compte", "Exécution du contrat (CGU)"),
+          row("Adresse publique du wallet (la phrase secrète n'est jamais transmise)", "Afficher votre wallet virtuel", "Exécution du contrat"),
+          row("Activité dans l'application : connexions, récompenses, quêtes, coffres, transactions virtuelles, niveau, badges", "Progression, saisons, classement, historique", "Exécution du contrat"),
+          row("Adresse IP, type d'appareil, date des sessions", "Sécurité, prévention de la fraude et des abus (limitation de débit)", "Intérêt légitime"),
+          row("SteamID64, clé Web API Steam, jetons OAuth Epic, bibliothèque de jeux — uniquement si vous liez ces comptes", "Afficher vos jeux et votre temps de jeu", "Consentement (liaison facultative, révocable)"),
+          row("Nom, e-mail et contenu des messages envoyés via le formulaire de contact", "Répondre à vos demandes", "Intérêt légitime"),
+          row("Pseudonyme, niveau, points de saison, badges", "Classement visible des autres joueurs connectés (jamais votre e-mail)", "Exécution du contrat")))),
+      h("p", {}, "Aucune donnée n'est vendue, louée ni utilisée à des fins publicitaires ou de profilage commercial. Aucune décision produisant des effets juridiques n'est prise sur le seul fondement d'un traitement automatisé.")),
+    sec("pc-dest", "3. Destinataires et sous-traitants",
+      h("p", {}, "Les données sont accessibles uniquement à l'éditeur et à ses sous-traitants techniques, dans la limite de leurs missions :"),
+      h("ul", {},
+        h("li", {}, h("b", {}, H.name || "Render Services, Inc."), " — hébergement de l'application" + (H.region ? " (région " + H.region + ")" : "") + ". Société établie aux États-Unis : les éventuels transferts sont encadrés par le Data Privacy Framework UE–États-Unis et/ou les clauses contractuelles types de la Commission européenne."),
+        L.database ? h("li", {}, h("b", {}, L.database.name), " — sauvegarde de la base de données. Transferts encadrés par les clauses contractuelles types de la Commission européenne.") : null,
+        h("li", {}, h("b", {}, "Valve (Steam) et Epic Games"), " — uniquement si vous liez votre compte : vos identifiants de connexion sont envoyés à leurs API officielles pour lire votre profil et votre bibliothèque.")),
+      h("p", {}, "Les cours du marché sont récupérés par le serveur GAX auprès des API publiques de ", h("b", {}, "Binance"), " et ", h("b", {}, "CoinGecko"), " sans transmettre aucune donnée vous concernant. Les polices de caractères sont hébergées localement : aucun appel à un service tiers (Google Fonts, CDN, outil d'analyse) n'est effectué depuis votre navigateur.")),
+    sec("pc-duree", "4. Durées de conservation",
+      h("ul", {},
+        h("li", {}, "Compte, données de jeu et journal d'activité : pendant toute la durée du compte ; ils sont supprimés dans un délai d'un mois après votre demande de suppression."),
+        h("li", {}, "Sessions de connexion (avec l'adresse IP associée) : 7 jours maximum, conservées en mémoire du serveur uniquement."),
+        h("li", {}, "Liaisons Steam / Epic : jusqu'à leur suppression par vos soins ou la suppression du compte."),
+        h("li", {}, "Messages de contact : le temps de traiter la demande, puis 3 ans au plus après le dernier échange."))),
+    sec("pc-secu", "5. Sécurité",
+      h("p", {}, "Connexion chiffrée (HTTPS), mots de passe hachés avec scrypt et sel unique, cookie de session HttpOnly, protection CSRF, politique de sécurité du contenu (CSP) stricte, limitation de débit et double authentification TOTP disponible.")),
+    sec("pc-cookies", "6. Cookies et stockage local",
+      h("p", {}, "GAX n'utilise qu'un seul cookie, ", h("code", {}, "gax_session"), " : un cookie technique strictement nécessaire (HttpOnly, SameSite=Lax, Secure en HTTPS, durée de 7 jours) qui vous maintient connecté. Il est exempté de consentement (article 82 de la loi Informatique et Libertés). GAX n'écrit rien dans le stockage local du navigateur (localStorage) : la phrase secrète du wallet est générée dans votre navigateur, affichée pour que vous la sauvegardiez vous-même, et n'est jamais envoyée au serveur. Aucun cookie publicitaire ni de mesure d'audience n'est déposé : aucun bandeau de consentement n'est donc nécessaire.")),
+    sec("pc-droits", "7. Vos droits",
+      h("p", {}, "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, du droit de retirer votre consentement à tout moment (par exemple en supprimant une liaison Steam ou Epic) et du droit de définir des directives sur le sort de vos données après votre décès. Pour les exercer : ", ...contactOf(L), ". Une réponse vous est apportée dans un délai d'un mois ; un justificatif d'identité peut être demandé en cas de doute raisonnable."),
+      h("p", {}, "Vous pouvez introduire une réclamation auprès de la Commission nationale de l'informatique et des libertés (CNIL), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07 — ", ext("https://www.cnil.fr"), ".")),
+    sec("pc-mineurs", "8. Mineurs",
+      h("p", {}, "Le Service est ouvert dès 15 ans ; en dessous, le consentement d'un titulaire de l'autorité parentale est requis (article 45 de la loi Informatique et Libertés). Un parent peut demander la suppression du compte d'un mineur via le formulaire de contact.")),
+    sec("pc-evol", "9. Évolution",
+      h("p", {}, "Cette politique peut être mise à jour, notamment lors de l'ouverture de paiements ou de nouveaux services ; la date de mise à jour figure en tête de page et toute modification importante sera signalée dans l'application."))));
 }
 
 async function viewContact() {
