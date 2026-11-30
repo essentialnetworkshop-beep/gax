@@ -2,6 +2,7 @@
 // GAX — API Dashboard (agrégation), Notifications, Profil/Paramètres.
 const { ok, requireAuth, readBody, cleanString, HttpError } = require("./router");
 const { COINS } = require("../lib/seed");
+const { byCode } = require("../lib/game-currency");
 const { safeEqual } = require("../lib/security");
 
 function register(reg, services) {
@@ -13,7 +14,7 @@ function register(reg, services) {
     // Décote d'inactivité différée : appliquée ici si le seuil de 24 h est atteint.
     const decayApplied = activity ? activity.ensureDecay(user.id) : { applied: false, days: 0, pct: 0, gax: 0 };
     const wallets = wallet.walletsOf(user.id);
-    const priceOf = (s) => (services.market && services.market.priceOf(s)) ?? (COINS.find((c) => c.symbol === s) || { price: 1 }).price;
+    const priceOf = (s) => (services.pricer ? services.pricer.priceOf(s) : null) ?? (COINS.find((c) => c.symbol === s) || { price: 0 }).price;
 
     let walletUsd = 0, walletAmount = 0;
     const walletBreakdown = {};
@@ -24,6 +25,15 @@ function register(reg, services) {
         walletAmount += b.amount || 0;
         walletBreakdown[sym] = { usd: (walletBreakdown[sym]?.usd || 0) + usd, amount: (walletBreakdown[sym]?.amount || 0) + (b.amount || 0) };
       }
+    }
+
+    // Nature de chaque actif (pour la répartition : GAX, crypto, monnaie de monde)
+    for (const sym of Object.keys(walletBreakdown)) {
+      const gc = byCode(sym), coin = COINS.find((c) => c.symbol === sym);
+      const g = gc ? db.get("game_lib", gc.gameId) : null;
+      Object.assign(walletBreakdown[sym], gc
+        ? { kind: "game", name: gc.name, icon: gc.icon, world: g ? g.name : null, color: g && g.theme ? g.theme.c1 : null }
+        : { kind: sym === "GAX" ? "gax" : "crypto", name: coin ? coin.name : sym, icon: coin ? coin.icon : sym[0] });
     }
 
     // Actifs de jeux connectés (synchronisés) — valeurs en Mode Arena

@@ -1,4 +1,4 @@
-# GAX — Gaming Asset Exchange · Édition officielle 1.0
+# GAX — Gaming Asset Exchange · Édition officielle 1.1
 
 **L'économie du jeu vidéo, réunie en un seul univers.**
 
@@ -100,6 +100,30 @@ public/
 | Estimation d'inventaire | `GET /exclusive/valuation` | Crypto au cours réel + valeurs virtuelles séparées, historique journalier construit uniquement à partir des consultations |
 | Site public | `GET /site/meta`, `POST /site/contact`, `GET /auth/session` | Méta et mentions légales, formulaire de contact (stocké dans `contact_messages`, anti-spam), session publique |
 
+## Espace Jeux et monnaies de jeu (v1.1)
+
+Chaque monde GAX Arena a sa monnaie (AXR Éclats d'Axion, NXC Crédits Nexara, NTR Jetons Nitro, MYF Braises mythiques,
+SNL Insignes Sentinel, ORB Cristaux d'énergie), gagnée en expédition et convertible en GAX à un taux fixe exprimé en GAX
+(`lib/game-currency.js`). Un moteur de conversion unique (`createPricer`) sert `/trade/convert`, `/trade/swap`, le wallet et
+l'espace Jeux : un symbole inconnu vaut 0 (plus jamais 1 $ par défaut). Les anciens soldes « <Monde> XP » sont migrés
+automatiquement vers la monnaie du monde. Tout reste un solde interne **sans valeur monétaire**.
+
+## Airdrop : vérification réelle des publications (v1.1)
+
+Une publication n'est validée que si le serveur la retrouve **en ligne** (`lib/social-verify.js`) :
+lien obligatoire, domaine exact du réseau (sous-domaines compris), lien d'une publication précise (profils et pages d'accueil refusés),
+publication accessible (délai 8 s), mention de GAX (#GAX, @GAX, $GAX, lien gax), auteur cohérent avec le compte déclaré,
+lien jamais réutilisé (table `social_posts`), compte social rattaché à un seul joueur.
+
+| Réseau | Vérification |
+|---|---|
+| X, YouTube, TikTok, Reddit | Automatique (oEmbed public officiel) |
+| Telegram (canaux publics) | Automatique (widget public `?embed=1`) |
+| Instagram, Facebook | Si la publication est publique ; sinon **en attente** (revérifiée toutes les 10 min à 8 h, expirée sans points après 48 h) |
+| Discord | Jamais automatique : toujours **en attente** (aucune lecture possible sans connexion) |
+
+Une publication en attente occupe le créneau du jour mais ne rapporte **aucun point** tant qu'elle n'est pas confirmée.
+
 ## Endpoints clés
 
 | Zone | Endpoint | Description |
@@ -122,6 +146,8 @@ public/
 | | `POST /games/:id/connect` | Rejoindre un Monde Arena |
 | | `POST /games/:id/sync` | Lancer une expédition (objets de collection + récompenses créditées) |
 | | `POST /games/:id/disconnect` / `revoke` | Déconnexion / révocation des autorisations |
+| Espace Jeux | `GET /games/catalog` | Tous les jeux : 6 mondes (monnaie, taux, solde, rejoint), plateformes liables (Steam, Epic, Rockstar, Wizard101), actifs cibles |
+| | `POST /games/:id/convert/quote`, `POST /games/:id/convert` (201) | Devis puis conversion monnaie du monde ⇄ GAX/USDT/ETH/SOL/MATIC (0,5 % de frais, solde vérifié ; recevoir une monnaie exige d'avoir rejoint le monde) |
 | Market | `GET /market`, `/market/:id`, `POST /market/:id/buy`, `POST /market/offer`, `POST /market/:id/cancel` | Marketplace entre joueurs en GAX (vendeur crédité) |
 | Plateformes | `POST /integrations/steam/connect`, `GET /integrations/epic/authorize`, `GET /integrations/epic/callback` | Steam Web API (URL de profil, identifiant ou SteamID64) ; OAuth2 Epic en 1 clic |
 | Trading réel | `GET /trade/top?limit` | Top 250 mondial (Binance + CoinGecko, repli sim) |
@@ -138,8 +164,9 @@ public/
 | Notifications | `GET /notifications`, `POST /notifications/read` | Boîte de réception |
 | Airdrop | `GET /airdrops`, `/airdrops/summary`, `/airdrops/:id` | Campagnes, résumé, fiche |
 | | `POST /airdrops/:id/claim` (201), `POST /airdrops` (201) | Réclamer / créer (plafonds) |
-| Engagement social | `GET /engagement` | Hub GXC : réseaux + post du jour + fairplay + paliers + classement |
-| | `POST /engagement/verify` (201) | Déclarer une publication (fairplay : domaine, 1/jour, plafond 5) |
+| Engagement social | `GET /engagement` | Hub Genesis : 8 réseaux + post du jour + fairplay + paliers + classement (revérifie les publications en attente) |
+| | `POST /engagement/verify` (201 vérifiée / 202 en attente) | Lien de publication **obligatoire**, vérifié en ligne côté serveur (voir ci-dessous) |
+| | `POST /engagement/recheck` | « Revérifier maintenant » les publications en attente |
 | | `POST /engagement/claim-tier/:n` (201) | Réclamer un palier de points atteint |
 | Activité & rétention | `GET /activity` | État de décote : règle, GAX total, jours d'inactivité, scénarios ; appliquée la décote différée (tx `inactivity_decay`) |
 | | `POST /activity/simulate-inactivity` (201) | Outil de développement (404 en production) |

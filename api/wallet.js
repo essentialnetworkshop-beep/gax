@@ -4,8 +4,9 @@ const { ok, requireAuth, readBody, HttpError, cleanString } = require("./router"
 const { COINS } = require("../lib/seed");
 
 function register(reg, services) {
-  const { db, wallet, market } = services;
-  const livePrice = (sym) => market.priceOf(sym) ?? (COINS.find((c) => c.symbol === sym) || { price: 1 }).price;
+  const { db, wallet, market, pricer } = services;
+  // Cours indicatif : moteur de conversion unique ; un symbole inconnu vaut 0 (jamais 1 $ inventé).
+  const livePrice = (sym) => (pricer ? pricer.priceOf(sym) : market.priceOf(sym)) ?? (COINS.find((c) => c.symbol === sym) || { price: 0 }).price;
 
   reg.get("/wallet/networks", (ctx) => {
     ok(ctx.res, { networks: wallet.networks(), note: "Réseaux en Mode Arena — aucune intégration on-chain réelle active." });

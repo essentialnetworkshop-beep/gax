@@ -7,7 +7,7 @@
 const { ok, requireAuth, readBody, cleanString, HttpError } = require("./router");
 
 function register(reg, services) {
-  const { price, market, wallet, rewards, db } = services;
+  const { price, market, wallet, rewards, db, pricer } = services;
 
   // ---------- Statut des flux (public) ----------
   reg.get("/trade/status", (ctx) => {
@@ -103,18 +103,11 @@ function register(reg, services) {
     const to = cleanString(b.to, 10).toUpperCase();
     const amount = Number(b.amount);
     if (!from || !to || !(amount > 0)) throw new HttpError(400, "invalid", "from/to/amount requis.");
-    const pFrom = market.priceOf(from) ?? price.priceOf(from);
-    const pTo = market.priceOf(to) ?? price.priceOf(to);
-    if (!pFrom || !pTo) throw new HttpError(404, "unknown_pair", "Actif inconnu (ajoutez-le dans le top 100 ou le wallet).");
-    const usdIn = amount * pFrom;
-    const feePct = 0.005; // 0,5 % de spread (Mode Arena — aucune exécution réelle)
-    ok(ctx.res, {
-      usdIn: +usdIn.toFixed(2),
-      out: +((usdIn * (1 - feePct)) / pTo).toFixed(6),
-      rate: +(pFrom / pTo).toFixed(8),
-      feePct, virtual: true,
-      priceSource: (market.priceOf(from) ? "real" : "sim") + "→" + (market.priceOf(to) ? "real" : "sim"),
-    });
+    // Moteur de conversion unique (0,5 % de frais — aucune exécution réelle).
+    const q = pricer.quote(from, to, amount);
+    if (q.error === "unknown_pair") throw new HttpError(404, "unknown_pair", "Actif inconnu (ajoutez-le dans le top 100 ou le wallet).");
+    if (q.error) throw new HttpError(400, q.error, q.message);
+    ok(ctx.res, { usdIn: q.usdIn, out: q.out, rate: q.rate, feePct: q.feePct, valueGax: q.valueGax, virtual: true, priceSource: q.priceSource });
   });
 
   // ---------- Swap (non on-chain) ----------
@@ -125,21 +118,21 @@ function register(reg, services) {
     const to = cleanString(b.to, 10).toUpperCase();
     const amount = Number(b.amount);
     if (!from || !to || from === to || !(amount > 0)) throw new HttpError(400, "invalid_swap", "Choisissez deux actifs distincts.");
-    const pFrom = market.priceOf(from) ?? price.priceOf(from);
-    const pTo = market.priceOf(to) ?? price.priceOf(to);
-    if (!pFrom || !pTo) throw new HttpError(404, "unknown_pair", "Actif inconnu.");
+    const q = pricer.quote(from, to, amount);
+    if (q.error) throw new HttpError(q.error === "unknown_pair" ? 404 : 400, q.error, q.error === "unknown_pair" ? "Actif inconnu." : q.message);
+    const { pFrom, pTo } = q;
     const wallets = wallet.walletsOf(user.id);
     if (!wallets.length) throw new HttpError(400, "no_wallet", "Créez d'abord un wallet.");
     const w = wallets[0];
     const bal = (w.balances[from] || { amount: 0 }).amount;
     if (bal < amount) throw new HttpError(400, "insufficient", `Solde ${from} insuffisant (${bal}).`);
     const usdIn = amount * pFrom;
-    const out = +((usdIn * 0.995) / pTo).toFixed(6);
+    const out = q.out;
     wallet.adjust(user.id, w.id, from, -amount, -amount * pFrom);
-    wallet.adjust(user.id, w.id, to, out, out * pTo);
+    // (le crédit de l'actif reçu est appliqué par recordTransaction — pas de double crédit)
     const tx = wallet.recordTransaction(user.id, w.id, {
       type: "swap", symbol: to, amount: out, usd: +usdIn.toFixed(2), direction: "in",
-      status: "confirmed", note: `Swap ${amount} ${from} → ${out} ${to} (cours ${market.priceOf(from) ? "réel" : "interne"}).`,
+      status: "confirmed", note: `Swap ${amount} ${from} → ${out} ${to} (cours ${pricer.sourceOf(from) === "real" ? "réel" : "interne"}).`,
     });
     rewards.grant(user.id, { xp: 15, gems: 10, reason: "Swap" });
     db.insert("trades", { userId: user.id, kind: "swap", symbol: to, side: "buy", amount: out, price: +(pFrom / pTo).toFixed(8), status: "confirmed", virtual: true });

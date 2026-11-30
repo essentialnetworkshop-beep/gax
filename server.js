@@ -7,6 +7,7 @@ const { DB } = require("./lib/db");
 const { seed, COINS } = require("./lib/seed");
 const { GameIntegrationEngine } = require("./lib/game-engine");
 const { WalletService, NETWORKS } = require("./lib/wallet");
+const { createPricer } = require("./lib/game-currency");
 const { PriceEngine } = require("./lib/services");
 const { RealMarketFeed } = require("./lib/market-data");
 const { RealIntegrations } = require("./lib/real-integrations");
@@ -118,7 +119,9 @@ async function main() {
   const market = new RealMarketFeed(db);
   // Les prix « réels » (Binance/CoinGecko) priment pour la valorisation ; le moteur simulé
   // reste la source d'exécution des ordres limites (le GAX est la monnaie interne de GAX Arena).
-  wallet.setPricing((sym) => market.priceOf(sym) ?? price.priceOf(sym));
+  // Moteur de conversion unique (cours réels, GAX interne, monnaies des mondes GAX Arena).
+  const pricer = createPricer({ market, price });
+  wallet.setPricing(pricer.priceOf);
   market.onRefresh = () => price.fillOrders();
   // Le moteur d'exécution des ordres utilise le cours réel (Binance/CG) quand l'actif y est connu.
   price.setRealPricing((sym) => market.priceOf(sym));
@@ -129,14 +132,17 @@ async function main() {
   airdrops.seedWelcome();
   airdrops.seedMegaCampaign();
   const engagement = new SocialEngagementService(db, rewards);
+  // Revérification périodique des publications sociales « en attente de vérification ».
+  const recheckTimer = setInterval(() => { engagement.recheckPending().catch(() => {}); }, 10 * 60_000);
+  if (recheckTimer.unref) recheckTimer.unref();
   const activity = new ActivityService(db, wallet);
   const analysis = new CryptoAnalysisService(market);
   const proofs = new ProofService(db, wallet, DATA_DIR, rewards);
   const exclusive = new ExclusiveService(db, wallet, rewards,
-    (sym) => market.priceOf(sym) ?? price.priceOf(sym),
-    (sym) => (market.priceOf(sym) != null ? "real" : "virtual"));
+    pricer.priceOf,
+    (sym) => (pricer.sourceOf(sym) === "real" ? "real" : "virtual"));
 
-  const services = { db, sessions, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis, exclusive, nowTs: () => new Date().toISOString() };
+  const services = { db, sessions, pricer, wallet, engine, limiter, seedData, price, market, integrations, proofs, airdrops, rewards, defi, engagement, activity, analysis, exclusive, nowTs: () => new Date().toISOString() };
 
   const router = createRouter();
   require("./api/auth").register(router, { db, sessions, limiter });
@@ -255,7 +261,9 @@ async function main() {
     console.log(`  Interface :  http://localhost:${PORT}`);
     console.log(`  API        :  http://localhost:${PORT}/api/...`);
     console.log(`  Health     :  http://localhost:${PORT}/healthz`);
-    console.log(`  Données    :  ${DATA_DIR} (base JSON persistante)`);
+    console.log(db.remote
+      ? "  Données    :  Supabase (snapshot distant, persistant entre les redémarrages) — cache local " + DATA_DIR
+      : `  Données    :  ${DATA_DIR} (fichiers JSON locaux — non persistants sur un hébergement éphémère)`);
     console.log("");
     console.log(`  Édition officielle v${PKG.version}`);
     console.log("  - Marché crypto : cours, graphiques et carnets RÉELS (Binance + CoinGecko).");

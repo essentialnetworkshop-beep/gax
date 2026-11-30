@@ -110,27 +110,6 @@ function sparkline(values, color = "#2ee6a6") {
     <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
-function donut(data, size = 150) {
-  const total = data.reduce((s, d) => s + (d.value || 0), 0) || 1;
-  const colors = ["#2ee6a6", "#37d3ff", "#ffb03a", "#a78bfa", "#ff5d6c", "#5eead4"];
-  let angle = -90;
-  const r = size / 2 - 10;
-  const cx = size / 2, cy = size / 2;
-  let arcs = "";
-  data.forEach((d, i) => {
-    const frac = (d.value || 0) / total;
-    const a2 = angle + frac * 360;
-    if (frac > 0) {
-      const large = frac > 0.5 ? 1 : 0;
-      const x1 = cx + r * Math.cos((angle * Math.PI) / 180), y1 = cy + r * Math.sin((angle * Math.PI) / 180);
-      const x2 = cx + r * Math.cos(((a2 - 0.001) * Math.PI) / 180), y2 = cy + r * Math.sin(((a2 - 0.001) * Math.PI) / 180);
-      arcs += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${colors[i % colors.length]}" opacity=".85"/>`;
-      angle = a2;
-    }
-  });
-  return `<svg class="donut" viewBox="0 0 ${size} ${size}">${arcs}<circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="#0f1319"/></svg>`;
-}
-
 // (Landing, coquille d'authentification, pages légales et 404 : voir views/site.js)
 
 function viewLogin() {
@@ -271,7 +250,7 @@ async function ensureWallet(user) {
   } catch {}
 }
 
-const PROTECTED_ROUTES = ["dashboard", "wallet", "games", "market", "profile", "security", "trade", "defi", "rewards", "crypto", "integrations", "proofs", "airdrop", "elite", "vault", "season", "player"];
+const PROTECTED_ROUTES = ["dashboard", "wallet", "games", "jeux", "gamehub", "market", "profile", "security", "trade", "defi", "rewards", "crypto", "integrations", "proofs", "airdrop", "elite", "vault", "season", "player"];
 const PUBLIC_ROUTES = ["landing", "login", "signup", "forgot", "legal", "cgu", "terms", "privacy", "contact"];
 function router() {
   clearLive();
@@ -290,7 +269,8 @@ function router() {
   const changed = state.route !== r;
   state.route = r;
   state.params = p;
-  render();
+  // Transition de vue fluide (View Transitions API) quand le navigateur la propose.
+  if (changed && GAX.viewTransition && PROTECTED_ROUTES.includes(r)) GAX.viewTransition(render); else render();
   if (changed) window.scrollTo(0, 0);
 }
 
@@ -310,7 +290,8 @@ function render() {
     case "forgot": viewForgot(); break;
     case "dashboard": viewDashboard(); break;
     case "wallet": viewWallet(); break;
-    case "games": viewGames(); break;
+    case "games": case "jeux": viewJeux(); break;
+    case "gamehub": viewGames(); break;
     case "market": viewMarket(); break;
     case "trade": viewTrade(); break;
     case "crypto": viewCrypto(); break;
@@ -353,7 +334,7 @@ function appShell(content) {
     ["Mon espace", [["dashboard", "◧", "Tableau de bord"], ["player", "🪪", "Profil joueur"], ["wallet", "▤", "Wallet"]]],
     ["Exclusif", [["elite", "👑", "GAX Elite", true], ["vault", "🎁", "Coffre rare", true], ["season", "🏆", "Saison & classement", true]]],
     ["Marché", [["crypto", "₿", "Marché mondial"], ["trade", "↗", "Trading"], ["defi", "∞", "Services DeFi"], ["market", "⌬", "Marketplace"]]],
-    ["Jeux & récompenses", [["rewards", "★", "Récompenses"], ["airdrop", "🪂", "Airdrop"], ["games", "◈", "Game Hub"], ["integrations", "⊕", "Plateformes"], ["proofs", "🛡", "Preuves & Conversion"]]],
+    ["Jeux & récompenses", [["rewards", "★", "Récompenses"], ["airdrop", "🪂", "Airdrop"], ["jeux", "🎮", "Jeux", "NOUVEAU"], ["integrations", "⊕", "Plateformes"], ["proofs", "🛡", "Preuves & Conversion"]]],
     ["Compte", [["profile", "⚙", "Paramètres"], ["security", "🔐", "Sécurité"]]],
   ];
   const side = h("aside", { class: "side", id: "app-side", "aria-label": "Navigation" },
@@ -362,10 +343,10 @@ function appShell(content) {
     h("nav", { class: "nav", style: "flex:1;display:flex;flex-direction:column;gap:2px" },
       ...groups.flatMap(([g, items]) => [h("div", { class: "nav-group" }, g),
         ...items.map(([r, ico, label, isNew]) => h("a", { href: "#/" + r, class: state.route === r ? "active" : "", "aria-current": state.route === r ? "page" : null },
-          h("span", { class: "ico" }, ico), label, isNew ? h("span", { class: "tag-new" }, "EXCLU") : null))])),
+          h("span", { class: "ico" }, ico), label, isNew ? h("span", { class: "tag-new" }, isNew === true ? "EXCLU" : isNew) : null))])),
     h("div", { style: "padding:10px" },
       h("button", { class: "btn ghost sm full", onclick: doLogout }, "Se déconnecter"),
-      h("span", { class: "hint", style: "display:block;margin-top:8px;text-align:center" }, "GAX v1.0 · ", h("a", { href: "#/legal" }, "Légal"), " · ", h("a", { href: "#/contact" }, "Contact"))));
+      h("span", { class: "hint", style: "display:block;margin-top:8px;text-align:center" }, "GAX v1.1 · ", h("a", { href: "#/legal" }, "Légal"), " · ", h("a", { href: "#/contact" }, "Contact"))));
 
   const ticker = h("div", { class: "ticker" }, h("span", { class: "live-label" }, h("span", { class: "live-dot" }), "MARCHÉ LIVE"));
   const avatar = h("a", { href: "#/player", class: "avatar" + (state.elite ? " elite" : ""), title: (state.user?.username || "") + " — profil joueur", "aria-label": "Profil joueur" }, (state.user?.username || "?")[0].toUpperCase());
@@ -378,7 +359,7 @@ function appShell(content) {
     h("button", { class: "btn sm hide-m", onclick: refreshAll, "aria-label": "Actualiser" }, "↻"),
     avatar);
   const bottom = h("nav", { class: "bottom-nav", "aria-label": "Navigation rapide" },
-    ...[["dashboard", "◧", "Accueil"], ["vault", "🎁", "Coffre"], ["season", "🏆", "Saison"], ["crypto", "₿", "Marché"], ["player", "🪪", "Profil"]].map(([r, i, l]) =>
+    ...[["dashboard", "◧", "Accueil"], ["jeux", "🎮", "Jeux"], ["vault", "🎁", "Coffre"], ["crypto", "₿", "Marché"], ["player", "🪪", "Profil"]].map(([r, i, l]) =>
       h("a", { href: "#/" + r, class: state.route === r ? "active" : "" }, h("span", { class: "i" }, i), l)));
   const backdrop = h("div", { class: "side-backdrop", onclick: () => document.body.classList.remove("nav-open") });
   content.classList.add("page-enter");
@@ -429,7 +410,7 @@ function startGlobalTicker(tickerEl) {
 function pageTitle() {
   return {
     dashboard: "Tableau de bord", wallet: "GAX Wallet", trade: "Trading", crypto: "Marché mondial", integrations: "Plateformes de connexion", proofs: "Preuves & Conversion", airdrop: "Airdrop", defi: "Services DeFi",
-    rewards: "Récompenses", games: "Game Hub", market: "Marketplace", profile: "Paramètres", security: "Sécurité",
+    rewards: "Récompenses", games: "Jeux", jeux: "Jeux", gamehub: "Game Hub", market: "Marketplace", profile: "Paramètres", security: "Sécurité",
     elite: "GAX Elite", vault: "Coffre d'objets rares", season: "Saison & classement", player: "Profil joueur",
   }[state.route] || "GAX";
 }
@@ -553,24 +534,9 @@ async function viewDashboard() {
     wrap.append(decayCard);
   }
 
-  // Répartition + évolution (historique réel des estimations, aucun point inventé)
-  const evoBox = h("div", {}, h("div", { class: "skeleton", style: "height:90px" }));
-  api("/exclusive/valuation").then((v) => {
-    evoBox.replaceChildren(v.history.length > 1
-      ? h("div", { html: sparkline(v.history.map((x) => x.totalUsd), "#8b5cf6") })
-      : h("div", { class: "empty", style: "padding:18px" }, h("span", { class: "ei" }, "📈"), h("p", { style: "margin:0" }, "Estimation du jour : " + fmtUsd(v.totalUsd) + ". La courbe se construit jour après jour.")));
-  }).catch(() => evoBox.replaceChildren(h("p", { class: "muted" }, "Estimation indisponible pour le moment.")));
-  const breakdown = h("div", { class: "grid cols-2", style: "margin-top:16px" },
-    h("div", { class: "card" },
-      h("div", { class: "section-head" }, h("h3", {}, "Répartition des actifs")),
-      h("div", { style: "display:flex;gap:24px;align-items:center;flex-wrap:wrap" },
-        donut(donationData(p), 150),
-        h("div", {}, ...donationData(p).map((x) => h("div", { style: "display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem" },
-          h("span", { class: "stat-dot " + (x.key === "wallet" ? "ok" : x.key === "games" ? "info" : "warn") }),
-          x.label, h("span", { class: "muted" }, " — " + fmtUsd(x.value))))))),
-    h("div", { class: "card" },
-      h("div", { class: "section-head" }, h("h3", {}, "Évolution de mon inventaire"), h("a", { href: "#/player", class: "hint" }, "Détail →")),
-      evoBox));
+  // Répartition des actifs : donut néon animé + légende + évolution (historique réel des estimations)
+  const breakdown = allocationCard(p);
+  breakdown.style.marginTop = "16px";
   wrap.append(breakdown);
 
   // Transactions récentes
@@ -605,12 +571,6 @@ async function viewDashboard() {
     return el;
   }
 }
-function donationData(p) {
-  const out = [{ key: "wallet", label: "Wallet (crypto)", value: p.wallet.usd }];
-  for (const g of p.games.byGame) out.push({ key: "games", label: g.name, value: g.valueUsd });
-  return out.filter((x) => x.value > 0);
-}
-
 // ============================================================
 // Wallet
 // ============================================================

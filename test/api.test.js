@@ -120,6 +120,28 @@ async function main() {
   // récompenses créditées au wallet
   const d2 = await req("GET", "/dashboard/summary", undefined, ck2);
   check("récompenses de jeu créditées", d2.data.portfolio.games.byGame.some((g) => g.valueUsd > 0), d2.data.portfolio.games);
+  check("butin crédité dans la monnaie du monde (AXR, valorisée)", d2.data.portfolio.wallet.bySymbol.AXR?.amount > 0 && d2.data.portfolio.wallet.bySymbol.AXR.kind === "game" && d2.data.portfolio.wallet.bySymbol.AXR.usd > 0, d2.data.portfolio.wallet.bySymbol);
+
+  // Espace « Jeux » : catalogue + convertisseur
+  const cat0 = await req("GET", "/games/catalog");
+  check("catalogue Jeux protégé -> 401", cat0.status === 401, cat0.status);
+  const cat = await req("GET", "/games/catalog", undefined, ck2);
+  const axion = (cat.data.worlds || []).find((w) => w.id === "g_axion");
+  check("catalogue : 6 mondes avec monnaie + plateformes liables", cat.status === 200 && cat.data.worlds.length === 6 && cat.data.worlds.every((w) => w.currency?.code && w.theme?.c1) && cat.data.platforms.some((p) => p.id === "steam"), cat.data.totals);
+  check("catalogue : Axion rejoint, solde AXR > 0", axion?.joined === true && axion.balance > 0 && axion.valueGax > 0, axion);
+  const axr = axion.balance;
+  const qBad = await req("POST", "/games/g_axion/convert/quote", { from: "AXR", to: "NXC", amount: 10 }, ck2);
+  check("conversion entre deux monnaies de monde -> 400 bad_pair", qBad.status === 400 && qBad.data.error === "bad_pair", qBad.data);
+  const q1 = await req("POST", "/games/g_axion/convert/quote", { from: "AXR", to: "GAX", amount: 20 }, ck2);
+  check("devis AXR→GAX : taux 0,05, frais 0,5 % (19,9 × 0,05 = 0,995 GAX)", q1.status === 200 && Math.abs(q1.data.quote.out - 0.995) < 0.002 && q1.data.quote.feePct === 0.005 && Math.abs(q1.data.quote.rate - 0.05) < 1e-6, q1.data.quote);
+  const cv1 = await req("POST", "/games/g_axion/convert", { from: "AXR", to: "GAX", amount: 20 }, ck2);
+  check("conversion AXR→GAX exécutée (201) + solde AXR débité", cv1.status === 201 && Math.abs(cv1.data.balances.AXR - (axr - 20)) < 1e-6 && cv1.data.tx?.type === "convert", cv1.data);
+  const cvBack = await req("POST", "/games/g_axion/convert", { from: "GAX", to: "AXR", amount: 0.5 }, ck2);
+  check("conversion inverse GAX→AXR (0,5 GAX → 9,95 AXR)", cvBack.status === 201 && Math.abs(cvBack.data.balances.AXR - (axr - 20 + 9.95)) < 0.01, cvBack.data);
+  const cvTooMuch = await req("POST", "/games/g_axion/convert", { from: "AXR", to: "GAX", amount: axr * 10 }, ck2);
+  check("conversion au-delà du solde -> 400 insufficient_balance", cvTooMuch.status === 400 && cvTooMuch.data.error === "insufficient_balance", cvTooMuch.data);
+  const cvNotJoined = await req("POST", "/games/g_orbital/convert", { from: "GAX", to: "ORB", amount: 1 }, ck2);
+  check("GAX→monnaie d'un monde non rejoint -> 403 not_joined", cvNotJoined.status === 403 && cvNotJoined.data.error === "not_joined", cvNotJoined.data);
 
   // marketplace
   const mk = await req("GET", "/market", undefined, ck2);
@@ -298,7 +320,7 @@ async function main() {
 
   // ---------- Engagement social & Mega Airdrop GXC (Phase 7) ----------
   const e0 = await req("GET", "/engagement", undefined, ck2);
-  check("engagement résumé (7 réseaux + fairplay + paliers)", e0.status === 200 && e0.data.networks?.length === 7 && e0.data.my?.tiers?.length === 6 && e0.data.fairplay?.maxDaily === 5, e0.data.networks?.length);
+  check("engagement résumé (8 réseaux + fairplay + paliers)", e0.status === 200 && e0.data.networks?.length === 8 && e0.data.my?.tiers?.length === 6 && e0.data.fairplay?.maxDaily === 5, e0.data.networks?.length);
   check("engagement : 0 point au départ", e0.data.my.totalPoints === 0 && e0.data.my.streak === 0, e0.data.my);
   const eNoAuth = await req("GET", "/engagement");
   check("engagement protégé -> 401", eNoAuth.status === 401, eNoAuth.status);
@@ -309,16 +331,41 @@ async function main() {
   const eClaimEarly = await req("POST", "/airdrops/ad_mega/claim", {}, ck2);
   check("claim Mega avant 20 pts -> 403 not_eligible", eClaimEarly.status === 403 && eClaimEarly.data.error === "not_eligible", eClaimEarly.data.error || eClaimEarly.status);
 
-  const ev1 = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://x.com/gax/status/123" }, ck2);
-  check("publication X vérifiée (201, +10 pts + bonus série 2 = 12)", ev1.status === 201 && ev1.data.points === 12 && ev1.data.totalPoints === 12, ev1.data);
-  const ev2 = await req("POST", "/engagement/verify", { network: "x" }, ck2);
+  // Les réseaux sociaux sont simulés localement (aucun accès Internet pendant les tests).
+  const fetchBefore = global.fetch;
+  const social = { igPublic: false };
+  const tweetId = String((BigInt(Date.now() - 3600_000) - 1288834974657n) << 22n);
+  const jr = (status, body, url) => { const r = new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers: { "Content-Type": typeof body === "string" ? "text/html" : "application/json" } }); if (url) Object.defineProperty(r, "url", { value: url }); return r; };
+  global.fetch = async (u, o) => {
+    const s = String(u);
+    if (s.startsWith("https://publish.twitter.com/oembed")) return jr(200, { author_name: "Alice", author_url: "https://twitter.com/alice_gax", html: "<blockquote><p>Je viens de rejoindre GAX ! #GAX #GAXArena</p></blockquote>" });
+    if (s.startsWith("https://www.reddit.com/oembed")) return jr(200, { author_name: "alice_gax", title: "GAX Mega Airdrop Genesis", html: "<blockquote>GAX</blockquote>" });
+    if (s.startsWith("https://t.me/")) return jr(200, '<div class="tgme_widget_message_text">Bonne soirée à tous</div>');
+    if (s.startsWith("https://www.instagram.com/")) return social.igPublic
+      ? jr(200, '<meta property="og:description" content="3 likes - alice_gax le 30 novembre 2026 : &quot;Coffre légendaire sur GAX #GAX&quot;">', s)
+      : jr(200, "<html>login</html>", "https://www.instagram.com/accounts/login/");
+    return fetchBefore(u, o);
+  };
+  const ev0 = await req("POST", "/engagement/verify", { network: "x" }, ck2);
+  check("publication sans lien -> 400 url_required (plus de validation déclarative)", ev0.status === 400 && ev0.data.error === "url_required", ev0.data);
+  const evProfile = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://x.com/alice_gax" }, ck2);
+  check("lien de profil -> 400 not_a_post", evProfile.status === 400 && evProfile.data.error === "not_a_post", evProfile.data);
+  const ev1 = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://x.com/alice_gax/status/" + tweetId }, ck2);
+  check("publication X vérifiée en ligne (201, +10 pts + bonus série 2 = 12)", ev1.status === 201 && ev1.data.status === "verified" && ev1.data.points === 12 && ev1.data.totalPoints === 12, ev1.data);
+  const evHandle = await req("GET", "/engagement", undefined, ck2);
+  check("auteur X rattaché au profil (@alice_gax)", evHandle.data.networks.find((n) => n.id === "x").handle === "alice_gax", evHandle.data.networks.find((n) => n.id === "x"));
+  const ev2 = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://x.com/alice_gax/status/" + tweetId }, ck2);
   check("double post même réseau/même jour -> 409 same_day (fairplay)", ev2.status === 409 && ev2.data.error === "same_day", ev2.data.error || ev2.status);
-  const ev3 = await req("POST", "/engagement/verify", { network: "facebook", postUrl: "https://x.com/gax/status/999" }, ck2);
+  const evReuse = await req("POST", "/engagement/verify", { network: "x", postUrl: "https://twitter.com/alice_gax/status/" + tweetId + "?s=20" }, ckC);
+  check("même publication soumise par un autre compte -> 409 url_reused", evReuse.status === 409 && evReuse.data.error === "url_reused", evReuse.data);
+  const ev3 = await req("POST", "/engagement/verify", { network: "facebook", postUrl: "https://x.com/alice_gax/status/" + tweetId }, ck2);
   check("lien X sur Facebook -> 400 url_mismatch (fairplay)", ev3.status === 400 && ev3.data.error === "url_mismatch", ev3.data.error || ev3.status);
-  const ev4 = await req("POST", "/engagement/verify", { network: "facebook" }, ck2);
-  check("publication sans lien (201, +5 pts, aucun bonus)", ev4.status === 201 && ev4.data.points === 5 && ev4.data.totalPoints === 17, ev4.data);
-  const ev5 = await req("POST", "/engagement/verify", { network: "instagram" }, ck2);
-  check("troisième réseau du jour (total 22 pts)", ev5.status === 201 && ev5.data.totalPoints === 22 && ev5.data.dayCount === 3, ev5.data);
+  const evNoMention = await req("POST", "/engagement/verify", { network: "telegram", postUrl: "https://t.me/alicechan/12" }, ck2);
+  check("publication sans mention GAX -> 400 no_mention", evNoMention.status === 400 && evNoMention.data.error === "no_mention", evNoMention.data);
+  const ev4 = await req("POST", "/engagement/verify", { network: "reddit", postUrl: "https://www.reddit.com/r/gaming/comments/abc123/gax/" }, ck2);
+  check("publication Reddit vérifiée (201, +10 pts, aucun bonus)", ev4.status === 201 && ev4.data.points === 10 && ev4.data.totalPoints === 22, ev4.data);
+  const ev5 = await req("POST", "/engagement/verify", { network: "instagram", postUrl: "https://www.instagram.com/p/Cabc12345/" }, ck2);
+  check("Instagram derrière connexion -> 202 en attente, aucun point", ev5.status === 202 && ev5.data.status === "pending" && ev5.data.points === 0 && ev5.data.totalPoints === 22 && ev5.data.dayCount === 3, ev5.data);
   const evBad = await req("POST", "/engagement/verify", { network: "myspace" }, ck2);
   check("réseau inconnu -> 400 bad_network", evBad.status === 400 && evBad.data.error === "bad_network", evBad.data.error || evBad.status);
 
@@ -331,6 +378,12 @@ async function main() {
 
   const eLead = await req("GET", "/engagement", undefined, ck2);
   check("classement : alice n°1 (22 pts sur 7 jours)", eLead.data.leaderboard?.[0]?.username === "alice" && eLead.data.leaderboard[0].weekPoints === 22, eLead.data.leaderboard?.[0]);
+
+  // Revérification : la publication Instagram devient lisible -> points crédités
+  social.igPublic = true;
+  const eRecheck = await req("POST", "/engagement/recheck", {}, ck2);
+  check("revérification : Instagram confirmée en ligne -> +10 pts (32)", eRecheck.status === 200 && eRecheck.data.results?.[0]?.status === "verified" && eRecheck.data.summary.my.totalPoints === 32, eRecheck.data.results);
+  global.fetch = fetchBefore;
 
   const eMegaClaim = await req("POST", "/airdrops/ad_mega/claim", {}, ck2);
   check("claim Mega GXC après 22 pts (201, +200 GAX +100 gemmes)", eMegaClaim.status === 201 && eMegaClaim.data.gax === 200 && eMegaClaim.data.gems === 100, eMegaClaim.data);
@@ -439,7 +492,7 @@ async function main() {
   // ================= Édition officielle v1.0 : site, SEO, 404 =================
   const BASE = "http://127.0.0.1:45123";
   const hz1 = await fetch(BASE + "/healthz").then((r) => r.json());
-  check("healthz édition officielle v1.0", hz1.ok === true && hz1.edition === "officielle" && hz1.version === "1.0.0" && hz1.virtualAssets === true && hz1.demo === undefined, hz1);
+  check("healthz édition officielle v1.1", hz1.ok === true && hz1.edition === "officielle" && hz1.version === "1.1.0" && hz1.virtualAssets === true && hz1.demo === undefined, hz1);
   const home = await fetch(BASE + "/");
   const homeHtml = await home.text();
   check("accueil 200 + Open Graph", home.status === 200 && homeHtml.includes('property="og:title"') && homeHtml.includes('property="og:image"'), home.status);

@@ -22,33 +22,69 @@ async function copyText(txt, btn) {
   const old = btn.textContent; btn.textContent = "Copié ✓"; setTimeout(() => { btn.textContent = old; }, 1500);
 }
 
-// Carte d'un réseau social : lien de publication, texte à copier, vérification fairplay.
+// Carte d'un réseau social : publication, texte à copier, vérification EN LIGNE côté serveur.
+const VERIF_LABEL = { auto: ["VÉRIFICATION AUTO", "on"], best_effort: ["VÉRIF. SI PUBLIC", "warn"], manual: ["VÉRIF. MANUELLE", ""] };
 function socCard(n) {
-  const urlInput = h("input", { class: "input soc-url", placeholder: "Lien de ta publication (optionnel · +10 pts avec, +5 sans)" });
+  const urlInput = h("input", { class: "input soc-url", type: "url", inputmode: "url", placeholder: "Lien de ta publication " + n.name + " (obligatoire)", "aria-label": "Lien de la publication " + n.name });
+  const handleInput = n.handle ? null : h("input", { class: "input soc-handle", placeholder: "Ton pseudo " + n.name + " (ex. @neonplayer)", "aria-label": "Pseudo " + n.name });
   const btnPub = h("a", { href: n.shareUrl, target: "_blank", rel: "noopener noreferrer", class: "btn primary sm" }, "Publier sur " + n.name + " ↗");
-  const btnCopy = h("button", { class: "btn ghost sm" }, "Copier le texte");
-  const btnVerify = h("button", { class: "btn ghost sm" }, "✓ Vérifier");
-  const okMark = h("span", { class: "soc-ok", style: n.verified ? "" : "display:none" }, "Publié aujourd'hui ✓");
+  const btnCopy = h("button", { class: "btn ghost sm", type: "button" }, "Copier le texte");
+  const btnVerify = h("button", { class: "btn ghost sm soc-verify", type: "button" }, "✓ Vérifier ma publication");
+  const msg = h("div", { class: "soc-msg", role: "status", "aria-live": "polite" });
+  const vl = VERIF_LABEL[n.verification] || VERIF_LABEL.auto;
+  const showMsg = (kind, title, text) => {
+    msg.className = "soc-msg show " + kind;
+    msg.replaceChildren(h("b", {}, title), h("span", {}, text));
+  };
   btnCopy.onclick = () => copyText(n.copyText, btnCopy);
   btnVerify.onclick = async () => {
-    btnVerify.disabled = true; btnVerify.textContent = "Vérification…";
+    const url = urlInput.value.trim();
+    if (!url) { showMsg("err", "Lien manquant", "Publie d'abord sur " + n.name + ", puis colle ici le lien de ta publication."); urlInput.focus(); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); return; }
+    btnVerify.disabled = true; btnVerify.innerHTML = '<span class="spin"></span> Vérification en ligne…';
+    card.classList.add("checking");
     try {
-      const r = await api("/engagement/verify", { method: "POST", body: { network: n.id, postUrl: urlInput.value.trim() || undefined } });
-      toast("Publication vérifiée", "+" + r.points + " pts (série " + r.streak + "), " + r.totalPoints + " pts au total.", "ok");
-      if (typeof confettiBurst === "function") confettiBurst(card);
-      viewAirdrop();
+      const r = await api("/engagement/verify", { method: "POST", body: { network: n.id, postUrl: url, handle: handleInput ? handleInput.value.trim() || undefined : undefined } });
+      card.classList.remove("checking");
+      if (r.status === "pending") {
+        showMsg("warn", "En attente de vérification", r.message);
+        toast("Publication en attente", r.message, "warn");
+        setTimeout(viewAirdrop, 2200);
+        return;
+      }
+      showMsg("ok", "Publication vérifiée ✅", "+" + r.points + " points · série " + r.streak + " j · " + r.totalPoints + " pts au total.");
+      card.classList.add("verified", "pop");
+      if (GAX.celebrate) GAX.celebrate({ icon: "🪂", title: "Publication vérifiée !", text: "Ta publication " + n.name + " est bien en ligne : +" + r.points + " points Genesis.", cta: "Super !", level: "small", autoClose: 3200 });
+      else if (typeof confettiBurst === "function") confettiBurst(card);
+      setTimeout(viewAirdrop, 1800);
     } catch (e) {
-      toast("Vérification refusée", e.message, "err");
-      btnVerify.disabled = false; btnVerify.textContent = "✓ Vérifier";
+      card.classList.remove("checking");
+      showMsg("err", "Publication non validée", e.message);
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      btnVerify.disabled = false; btnVerify.textContent = "✓ Vérifier ma publication";
     }
   };
-  const card = h("div", { class: "card soc-card" + (n.verified ? " verified" : "") },
+  let state = null;
+  if (n.verified) state = h("span", { class: "soc-ok" }, "Vérifiée aujourd'hui ✓");
+  else if (n.pending) state = h("div", { class: "soc-pending" },
+    h("span", { class: "pulse-dot" }), h("span", {}, "En attente de vérification" + (n.pending.nextCheckAt ? " · prochain essai " + new Date(n.pending.nextCheckAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "")),
+    h("button", { class: "btn ghost sm", type: "button", onclick: async (ev) => {
+      ev.target.disabled = true;
+      try { const r = await api("/engagement/recheck", { method: "POST" }); const s = (r.results || [])[0]; toast("Revérification", s ? ({ verified: "Publication confirmée ✅", rejected: "Publication refusée", expired: "Non vérifiable", pending: "Toujours illisible, nouvel essai plus tard" }[s.status]) : "Rien à revérifier.", s && s.status === "verified" ? "ok" : "warn"); viewAirdrop(); }
+      catch (e) { toast("Revérification", e.message, "err"); ev.target.disabled = false; }
+    } }, "Revérifier"));
+  const done = n.verified || n.pending;
+  const card = h("div", { class: "card soc-card" + (n.verified ? " verified" : "") + (n.pending ? " pending" : ""), "data-network": n.id },
     h("div", { class: "soc-head", style: "border-left:3px solid " + n.color + ";padding-left:12px" },
       h("span", { class: "soc-glyph", style: "background:" + n.color + "22;color:" + n.color + ";border:1px solid " + n.color + "66" }, n.glyph),
-      h("div", { style: "min-width:0" }, h("b", {}, n.name), h("div", { class: "hint", style: "font-size:11.5px" }, n.note))),
-    okMark,
-    urlInput,
-    h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" }, btnPub, btnCopy, btnVerify));
+      h("div", { style: "min-width:0;flex:1" },
+        h("div", { class: "soc-title" }, h("b", {}, n.name), h("span", { class: "badge " + vl[1], title: n.verification === "manual" ? "Ce réseau ne permet pas de lire les messages sans connexion : aucune validation automatique." : n.verification === "best_effort" ? "Vérifiée si la publication est publique ; sinon en attente." : "Lecture publique officielle (oEmbed)." }, vl[0])),
+        h("div", { class: "hint", style: "font-size:11.5px" }, n.note))),
+    n.handle ? h("div", { class: "hint soc-handle-on" }, "Compte vérifié : @" + n.handle) : null,
+    state,
+    done ? null : urlInput,
+    done ? null : handleInput,
+    msg,
+    h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" }, btnPub, btnCopy, done ? null : btnVerify));
   return card;
 }
 
@@ -85,7 +121,7 @@ function buildMegaHub(eng, mega, timers) {
           h("p", { class: "mega-post-text" }, eng.template.text + " " + eng.template.hashtags),
           h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
             h("button", { class: "btn ghost sm", onclick: (ev) => copyText(eng.template.text + " " + eng.template.hashtags, ev.target) }, "Copier le post"),
-            h("span", { class: "hint" }, "Colle ensuite le lien de ta publication dans la carte du réseau : +10 pts (sans lien : +5 pts)."))),
+            h("span", { class: "hint" }, "Publie, puis colle le lien de ta publication dans la carte du réseau : GAX vérifie qu'elle est bien en ligne et mentionne GAX (+10 pts)."))),
         h("div", { class: "soc-grid" }, ...eng.networks.map(socCard))),
       // Colonne 2 : paliers + classement + fairplay
       h("div", {},

@@ -65,6 +65,15 @@ Les variables restent dans Render, jamais dans le code. En cas d'indisponibilite
 de Supabase, GAX refuse les modifications qui ne peuvent pas etre sauvegardees.
 La base Supabase conserve l'etat JSON et les fichiers image de preuves.
 
+AIRDROP : VERIFICATION DES PUBLICATIONS (v1.1)
+----------------------------------------------
+Aucune variable a configurer. Le serveur Render doit simplement pouvoir
+joindre Internet (c'est le cas par defaut) pour lire les publications :
+  - X, YouTube, TikTok, Reddit, Telegram : verification automatique ;
+  - Instagram, Facebook : verifiees si publiques, sinon "en attente"
+    (reverification automatique, expiration sans points apres 48 h) ;
+  - Discord : toujours "en attente" (aucune lecture possible sans connexion).
+
 LIMITES
 -------
 - Render gratuit se met en veille apres une periode sans trafic et peut prendre

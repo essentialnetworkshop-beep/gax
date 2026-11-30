@@ -1,0 +1,40 @@
+/* GAX — Motion v2 (voir motion.js). Tout est neutralisé sous prefers-reduced-motion. */
+.mx-reveal{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .6s var(--ease) var(--mx-delay,0ms),transform .6s var(--ease) var(--mx-delay,0ms)}
+.mx-reveal.mx-in{opacity:1;transform:none}
+.mx-tilt{position:relative;will-change:transform}
+.mx-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),transparent 60%)}
+.mx-tilt:hover::after{opacity:1}
+/* boutons : pression + ripple */
+.btn{transition:transform .18s var(--ease),box-shadow .2s,border-color .2s,background .2s,filter .2s}
+.btn:active:not(:disabled){transform:scale(.965)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 10px 30px var(--accent-glow),0 0 0 1px rgba(255,255,255,.08) inset}
+.btn.mx-rip{overflow:hidden;isolation:isolate}
+.mx-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.38) 0%,rgba(255,255,255,.12) 40%,transparent 70%);transform:scale(0);animation:mxRipple .6s ease-out forwards;z-index:-1}
+@keyframes mxRipple{to{transform:scale(1);opacity:0}}
+/* étincelles */
+.mx-sparks{position:fixed;width:0;height:0;pointer-events:none;z-index:9999}
+.mx-sparks i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 18px var(--c);animation:mxSpark .75s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes mxSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+/* particules d'ambiance */
+#mx-ambient{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+/* transitions de vues (View Transitions API) */
+::view-transition-old(root){animation:mxVtOut .22s ease both}
+::view-transition-new(root){animation:mxVtIn .34s var(--ease) both}
+@keyframes mxVtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes mxVtIn{from{opacity:0;transform:translateY(10px)}}
+/* utilitaires */
+.mx-float{animation:mxFloat 5s ease-in-out infinite}
+@keyframes mxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mx-shine{position:relative;overflow:hidden}
+.mx-shine::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);background-size:250% 100%;animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+.card.shake{animation:mxShake .45s ease}
+@keyframes mxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.card.pop{animation:mxPop .5s var(--ease)}
+@keyframes mxPop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .mx-reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .mx-ripple,.mx-sparks,#mx-ambient{display:none!important}
+  .mx-float,.mx-shine::before,.card.shake,.card.pop{animation:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
