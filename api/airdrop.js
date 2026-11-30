@@ -5,7 +5,7 @@
 //   GET  /airdrops/summary    — vue agrégée : campagnes + mes réclamations + totaux
 //   GET  /airdrops/:id        — fiche d'une campagne
 //   POST /airdrops/:id/claim  — réclamer (une seule fois, qualification requise)
-//   POST /airdrops            — créer une campagne (virtuel, plafonds appliqués)
+//   POST /airdrops            — créer une campagne (plafonds appliqués)
 const { ok, requireAuth, readBody, cleanString, HttpError } = require("./router");
 
 function register(reg, services) {
@@ -13,7 +13,7 @@ function register(reg, services) {
 
   reg.get("/airdrops", (ctx) => {
     requireAuth(ctx);
-    ok(ctx.res, { campaigns: airdrops.list(), demo: true, note: "Campagnes d'airdrop en mode virtuel (GAX/gemmes virtuels)." });
+    ok(ctx.res, { campaigns: airdrops.list(), virtual: true, note: "Campagnes d'airdrop GAX Arena (GAX et gemmes)." });
   });
 
   reg.get("/airdrops/summary", (ctx) => {

@@ -26,7 +26,7 @@ function register(reg, services) {
       }
     }
 
-    // Actifs de jeux connectés (synchronisés) — valeurs en mode virtuel
+    // Actifs de jeux connectés (synchronisés) — valeurs en Mode Arena
     const connT = db.read("connections");
     const gameConnections = Object.values(connT).filter((c) => c.userId === user.id && c.status !== "revoked");
     let gamesUsd = 0;
@@ -36,7 +36,7 @@ function register(reg, services) {
       const lastAssets = c.lastSyncAssets;
       if (lastAssets && lastAssets.valuation) value = lastAssets.valuation.totalUsd;
       gamesUsd += value;
-      return { gameId: c.gameId, name: g.name, status: c.status, lastSyncAt: c.lastSyncAt, valueUsd: value, demo: c.demo !== false };
+      return { gameId: c.gameId, name: g.name, status: c.status, lastSyncAt: c.lastSyncAt, valueUsd: value, virtual: c.virtual !== false };
     });
 
     const totalUsd = +(walletUsd + gamesUsd).toFixed(2);
@@ -52,15 +52,15 @@ function register(reg, services) {
         xp: user.xp || 0,
         gems: user.gems || 0,
         level: Math.floor((user.xp || 0) / 500) + 1,
-        demo: true,
+        virtual: true,
       },
       portfolio: {
         totalUsd,
         wallet: { usd: +walletUsd.toFixed(2), amount: +walletAmount.toFixed(4), bySymbol: walletBreakdown },
         games: { usd: +gamesUsd.toFixed(2), count: gameConnections.length, byGame },
         pending: wallets.flatMap((w) => wallet.pendingOf(user.id, w.id)),
-        demo: true,
-        note: "Valeurs en mode virtuel — pas de données on-chain ni de données de jeu réelles.",
+        virtual: true,
+        note: "Valeurs en Mode Arena — pas de données on-chain ni de données de jeu réelles.",
       },
       recentTxs: recentTxs,
       alerts: events.filter((e) => ["auth.2fa_enabled", "auth.password_reset", "auth.2fa_failed"].includes(e.type)).slice(0, 5),
@@ -128,7 +128,8 @@ function register(reg, services) {
     const code = String(b.code || "").replace(/\D/g, "");
     const current = db.get("users", user.id);
     const task = taskId ? db.get("recovery_tasks", taskId) : current.emailVerificationTaskId ? db.get("recovery_tasks", current.emailVerificationTaskId) : null;
-    if (!task || task.kind !== "email_verification" || task.used) throw new HttpError(400, "invalid_code", "Code de vérification invalide ou déjà utilisé.");
+    if (!task || task.kind !== "email_verification" || task.used || task.userId !== user.id) throw new HttpError(400, "invalid_code", "Code de vérification invalide ou déjà utilisé.");
+    if (task.expiresAt && Date.now() > task.expiresAt) throw new HttpError(410, "task_expired", "Code expiré : demandez-en un nouveau.");
     if (!safeEqual(task.code, code)) throw new HttpError(401, "code_mismatch", "Code de vérification incorrect.");
     db.patch("recovery_tasks", task.id, { used: true });
     db.patch("users", user.id, { emailVerified: true, emailVerificationTaskId: null });

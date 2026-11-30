@@ -14,6 +14,10 @@ async function viewIntegrations() {
   wrap.classList.add("view-enter");
 
   const P = Object.fromEntries(d.platforms.map((p) => [p.id, p]));
+  const F = d.features || {};
+  const qs = new URLSearchParams((location.hash.split("?")[1]) || "");
+  if (qs.get("epic") === "ok") toast("Epic Games connecté", "Votre compte Epic est relié à GAX.", "ok");
+  if (qs.get("epic") === "error") toast("Connexion Epic", "La connexion a été annulée ou refusée par Epic Games.", "err");
 
   // ---------- En-tête honnête ----------
   wrap.append(h("div", { class: "card", style: "margin-bottom:16px" },
@@ -47,12 +51,14 @@ async function viewIntegrations() {
   // ---------- STEAM (API officielle réelle) ----------
   function steamCard(p) {
     const keyIn = h("input", { class: "input mono", placeholder: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4" });
-    const idIn = h("input", { class: "input mono", placeholder: "76561198000000000 (17 chiffres)" });
+    const idIn = h("input", { class: "input mono", placeholder: "steamcommunity.com/id/monpseudo ou 76561198…" });
+    const keyField = h("div", { class: "field" + (F.steamServerKey ? " hidden" : "") }, h("label", {}, "Clé Web API Steam" + (F.steamServerKey ? " (facultative)" : "")), keyIn,
+        h("a", { href: "https://steamcommunity.com/dev/apikey", target: "_blank", rel: "noopener", class: "hint", style: "color:var(--accent)" }, "Où récupérer ma clé ? (gratuite)"));
     const form = h("div", {},
-      h("div", { class: "field" }, h("label", {}, "Clé Web API Steam"), keyIn,
-        h("a", { href: "https://steamcommunity.com/dev/apikey", target: "_blank", rel: "noopener", class: "hint", style: "color:var(--accent)" }, "Où récupérer ma clé ? (100 requêtes/jour, gratuite)")),
-      h("div", { class: "field" }, h("label", {}, "SteamID64"), idIn,
-        h("p", { class: "hint" }, "Visible dans l'URL de votre profil Steam (steamcommunity.com).")));
+      h("div", { class: "field" }, h("label", {}, "Votre profil Steam"), idIn,
+        h("p", { class: "hint" }, "Collez l'URL de votre profil, votre identifiant personnalisé ou votre SteamID64. Profil et bibliothèque doivent être publics.")),
+      keyField,
+      F.steamServerKey ? h("button", { type: "button", class: "btn ghost sm", onclick: (ev) => { keyField.classList.toggle("hidden"); ev.target.remove(); } }, "Utiliser ma propre clé Steam Web API") : null);
     const connectBtn = h("button", { class: "btn primary full", onclick: async () => {
       connectBtn.disabled = true; connectBtn.innerHTML = '<span class="spin"></span> Vérification API Steam…';
       try {
@@ -110,8 +116,17 @@ async function viewIntegrations() {
       const cid = h("input", { class: "input mono", placeholder: "f71d1d2e…" });
       const csec = h("input", { class: "input mono", placeholder: "secret client" });
       const codeIn = h("input", { class: "input mono", placeholder: "code d'autorisation" });
+      if (F.epicOAuth) {
+        const oneClick = h("button", { class: "btn primary full", onclick: async () => {
+          oneClick.disabled = true; oneClick.innerHTML = '<span class="spin"></span> Redirection vers Epic Games…';
+          try { const r = await api("/integrations/epic/authorize"); location.href = r.url; }
+          catch (e) { toast("Connexion Epic", e.message, "err"); oneClick.disabled = false; oneClick.textContent = "Se connecter avec Epic Games"; }
+        } }, "Se connecter avec Epic Games");
+        card.append(h("p", { class: "muted" }, "Connexion officielle Epic Games (OAuth2) : vous vous identifiez chez Epic, GAX ne voit jamais votre mot de passe."), oneClick);
+        return card;
+      }
       const form = h("div", {},
-        h("p", { class: "hint" }, "Étape 1 : créez une application sur ", h("a", { href: "https://dev.epicgames.com/", target: "_blank", rel: "noopener", class: "accent" }, "dev.epicgames.com"), ", puis déclenchez le flux OAuth2 (scope ", h("code", {}, "account:basic entitlements:basic"), ")."),
+        h("p", { class: "hint" }, "Connexion avec votre propre application Epic : créez-la sur ", h("a", { href: "https://dev.epicgames.com/", target: "_blank", rel: "noopener", class: "accent" }, "dev.epicgames.com"), ", puis déclenchez le flux OAuth2 (scope ", h("code", {}, "account:basic entitlements:basic"), ")."),
         h("div", { class: "row" },
           h("div", {}, h("div", { class: "field" }, h("label", {}, "Client ID"), cid)),
           h("div", {}, h("div", { class: "field" }, h("label", {}, "Client Secret"), csec))),

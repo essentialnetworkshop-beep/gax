@@ -25,3 +25,6 @@ URL PUBLIQUE.txt
 # Base de donnees locale (chaque environnement a la sienne - le serveur seede au demarrage)
 data/
 gax/
+
+# Vidéo de bienvenue 4K (≈125 Mo) : hors dépôt, à héberger à part (GAX_WELCOME_VIDEO_4K_URL)
+public/media/gax-bienvenue-4k.mp4

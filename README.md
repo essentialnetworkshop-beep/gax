@@ -7,33 +7,40 @@ marché crypto en temps réel, wallet non-custodial, connexions Steam/Epic, et d
 (GAX Elite, coffre d'objets rares, saisons avec classement, profil joueur, estimation d'inventaire).
 Node.js natif, **zéro dépendance npm**, interface 100 % française.
 
-## Transparence : ce qui est réel, ce qui est virtuel
+## Transparence : ce qui est réel, ce qui est GAX Arena
 
 | Domaine | Statut |
 |---|---|
-| Cours, graphiques OHLCV, carnets, exécutions, stats globales (Binance + CoinGecko) | **Réel** (repli simulé clairement signalé si les API publiques tombent) |
-| Connexion Steam (API officielle) / Epic Games (OAuth2) | **Réel** (identifiants de l'utilisateur) |
+| Cours, graphiques OHLCV, carnets, exécutions, stats globales (Binance + CoinGecko) | **Réel** (cours de secours signalé « HORS LIGNE » si les API publiques tombent) |
+| Connexion Steam (API officielle Steam Web API) / Epic Games (OAuth2) | **Réel** — clé serveur `GAX_STEAM_API_KEY` (le joueur colle juste son profil) ou clé du joueur ; Epic en 1 clic avec `GAX_EPIC_CLIENT_ID/SECRET` |
 | Comptes, mots de passe (scrypt), 2FA TOTP, sessions | **Réel** |
+| E-mails transactionnels (vérification, mot de passe oublié) | **Réel** via Resend si `GAX_RESEND_API_KEY` + `GAX_MAIL_FROM` ; sinon parcours support (aucun code exposé en production) |
 | Classement de saison | **Réel** : uniquement les comptes inscrits, aucun joueur fictif |
-| Estimation d'inventaire | **Hybride** : actifs crypto valorisés au cours réel, le reste en valeur virtuelle (sources affichées) |
-| Token GAX, gemmes, objets du coffre, points de saison | **Virtuel** (sans valeur monétaire, non achetable, non retirable) |
-| Soldes et transactions du wallet GAX | **Virtuel** (aucune transaction on-chain) |
-| Trading (swap, ordres limites) | **Mode entraînement** : cours réels, solde virtuel |
-| Marketplace, DeFi (staking/prêts), airdrops, minage, battle pass | **Virtuel** |
-| Jeux du Game Hub hors Steam/Epic (sync, valorisation) | **Virtuel** (données déterministes) |
-| Abonnement GAX Elite payant | **Bientôt disponible** — `POST /api/exclusive/elite/checkout` répond `501 payment_unavailable` tant que Stripe n'est pas branché |
-| E-mails (vérification, mot de passe oublié) | **Non activés** — en production le code de réinitialisation n'est jamais exposé ; l'utilisateur est orienté vers le support |
+| Marketplace entre joueurs | **Réel dans GAX Arena** : offres publiées par les joueurs, achat en GAX, vendeur crédité, retrait d'offre |
+| Transferts entre joueurs | **Réel dans GAX Arena** : envoi instantané à un @pseudo ou une adresse GAX |
+| Solde GAX, gemmes, objets, points, Mondes Arena (expéditions), DeFi, airdrops | **GAX Arena** : monnaie de jeu **sans valeur monétaire**, non achetable, non retirable (marqueur API `virtual: true`) |
+| GAX Elite | **Gratuit** : essai 7 j ou 1 500 gemmes gagnées en jouant — **aucun paiement** (`/exclusive/elite/checkout` → `410 no_payment`) |
 
-L'API conserve le marqueur technique `demo: true` sur les objets virtuels (compatibilité) ; l'interface les présente
-comme « Solde virtuel », « Mode entraînement » ou « Bientôt disponible ». Aucun faux chiffre d'utilisateurs ni faux
-témoignage : les visuels marketing sont légendés « Illustration ».
+GAX Arena est un choix produit : l'économie de jeu est entièrement fonctionnelle, mais la monnaie n'a aucune
+valeur monétaire (pas de dépôt ni de retrait d'argent réel, cadre MiCA respecté). L'API marque ces objets
+`virtual: true` ; l'interface parle de « Solde GAX », « Recharge Arena », « Mondes Arena ». Aucun faux chiffre
+d'utilisateurs ni faux témoignage.
+
+## Vidéo de bienvenue
+
+Juste après l'inscription, une modale plein écran lit `public/media/gax-bienvenue-1080p.mp4` (affiche
+`gax-bienvenue-poster.jpg`) : lecture auto en sourdine, bouton son, « Passer », « Commencer l'aventure » à la fin,
+« Voir en 4K » si une version 4K est disponible. Affichée une seule fois (drapeau `welcomeVideoSeenAt`, posé par
+`POST /api/auth/welcome-seen`), revisionnable depuis le Profil. `prefers-reduced-motion` : pas de lecture auto.
+La version 4K (3840×2160) est trop lourde pour git : la déposer dans `public/media/gax-bienvenue-4k.mp4` sur le
+serveur ou l'héberger ailleurs et renseigner `GAX_WELCOME_VIDEO_4K_URL` (origine ajoutée à `media-src`).
 
 ## Démarrage
 
 ```bash
 node server.js            # aucun npm install requis
 # Interface : http://localhost:4399   ·   Santé : http://localhost:4399/healthz
-npm test                  # tests d'intégration de bout en bout (196 vérifications)
+npm test                  # tests d'intégration de bout en bout
 ```
 
 ## Variables d'environnement
@@ -41,7 +48,12 @@ npm test                  # tests d'intégration de bout en bout (196 vérificat
 | Variable | Rôle |
 |---|---|
 | `PORT` | Port HTTP (défaut `4399`, fourni par Render) |
-| `NODE_ENV=production` | Active le mode production (aucun code de reset exposé, gabarit HTML mis en cache) |
+| `NODE_ENV=production` | Active le mode production (aucun code de reset/vérification exposé, outils de test désactivés, gabarit HTML mis en cache) |
+| `GAX_RESEND_API_KEY`, `GAX_MAIL_FROM` | *Optionnel* — e-mails transactionnels via Resend (ex. `GAX <bienvenue@votre-domaine.fr>`, domaine vérifié chez Resend). Sans eux : parcours support |
+| `GAX_STEAM_API_KEY` | *Optionnel* — clé Steam Web API du serveur : les joueurs relient Steam avec la seule URL de profil |
+| `GAX_EPIC_CLIENT_ID`, `GAX_EPIC_CLIENT_SECRET` | *Optionnel* — application Epic Games (dev.epicgames.com) : bouton « Se connecter avec Epic Games ». Redirect URI à déclarer : `GAX_PUBLIC_URL` + `/api/integrations/epic/callback` (nécessite `GAX_PUBLIC_URL`) |
+| `GAX_ARENA_DAILY_REFILL_USD` | *Optionnel* — plafond de Recharge Arena par joueur et par 24 h glissantes (défaut `1000`, en équivalent USD indicatif) |
+| `GAX_WELCOME_VIDEO_4K_URL` | *Optionnel* — URL HTTPS de la vidéo de bienvenue 4K (sinon `public/media/gax-bienvenue-4k.mp4` si présent) |
 | `GAX_SUPABASE_URL`, `GAX_SUPABASE_SERVICE_ROLE_KEY` | Persistance Supabase (obligatoires ensemble ; secrets, jamais dans le code) |
 | `GAX_PERSISTENCE_REQUIRED=1` | Refuse de démarrer sans stockage distant |
 | `GAX_PUBLIC_URL` | URL publique canonique (ex. `https://gax.onrender.com`) pour Open Graph, `canonical`, `robots.txt`, `sitemap.xml` (sinon déduite de la requête) |
@@ -81,7 +93,7 @@ public/
 
 | Service | Endpoints | Détails |
 |---|---|---|
-| GAX Elite | `GET /exclusive/elite`, `POST /exclusive/elite/trial`, `POST /exclusive/elite/gems`, `POST /exclusive/elite/checkout` (501) | Essai unique 7 j, 30 j contre 1 500 gemmes virtuelles, abonnement 4,99 €/mois prévu (Stripe). Avantages : coffre quotidien 12 h, Coffre Élite, +25 % de gemmes sur les quêtes, cadre et badge |
+| GAX Elite | `GET /exclusive/elite`, `POST /exclusive/elite/trial`, `POST /exclusive/elite/gems`, `POST /exclusive/elite/checkout` (410) | Essai unique 7 j, 30 j contre 1 500 gemmes gagnées en jouant, aucun paiement. Avantages : coffre quotidien 12 h, Coffre Élite, +25 % de gemmes sur les quêtes, cadre et badge |
 | Coffre d'objets rares | `GET /exclusive/vault`, `POST /exclusive/vault/open` | 3 coffres (quotidien gratuit, Néon 120 💎, Élite 250 💎 réservé Elite), 20 objets, 5 raretés, probabilités publiées, tirage `crypto.randomInt` côté serveur |
 | Saison & classement | `GET /exclusive/season`, `POST /exclusive/season/claim`, `GET /exclusive/leaderboard` | Saisons trimestrielles, 8 quêtes mesurées sur le journal d'événements réel, points de saison, classement des joueurs inscrits |
 | Profil joueur | `GET /exclusive/profile` | Niveau, titre, 10 badges, vitrine de collection, statistiques |
@@ -92,22 +104,26 @@ public/
 
 | Zone | Endpoint | Description |
 |---|---|---|
-| Auth | `POST /auth/signup` | Inscription (retourne code de vérification e-mail (affiché, e-mails non activés)) |
+| Auth | `POST /auth/signup` | Inscription (e-mail de vérification envoyé si Resend est configuré ; code renvoyé en développement local uniquement) |
+| | `GET /auth/email-code`, `POST /auth/email-code/send` | État de vérification / renvoi du code par e-mail (jamais le code en production) |
+| | `POST /auth/welcome-seen` | Marque la vidéo de bienvenue comme vue |
 | | `POST /auth/login` | Connexion ; si 2FA active : `twoFactorRequired` |
 | | `POST /auth/2fa/verify` | Validation du code TOTP |
 | | `POST /auth/2fa/enable` / `confirm` / `disable` | Activation/désactivation 2FA (secret + lien otpauth) |
-| | `POST /auth/reset` / `apply` | Mot de passe oublié (code affiché en développement uniquement ; jamais en production) |
+| | `POST /auth/reset` / `apply` | Mot de passe oublié (code par e-mail si Resend ; sinon support ; code affiché en développement local uniquement) |
 | | `GET /auth/devices`, `POST /auth/devices/revoke` | Gestion des sessions/appareils |
 | Dashboard | `GET /dashboard/summary` | Solde global, actifs gaming, transactions, alertes, notifications |
-| Wallet | `GET /wallet`, `/wallet/networks`, `/wallet/coins` | Wallets, réseaux (virtuels), prix |
+| Wallet | `GET /wallet`, `/wallet/networks`, `/wallet/coins` | Wallets, réseau GAX Arena, prix |
 | | `POST /wallet/create` | Registre l'adresse publique (le seed reste côté client) |
-| | `POST /wallet/deposit` / `send` | Déposit/envoi simules (statut pending ou confirmed) |
+| | `POST /wallet/deposit` | Recharge Arena (plafond 24 h, `429 refill_cap`) |
+| | `POST /wallet/send` | Transfert instantané vers un @pseudo ou une adresse GAX |
 | | `GET /wallet/history` | Historique complet |
-| Games | `GET /games`, `/games/:id`, `/games/connections` | Bibliographie, fiche, connexions |
-| | `POST /games/:id/connect` | OAuth simule ou suivi manuel — **jamais de mot de passe de jeu** |
-| | `POST /games/:id/sync` | Synchronisation (données virtuelles déterministes) + récompenses créditées |
+| Games | `GET /games`, `/games/:id`, `/games/connections` | Mondes GAX Arena, fiche, mondes rejoints |
+| | `POST /games/:id/connect` | Rejoindre un Monde Arena |
+| | `POST /games/:id/sync` | Lancer une expédition (objets de collection + récompenses créditées) |
 | | `POST /games/:id/disconnect` / `revoke` | Déconnexion / révocation des autorisations |
-| Market | `GET /market`, `/market/:id`, `POST /market/:id/buy`, `POST /market/offer` | Marché (virtuel) |
+| Market | `GET /market`, `/market/:id`, `POST /market/:id/buy`, `POST /market/offer`, `POST /market/:id/cancel` | Marketplace entre joueurs en GAX (vendeur crédité) |
+| Plateformes | `POST /integrations/steam/connect`, `GET /integrations/epic/authorize`, `GET /integrations/epic/callback` | Steam Web API (URL de profil, identifiant ou SteamID64) ; OAuth2 Epic en 1 clic |
 | Trading réel | `GET /trade/top?limit` | Top 250 mondial (Binance + CoinGecko, repli sim) |
 | | `GET /trade/global` | Stats globales CoinGecko (mcap, volume, dominances) |
 | | `GET /trade/klines?symbol&interval&limit` | Bougies OHLCV (Binance, repli sim) |
@@ -126,7 +142,7 @@ public/
 | | `POST /engagement/verify` (201) | Déclarer une publication (fairplay : domaine, 1/jour, plafond 5) |
 | | `POST /engagement/claim-tier/:n` (201) | Réclamer un palier de points atteint |
 | Activité & rétention | `GET /activity` | État de décote : règle, GAX total, jours d'inactivité, scénarios ; appliquée la décote différée (tx `inactivity_decay`) |
-| | `POST /activity/simulate-inactivity` (201) | (test) Remonter l'ancre d'activité de N jours pour tester la décote |
+| | `POST /activity/simulate-inactivity` (201) | Outil de développement (404 en production) |
 | Analyse marché | `GET /analysis` | Vue d'ensemble : régime risk-on/off, 8 secteurs + overlays, 8 événements géo, méthode, 4 suggestions, top 250 scoré |
 | | `GET /analysis/asset/:sym` | Fiche détaillée : score décomposé par pilier + bougies 4 h + événements du secteur (404 si inconnu) |
 
@@ -136,7 +152,7 @@ public/
 - **2FA TOTP** : implémentation RFC 6238 (HMAC-SHA1, fenêtre ±1), provisioning via un lien `otpauth://` et le secret affiché (pas de QR code tant qu'un encodeur QR standard n'est pas intégré).
 - **Sessions** : jetons aléatoires 192 bits, HttpOnly, SameSite=Lax, TTL 7 j, révocables, purge périodique.
 - **Wallet non-custodial** : le seed et les clés privées sont générés **côté navigateur** ; le serveur ne stocke que les adresses publiques (`keyStored: false`). Aucune clé dans les logs, ni dans l'API, ni dans l'admin.
-- **Jeux** : aucun mot de passe gaming demandé ; aucune automatisation interdite (bot/scraping) ; seules les intégrations `officialApi: true` autorisent la synchro automatique — les autres jeux restent en mode virtuel.
+- **Jeux** : aucun mot de passe gaming demandé ; aucune automatisation interdite (bot/scraping) ; seules les intégrations `officialApi: true` autorisent la synchro automatique — les Mondes GAX Arena sont des jeux internes à GAX.
 - **HTTP** : CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Anti-abus** : rate limiting par IP (60 req/min), validation et assainissement des entrées, tailles de corps plafonnées.
 
@@ -151,8 +167,8 @@ public/
 
 ## Avant d'encaisser de l'argent réel
 
-- **Stripe** : brancher Checkout + webhooks sur `POST /api/exclusive/elite/checkout` (aujourd'hui 501).
-- **E-mails transactionnels** (SMTP/SES/Resend) pour la vérification et la réinitialisation de mot de passe.
+- **Paiements** : GAX n'encaisse rien aujourd'hui (Elite gratuit). Un abonnement payant demanderait Stripe Checkout + webhooks.
+- **E-mails transactionnels** : renseigner `GAX_RESEND_API_KEY` et `GAX_MAIL_FROM` (domaine vérifié chez Resend).
 - **QR code 2FA** : intégrer un encodeur QR standard (aujourd'hui lien `otpauth://` + secret).
 - **Crypto réelle** : toute conservation ou échange réel de crypto-actifs pour le public en France/UE relève de
   MiCA (agrément CASP auprès de l'AMF) — c'est pourquoi GAX reste en valeurs virtuelles.

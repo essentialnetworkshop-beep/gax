@@ -39,6 +39,9 @@ async function main() {
   // signup
   const su = await req("POST", "/auth/signup", { email: "alice@ex.com", username: "alice", password: "superSecret1", country: "FR" });
   check("signup 201", su.status === 201 && su.data.user?.username === "alice", su);
+  check("signup : aucun secret TOTP exposé", su.data.user.totpSecret === undefined);
+  check("signup : vérification e-mail (sans service e-mail : code dev uniquement)", su.data.emailVerification?.delivery === "none" && /^\d{6}$/.test(su.data.emailVerification?.code || ""), su.data.emailVerification);
+  check("signup : vidéo de bienvenue pas encore vue", !su.data.user.welcomeVideoSeenAt);
   check("pas de fuite passwordHash", su.data.user.passwordHash === undefined);
   const ck = su.cookie;
   check("cookie session set", /gax_session=/.test(ck));
@@ -58,20 +61,37 @@ async function main() {
   const noAuth = await req("GET", "/dashboard/summary");
   check("dashboard protégé -> 401", noAuth.status === 401, noAuth);
   const dash = await req("GET", "/dashboard/summary", undefined, ck2);
-  check("dashboard ok + démo marquée", dash.status === 200 && dash.data.portfolio.demo === true, dash);
+  check("dashboard ok + Arena marqué virtual", dash.status === 200 && dash.data.portfolio.virtual === true && dash.data.portfolio.demo === undefined, dash);
 
   // wallet non-custodial
   const wnet = await req("GET", "/wallet/networks", undefined, ck2);
-  check("networks démo", wnet.data.networks.every((n) => n.realIntegration === false), wnet);
+  check("réseaux (aucune intégration on-chain réelle)", wnet.data.networks.every((n) => n.realIntegration === false), wnet);
   const wcreate = await req("POST", "/wallet/create", { address: "0xabcdef1234567890abcdef1234567890abcdef12", label: "Main", network: "ethereum" }, ck2);
   check("wallet créé (adresse seule)", wcreate.status === 201 && wcreate.data.wallet.keyStored === false, wcreate);
   const wid = wcreate.data.wallet.id;
   const dep = await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: 500 }, ck2);
-  check("dépôt simulé -> solde 500", dep.data.balances?.GAX?.amount === 500, dep);
-  const sendPending = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "0xdeadbeef", amount: 100 }, ck2);
-  check("envoi en attente -> statut pending, solde inchangé", sendPending.data.tx?.status === "pending" && sendPending.data.balances?.GAX?.amount === 500, sendPending);
-  const send = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "0xdeadbeef", amount: 100, instant: true }, ck2);
-  check("envoi confirmé -> solde 400", send.data.tx?.status === "confirmed" && send.data.balances?.GAX?.amount === 400, send);
+  check("Recharge Arena -> solde 500", dep.data.balances?.GAX?.amount === 500 && dep.data.refill?.capUsd > 0, dep);
+  const depBad = await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: -5 }, ck2);
+  check("Recharge Arena : montant négatif -> 400", depBad.status === 400, depBad.data);
+  const depCap = await req("POST", "/wallet/deposit", { walletId: wid, symbol: "ETH", amount: 1000 }, ck2);
+  check("Recharge Arena : plafond quotidien -> 429 refill_cap", depCap.status === 429 && depCap.data.error === "refill_cap", depCap.data);
+  // transfert entre joueurs (destinataire réel : carol)
+  const carol = await req("POST", "/auth/signup", { email: "carol@ex.com", username: "carol", password: "carolSecret1" });
+  const ckC = carol.cookie;
+  const cw = await req("POST", "/wallet/create", { address: "0x1111111111111111111111111111111111111111", label: "Wallet GAX", network: "ethereum" }, ckC);
+  const sendUnknown = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "@personne", amount: 10 }, ck2);
+  check("envoi : destinataire inconnu -> 404", sendUnknown.status === 404 && sendUnknown.data.error === "recipient_not_found", sendUnknown.data);
+  const sendSelf = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "@alice", amount: 10 }, ck2);
+  check("envoi : à soi-même -> 400", sendSelf.status === 400 && sendSelf.data.error === "same_wallet", sendSelf.data);
+  const sendTooMuch = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "@carol", amount: 99999 }, ck2);
+  check("envoi : solde insuffisant -> 400", sendTooMuch.status === 400, sendTooMuch.data);
+  const send = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "@carol", amount: 100 }, ck2);
+  check("envoi à @carol confirmé -> solde 400", send.status === 200 && send.data.tx?.status === "confirmed" && send.data.balances?.GAX?.amount === 400 && send.data.recipient === "carol", send);
+  const cwal = await req("GET", "/wallet", undefined, ckC);
+  check("carol a reçu 100 GAX", cwal.data.wallets?.[0]?.balances?.GAX?.amount === 100, cwal.data.wallets?.[0]?.balances);
+  const sendAddr = await req("POST", "/wallet/send", { walletId: wid, symbol: "GAX", to: "0x1111111111111111111111111111111111111111", amount: 50 }, ck2);
+  check("envoi par adresse GAX -> 350", sendAddr.data.balances?.GAX?.amount === 350, sendAddr.data);
+  await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: 50 }, ck2);
 
   // 2FA
   const en = await req("POST", "/auth/2fa/enable", {}, ck2);
@@ -93,9 +113,10 @@ async function main() {
   const f = await req("GET", "/games?genre=MMORPG", undefined, ck2);
   check("filtre genre MMORPG", f.data.games.every((g) => g.genre === "MMORPG"), f);
   const conn = await req("POST", "/games/g_axion/connect", { method: "oauth" }, ck2);
-  check("connexion jeu (démo marquée)", conn.data.connection?.demo === true, conn);
+  check("Monde Arena rejoint (virtual marqué)", conn.data.connection?.virtual === true && conn.data.connection?.status === "arena" && conn.data.connection?.demo === undefined, conn);
   const sync = await req("POST", "/games/g_axion/sync", {}, ck2);
-  check("sync démo avec valuation", sync.data.valuation?.totalUsd > 0 && sync.data.simulated === true, sync);
+  check("expédition Arena avec valuation", sync.data.valuation?.totalUsd > 0 && sync.data.virtual === true && sync.data.simulated === undefined, sync);
+  check("expédition : aucun actif présenté comme on-chain", sync.data.assets.every((a) => a.network === "gax-arena"), sync.data.assets?.[0]);
   // récompenses créditées au wallet
   const d2 = await req("GET", "/dashboard/summary", undefined, ck2);
   check("récompenses de jeu créditées", d2.data.portfolio.games.byGame.some((g) => g.valueUsd > 0), d2.data.portfolio.games);
@@ -105,12 +126,28 @@ async function main() {
   check("marché seed (5)", mk.data.items?.length >= 5, mk);
   // Article abordable (35 $) -> achat réussi + solde déduit
   const buy = await req("POST", "/market/m4/buy", { payment: "GAX" }, ck2);
-  check("achat simulé (m4) + solde déduit", buy.status === 200 && buy.data.purchase?.tx?.direction === "out" && buy.data.purchase?.tx?.type === "market_buy", buy);
+  check("achat marketplace (m4) en GAX + solde déduit", buy.status === 200 && buy.data.purchase?.priceGax > 0 && buy.data.purchase?.tx?.direction === "out" && buy.data.purchase?.tx?.type === "market_buy", buy);
   // Article trop cher (180 $) -> rejet propre solde insuffisant (comportement sécurisé)
   const tooExpensive = await req("POST", "/market/m2/buy", { payment: "GAX" }, ck2);
   check("achat insolvable rejeté -> 400 insufficient_funds", tooExpensive.status === 400 && tooExpensive.data.error === "insufficient_funds", tooExpensive);
-  const offer = await req("POST", "/market/offer", { name: "Ma Épique Lame", priceUsd: 120, category: "item", rarity: "epic" }, ck2);
-  check("offre publiée", offer.status === 201 && offer.data.offer?.owner === "alice", offer);
+  const buyAgain = await req("POST", "/market/m4/buy", { payment: "GAX" }, ck2);
+  check("objet déjà vendu -> refus", buyAgain.status >= 400, buyAgain.data);
+  const offer = await req("POST", "/market/offer", { name: "Ma Épique Lame", priceGax: 40, category: "item", rarity: "epic" }, ck2);
+  check("offre publiée (prix en GAX)", offer.status === 201 && offer.data.offer?.owner === "alice" && offer.data.offer?.priceGax === 40, offer);
+  const offerId = offer.data.offer?.id;
+  const ownBuy = await req("POST", "/market/" + offerId + "/buy", { payment: "GAX" }, ck2);
+  check("acheter sa propre offre -> refus", ownBuy.status >= 400, ownBuy.data);
+  // vente entre joueurs : carol achète l'offre d'alice, alice est créditée
+  const aliceBefore = (await req("GET", "/wallet", undefined, ck2)).data.wallets[0].balances.GAX.amount;
+  const p2p = await req("POST", "/market/" + offerId + "/buy", { payment: "GAX" }, ckC);
+  const aliceAfter = (await req("GET", "/wallet", undefined, ck2)).data.wallets[0].balances.GAX.amount;
+  check("vente P2P : carol achète 40 GAX", p2p.status === 200 && p2p.data.purchase?.priceGax === 40, p2p.data);
+  check("vente P2P : vendeuse créditée de 40 GAX", Math.abs(aliceAfter - aliceBefore - 40) < 1e-6, { aliceBefore, aliceAfter });
+  const offer2 = await req("POST", "/market/offer", { name: "Bouclier Néon", priceGax: 15, category: "item", rarity: "rare" }, ck2);
+  const cancelOther = await req("POST", "/market/" + offer2.data.offer?.id + "/cancel", {}, ckC);
+  check("retirer l'offre d'un autre -> refus", cancelOther.status >= 400, cancelOther.data);
+  const cancel = await req("POST", "/market/" + offer2.data.offer?.id + "/cancel", {}, ck2);
+  check("retirer son offre -> ok", cancel.status === 200, cancel.data);
 
   // ---------- Trading (données réelles + repli simulé, swap, ordres limites) ----------
   const prices = await req("GET", "/trade/prices");
@@ -134,7 +171,7 @@ async function main() {
   await req("POST", "/wallet/deposit", { walletId: wid, symbol: "USDT", amount: 500 }, ck2);
   await req("POST", "/wallet/deposit", { walletId: wid, symbol: "GAX", amount: 100 }, ck2);
   const swap = await req("POST", "/trade/swap", { from: "USDT", to: "ETH", amount: 50 }, ck2);
-  check("swap USDT→ETH (démo)", swap.status === 200 && swap.data.conversion?.out > 0 && swap.data.demo === true, swap);
+  check("swap USDT→ETH (Arena)", swap.status === 200 && swap.data.conversion?.out > 0 && swap.data.virtual === true, swap);
 
   const liveGax = prices.data.quotes.find((x) => x.symbol === "GAX").price;
   const order = await req("POST", "/trade/orders", { side: "buy", symbol: "GAX", amount: 10, limitPrice: liveGax * 1.5 }, ck2);
@@ -174,7 +211,7 @@ async function main() {
 
   // ---------- DeFi : staking / lending / borrowing ----------
   const dfs = await req("GET", "/defi/services", undefined, ck2);
-  check("4 services DeFi (démo)", dfs.data.services?.length === 4 && dfs.data.demo === true, dfs);
+  check("4 services DeFi (Arena)", dfs.data.services?.length === 4 && dfs.data.virtual === true, dfs);
   const stake = await req("POST", "/defi/stake/open", { amount: 50 }, ck2);
   check("staking GAX (50) ouvert", stake.status === 201 && stake.data.position?.type === "staking", stake);
   const close = await req("POST", "/defi/stake/close", { positionId: stake.data.position.id }, ck2);
@@ -208,7 +245,7 @@ async function main() {
   const iStBad = await req("POST", "/integrations/steam/connect", { apiKey: "fauxkey123", steamId64: "76561198000000000" }, ck2);
   const iStRejected = [400, 502].includes(iStBad.status) && ["invalid_key", "bad_params", "steam_unavailable", "steam_error", "steam_notfound"].includes(iStBad.data.error);
   check("Steam clé invalide rejeté proprement (API réelle)", iStRejected, iStBad.data.error || iStBad.status);
-  const iStBadId = await req("POST", "/integrations/steam/connect", { apiKey: "clé", steamId64: "abc" }, ck2);
+  const iStBadId = await req("POST", "/integrations/steam/connect", { apiKey: "clé", steamId64: "123" }, ck2);
   check("SteamID64 invalide -> 400", iStBadId.status === 400 && iStBadId.data.error === "bad_steamid", iStBadId.data.error || iStBadId.status);
   const iStNoKey = await req("POST", "/integrations/steam/connect", { steamId64: "76561198000000000" }, ck2);
   check("Steam sans clé -> 400", iStNoKey.status === 400, iStNoKey.status);
@@ -393,7 +430,7 @@ async function main() {
 
   // reset password
   const rs = await req("POST", "/auth/reset", { email: "alice@ex.com" });
-  check("reset code généré (démo)", rs.data.code?.length === 6, rs);
+  check("reset : code affiché en développement local uniquement", rs.data.code?.length === 6, rs);
   const ra = await req("POST", "/auth/reset/apply", { taskId: rs.data.taskId, code: rs.data.code, newPassword: "anotherSecret9" });
   check("reset appliqué", ra.status === 200, ra);
   const log3 = await req("POST", "/auth/login", { identifier: "alice@ex.com", password: "anotherSecret9" });
@@ -423,7 +460,15 @@ async function main() {
     check("ressource " + asset + " servie", ar.status === 200, ar.status);
   }
   const meta = await req("GET", "/site/meta");
-  check("méta du site (édition officielle, Stripe à venir)", meta.data.edition === "officielle" && meta.data.payments.stripe === false && meta.data.virtual.length > 0, meta.data);
+  check("méta du site (édition officielle, aucun paiement)", meta.data.edition === "officielle" && meta.data.payments.stripe === false && meta.data.payments.status === "none" && meta.data.virtual.length > 0, meta.data);
+  check("méta : fonctionnalités (e-mail désactivé par défaut, vidéo de bienvenue)", meta.data.features?.email === false && meta.data.features?.welcomeVideo?.src === "/media/gax-bienvenue-1080p.mp4", meta.data.features);
+  const vHead = await fetch(BASE + "/media/gax-bienvenue-1080p.mp4", { headers: { Range: "bytes=0-1023" } });
+  check("vidéo de bienvenue servie en streaming (206 + video/mp4)", vHead.status === 206 && vHead.headers.get("content-type") === "video/mp4" && /^bytes 0-1023\//.test(vHead.headers.get("content-range") || ""), vHead.status);
+  await vHead.arrayBuffer().catch(() => {});
+  const poster = await fetch(BASE + "/media/gax-bienvenue-poster.jpg");
+  check("affiche de la vidéo servie", poster.status === 200 && poster.headers.get("content-type") === "image/jpeg", poster.status);
+  await poster.arrayBuffer().catch(() => {});
+  check("CSP : media-src 'self'", /media-src 'self'/.test(poster.headers.get("content-security-policy") || ""));
   const LG = meta.data.legal || {};
   check("mentions légales : éditeur, directeur et contact par défaut", LG.publisher === "Essential Network" && LG.director === "Florian Blanchard" && LG.email === "essential.network.shop@gmail.com", LG);
   check("mentions légales : hébergeur Render vérifié (adresse + téléphone)", LG.host && LG.host.name === "Render Services, Inc." && /525 Brannan Street/.test(LG.host.address) && !!LG.host.phone, LG.host);
@@ -454,9 +499,9 @@ async function main() {
   check("session authentifiée (sans fuite de hash)", sess1.data.authenticated === true && sess1.data.user.username === "bob" && !JSON.stringify(sess1.data).includes("passwordHash"), sess1.data);
 
   const el0 = await req("GET", "/exclusive/elite", undefined, cb);
-  check("Elite : inactif par défaut, 5 avantages, abonnement Stripe à venir", el0.data.active === false && el0.data.perks.length === 5 && el0.data.offers.subscription.available === false && el0.data.offers.subscription.provider === "stripe", el0.data);
+  check("Elite : inactif par défaut, 5 avantages, aucune offre payante", el0.data.active === false && el0.data.perks.length === 5 && el0.data.offers.subscription === undefined && el0.data.offers.season?.gemsBonusPct === 25, el0.data);
   const elPay = await req("POST", "/exclusive/elite/checkout", {}, cb);
-  check("Elite : paiement réel non branché -> 501", elPay.status === 501 && elPay.data.error === "payment_unavailable", elPay);
+  check("Elite : aucun paiement possible -> 410", elPay.status === 410 && elPay.data.error === "no_payment", elPay);
   const elGems = await req("POST", "/exclusive/elite/gems", {}, cb);
   check("Elite : gemmes insuffisantes -> 402", elGems.status === 402, elGems);
 
@@ -518,6 +563,55 @@ async function main() {
   delete process.env.NODE_ENV;
   check("production : aucun code de reset exposé", rsProd.status === 200 && rsProd.data.code === undefined && rsProd.data.taskId === undefined, rsProd.data);
   check("production : réponse identique compte existant/inexistant", JSON.stringify(rsProd.data) === JSON.stringify(rsProdNone.data));
+  // Production : le code de vérification d'e-mail n'est jamais exposé
+  process.env.NODE_ENV = "production";
+  const dave = await req("POST", "/auth/signup", { email: "dave@ex.com", username: "dave", password: "daveSecret12" });
+  const daveCode = await req("GET", "/auth/email-code", undefined, dave.cookie);
+  const resendOff = await req("POST", "/auth/email-code/send", {}, dave.cookie);
+  const simProd = await req("POST", "/activity/simulate-inactivity", { days: 3 }, dave.cookie);
+  delete process.env.NODE_ENV;
+  check("production : signup sans code de vérification exposé", dave.status === 201 && dave.data.emailVerification?.code === undefined && dave.data.emailVerification?.taskId, dave.data.emailVerification);
+  check("production : /auth/email-code ne renvoie pas le code", daveCode.status === 200 && daveCode.data.code === null, daveCode.data);
+  check("sans service e-mail : renvoi de code -> 503 mail_disabled", resendOff.status === 503 && resendOff.data.error === "mail_disabled", resendOff.data);
+  check("production : outil de simulation d'inactivité indisponible", simProd.status === 404, simProd.status);
+  // Vérification d'e-mail : le code d'un autre compte est refusé
+  const aliceTask = su.data.emailVerification;
+  const crossVerify = await req("POST", "/profile/verify-email", { taskId: aliceTask.taskId, code: aliceTask.code }, dave.cookie);
+  check("vérification e-mail : tâche d'un autre compte refusée", crossVerify.status === 400, crossVerify.data);
+  // Vidéo de bienvenue : drapeau posé une seule fois, exposé dans la session
+  const ws0 = await req("GET", "/auth/session", undefined, dave.cookie);
+  const ws1 = await req("POST", "/auth/welcome-seen", {}, dave.cookie);
+  const ws2 = await req("POST", "/auth/welcome-seen", {}, dave.cookie);
+  const ws3 = await req("GET", "/auth/session", undefined, dave.cookie);
+  check("vidéo de bienvenue : non vue -> vue (drapeau stable)", ws0.data.user.welcomeVideoSeenAt === null && !!ws1.data.welcomeVideoSeenAt && ws1.data.welcomeVideoSeenAt === ws2.data.welcomeVideoSeenAt && ws3.data.user.welcomeVideoSeenAt === ws1.data.welcomeVideoSeenAt, [ws0.data.user, ws1.data, ws3.data.user]);
+  // E-mails transactionnels (Resend simulé localement) : code envoyé par e-mail, jamais renvoyé par l'API
+  const realFetch = global.fetch; const mails = [];
+  global.fetch = async (u, o) => {
+    if (String(u).startsWith("https://api.resend.com/")) { mails.push(JSON.parse(o.body)); return new Response(JSON.stringify({ id: "em_" + mails.length }), { status: 200, headers: { "Content-Type": "application/json" } }); }
+    return realFetch(u, o);
+  };
+  process.env.GAX_RESEND_API_KEY = "re_test"; process.env.GAX_MAIL_FROM = "GAX <bienvenue@exemple.fr>";
+  const erin = await req("POST", "/auth/signup", { email: "erin@ex.com", username: "erin", password: "erinSecret12" });
+  await new Promise((r) => setTimeout(r, 50));
+  const vMail = mails.find((m) => m.to.includes("erin@ex.com"));
+  const vCode = vMail && (vMail.text.match(/\b(\d{6})\b/) || [])[1];
+  check("e-mail : signup -> e-mail de vérification envoyé, code absent de la réponse", erin.data.emailVerification?.delivery === "email" && erin.data.emailVerification?.code === undefined && !!vCode, { ev: erin.data.emailVerification, mails: mails.length });
+  const erinVerify = await req("POST", "/profile/verify-email", { code: vCode }, erin.cookie);
+  check("e-mail : code reçu -> adresse vérifiée", erinVerify.status === 200 && erinVerify.data.verified === true, erinVerify.data);
+  const rsMail = await req("POST", "/auth/reset", { email: "erin@ex.com" });
+  const rsMailNone = await req("POST", "/auth/reset", { email: "inconnu@ex.com" });
+  await new Promise((r) => setTimeout(r, 50));
+  const rMail = mails.filter((m) => m.to.includes("erin@ex.com")).pop();
+  const rCode = rMail && (rMail.text.match(/\b(\d{6})\b/) || [])[1];
+  check("e-mail : reset -> code par e-mail, jamais dans la réponse", rsMail.data.emailDelivery === true && rsMail.data.code === undefined && !!rsMail.data.taskId && rCode && rCode !== vCode, rsMail.data);
+  check("e-mail : reset compte inconnu -> même forme de réponse, aucun e-mail", rsMailNone.data.emailDelivery === true && !!rsMailNone.data.taskId && !mails.some((m) => m.to.includes("inconnu@ex.com")));
+  const rsApply = await req("POST", "/auth/reset/apply", { taskId: rsMail.data.taskId, code: rCode, newPassword: "erinNouveau34" });
+  const erinLogin = await req("POST", "/auth/login", { identifier: "erin", password: "erinNouveau34" });
+  check("e-mail : nouveau mot de passe appliqué avec le code reçu", rsApply.status === 200 && erinLogin.status === 200, [rsApply.data, erinLogin.status]);
+  delete process.env.GAX_RESEND_API_KEY; delete process.env.GAX_MAIL_FROM; global.fetch = realFetch;
+
+  const wsAnon = await req("POST", "/auth/welcome-seen", {});
+  check("vidéo de bienvenue : drapeau protégé (401 sans session)", wsAnon.status === 401, wsAnon.status);
 
   // sécurité : en-têtes
   const hr = await fetch("http://127.0.0.1:45123/healthz");

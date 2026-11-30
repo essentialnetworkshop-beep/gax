@@ -3,6 +3,12 @@
 const { ok, readBody, cleanString, HttpError } = require("./router");
 const pkg = require("../package.json");
 const { createRateLimiter } = require("../lib/security");
+const mailer = require("../lib/mailer");
+const fs = require("fs");
+const path = require("path");
+// Version 4K servie localement si le fichier est présent (hors dépôt git : trop lourd).
+let _has4k = null;
+function has4k() { if (_has4k === null) _has4k = fs.existsSync(path.join(__dirname, "..", "public", "media", "gax-bienvenue-4k.mp4")); return _has4k; }
 const contactLimiter = createRateLimiter({ max: 5, windowMs: 10 * 60_000 });
 
 // Valeurs par défaut vérifiées le 30/11/2026 (sources publiques) ; chaque champ reste surchargeable
@@ -67,7 +73,13 @@ function register(reg, services) {
       version: pkg.version,
       edition: "officielle",
       legal: legal(),
-      payments: { stripe: false, status: "coming_soon" },
+      payments: { stripe: false, status: "none", note: "Aucun paiement : GAX Arena est gratuit, sa monnaie de jeu n'a pas de valeur monétaire." },
+      features: {
+        email: mailer.enabled(),
+        steamServerKey: !!(process.env.GAX_STEAM_API_KEY || "").trim(),
+        epicOAuth: !!(process.env.GAX_EPIC_CLIENT_ID && process.env.GAX_EPIC_CLIENT_SECRET && process.env.GAX_PUBLIC_URL),
+        welcomeVideo: { src: "/media/gax-bienvenue-1080p.mp4", poster: "/media/gax-bienvenue-poster.jpg", src4k: (process.env.GAX_WELCOME_VIDEO_4K_URL || "").trim() || (has4k() ? "/media/gax-bienvenue-4k.mp4" : null) },
+      },
       realData: ["Cours, graphiques et carnets crypto (Binance, CoinGecko)", "Connexion Steam (API officielle) et Epic Games (OAuth2)"],
       virtual: ["Solde du wallet GAX et transactions", "Token GAX", "Achats de la marketplace", "DeFi (staking, prêts)", "Airdrops, gemmes, objets du coffre"],
     });

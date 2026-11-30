@@ -58,6 +58,28 @@ function deferApiResponse(res) {
   };
 }
 
+function serveVideo(req, res, filePath, type) {
+  fs.stat(filePath, (err, st) => {
+    if (err || !st.isFile()) return sendJson(res, 404, { ok: false, error: "not_found", message: "Ressource introuvable." });
+    const size = st.size;
+    const base = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=604800" };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || "").trim());
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? parseInt(m[1], 10) : size - parseInt(m[2], 10);
+      let end = m[1] && m[2] ? parseInt(m[2], 10) : size - 1;
+      if (!m[1]) start = Math.max(0, start);
+      end = Math.min(end, size - 1);
+      if (start > end || start >= size) { res.writeHead(416, { ...base, "Content-Range": `bytes */${size}` }); return res.end(); }
+      res.writeHead(206, { ...base, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+      if (req.method === "HEAD") return res.end();
+      return fs.createReadStream(filePath, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...base, "Content-Length": size });
+    if (req.method === "HEAD") return res.end();
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
+
 function decodeURIComponentSafe(p) {
   try { return decodeURIComponent(p); } catch { return p; }
 }
@@ -95,7 +117,7 @@ async function main() {
   const price = new PriceEngine(db, wallet, COINS);
   const market = new RealMarketFeed(db);
   // Les prix « réels » (Binance/CoinGecko) priment pour la valorisation ; le moteur simulé
-  // reste la source d'exécution des ordres limites (le GAX est un token interne de démo).
+  // reste la source d'exécution des ordres limites (le GAX est la monnaie interne de GAX Arena).
   wallet.setPricing((sym) => market.priceOf(sym) ?? price.priceOf(sym));
   market.onRefresh = () => price.fillOrders();
   // Le moteur d'exécution des ordres utilise le cours réel (Binance/CG) quand l'actif y est connu.
@@ -207,6 +229,9 @@ async function main() {
     const filePath = path.normalize(path.join(PUBLIC_DIR, isRoot ? "index.html" : decodeURIComponentSafe(pathname)));
     if (!filePath.startsWith(PUBLIC_DIR + path.sep)) return serveIndex(req, res, 404);
     if (filePath.endsWith("index.html")) return serveIndex(req, res, isRoot ? 200 : 404);
+    // Vidéos : streaming avec requêtes Range (lecture progressive, mobile/Safari).
+    const vext = path.extname(filePath).toLowerCase();
+    if (vext === ".mp4" || vext === ".webm") return serveVideo(req, res, filePath, vext === ".mp4" ? "video/mp4" : "video/webm");
     fs.readFile(filePath, (err, data) => {
       if (err) {
         // Fichier statique manquant : 404 sec. Chemin « page » inconnu : page 404 de la SPA.
@@ -234,8 +259,8 @@ async function main() {
     console.log("");
     console.log(`  Édition officielle v${PKG.version}`);
     console.log("  - Marché crypto : cours, graphiques et carnets RÉELS (Binance + CoinGecko).");
-    console.log("  - Wallet GAX, token GAX, marketplace, DeFi, airdrops : solde VIRTUEL (aucune transaction réelle).");
-    console.log("  - Paiements : aucun encaissement (Stripe à brancher).");
+    console.log("  - Wallet GAX, token GAX, marketplace, DeFi, airdrops : GAX Arena (monnaie de jeu interne, aucune transaction réelle).");
+    console.log("  - Paiements : aucun (GAX Arena est gratuit, monnaie de jeu sans valeur monétaire).");
     console.log("==============================================================\n");
   });
 

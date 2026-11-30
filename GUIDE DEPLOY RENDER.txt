@@ -47,6 +47,20 @@ dans une base Supabase. Ne publie jamais la base locale data/ ni de secrets.
        GAX_CONTACT_EMAIL=essential.network.shop@gmail.com, hebergeur Render (Francfort).
      puis redeploie.
 
+4) OPTIONNEL : BRANCHER LES SERVICES EXTERNES (Environment, puis redeploie)
+  - E-mails transactionnels (verification, mot de passe oublie) via Resend :
+       GAX_RESEND_API_KEY = cle API Resend (resend.com > API Keys)
+       GAX_MAIL_FROM      = ex. GAX <bienvenue@ton-domaine.fr> (domaine verifie chez Resend)
+  - Steam en 1 champ (le joueur colle juste l'URL de son profil) :
+       GAX_STEAM_API_KEY  = cle Steam Web API (steamcommunity.com/dev/apikey)
+  - Epic Games en 1 clic (bouton "Se connecter avec Epic Games") :
+       GAX_EPIC_CLIENT_ID / GAX_EPIC_CLIENT_SECRET = application creee sur dev.epicgames.com
+       Redirect URI a declarer chez Epic : <GAX_PUBLIC_URL>/api/integrations/epic/callback
+  - GAX_ARENA_DAILY_REFILL_USD = plafond de Recharge Arena par joueur / 24 h (defaut 1000)
+  - GAX_WELCOME_VIDEO_4K_URL   = URL https de la video de bienvenue en 4K (bouton "Voir en 4K")
+  Sans ces variables, l'application fonctionne : parcours support pour les e-mails,
+  cle Steam saisie par le joueur, connexion Epic avec sa propre application.
+
 Les variables restent dans Render, jamais dans le code. En cas d'indisponibilite
 de Supabase, GAX refuse les modifications qui ne peuvent pas etre sauvegardees.
 La base Supabase conserve l'etat JSON et les fichiers image de preuves.

@@ -160,7 +160,7 @@ function viewLanding() {
                 h("li", {}, "🪙 Token GAX, gemmes, objets du coffre et points de saison"),
                 h("li", {}, "💼 Soldes du wallet GAX et transactions (aucune transaction on-chain)"),
                 h("li", {}, "🛒 Achats de la marketplace, DeFi et airdrops (mode entraînement)"),
-                h("li", {}, "💳 Abonnement Elite payant : bientôt disponible (paiement Stripe)")))))),
+                h("li", {}, "💎 GAX Elite : s'obtient en jouant, sans aucun paiement")))))),
 
       // ---------------- FAQ
       h("div", { class: "lwrap" },
@@ -168,7 +168,7 @@ function viewLanding() {
           h("div", { class: "sec-head reveal" }, h("div", { class: "eyebrow" }, "FAQ"), h("h2", {}, "Vos questions")),
           h("div", { class: "faq1" },
             ...[
-              ["GAX est-il gratuit ?", "Oui. La création de compte et l'ensemble des fonctionnalités sont gratuites. Un abonnement GAX Elite payant arrivera plus tard ; en attendant, Elite se débloque avec un essai de 7 jours ou avec des gemmes virtuelles."],
+              ["GAX est-il gratuit ?", "Oui. La création de compte et l'ensemble des fonctionnalités sont gratuites. GAX Elite aussi : il se débloque avec un essai de 7 jours ou avec les gemmes gagnées en jouant."],
               ["Les prix du marché sont-ils réels ?", "Oui. Les cours, graphiques et carnets proviennent en direct des API publiques de Binance et CoinGecko. Si ces services sont indisponibles, l'interface l'indique clairement."],
               ["Puis-je gagner ou perdre de l'argent réel ?", "Non. Le token GAX, les gemmes, les objets du coffre, le trading et la DeFi fonctionnent avec un solde virtuel, sans valeur monétaire et non convertible en euros. Rien sur GAX ne constitue un conseil en investissement."],
               ["Mes clés et mes comptes de jeu sont-ils en sécurité ?", "Votre phrase secrète est générée sur votre appareil et n'est jamais envoyée au serveur. Les plateformes de jeu se connectent uniquement via leurs mécanismes officiels : nous ne demandons jamais vos mots de passe de jeu."],

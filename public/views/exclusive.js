@@ -31,7 +31,7 @@ async function viewElite() {
       GAX.celebrate({ icon: "👑", title: "Bienvenue dans GAX Elite !", text: okMsg + " Vos avantages sont actifs jusqu'au " + fmtDate(r.until) + ".", cta: "Profiter de mes avantages", level: "big" });
       viewElite();
     } catch (e) {
-      if (e.code === "payment_unavailable") toast("Bientôt disponible", e.message, "warn");
+      if (e.code === "payment_unavailable") toast("GAX Elite", e.message, "warn");
       else toast("GAX Elite", e.message, "err");
       btn.disabled = false; btn.textContent = label;
     }
@@ -46,8 +46,7 @@ async function viewElite() {
   tBtn.addEventListener("click", () => act("/exclusive/elite/trial", tBtn, "Votre essai de 7 jours commence."));
   const gBtn = h("button", { class: "btn gold full", disabled: d.offers.gems.affordable ? null : "" }, d.offers.gems.affordable ? (d.active ? "Prolonger de 30 jours" : "Débloquer avec mes gemmes") : "Gemmes insuffisantes");
   gBtn.addEventListener("click", () => act("/exclusive/elite/gems", gBtn, "30 jours d'Elite ajoutés."));
-  const sBtn = h("button", { class: "btn full" }, "Être prévenu du lancement");
-  sBtn.addEventListener("click", async () => { try { await api("/exclusive/elite/checkout", { method: "POST" }); } catch (e) { toast("Bientôt disponible", e.message, "warn"); } });
+  const sBtn = h("a", { class: "btn full", href: "#/season" }, "Voir les quêtes de saison");
   body.replaceChildren(
     h("section", { class: "x-head card" }, h("div", { class: "xi" }, "👑"),
       h("div", { style: "flex:1" }, h("h2", {}, "GAX Elite"), h("p", {}, "Le statut des joueurs qui veulent plus : plus de coffres, de meilleures chances, plus de gemmes et un profil qui brille.")),
@@ -58,9 +57,9 @@ async function viewElite() {
         h("div", { class: "perk-grid" }, ...d.perks.map((p) => h("div", { class: "perk card" }, h("span", { class: "pi" }, p.icon), h("div", {}, h("b", {}, p.title), h("span", {}, p.desc))))))),
     h("div", { class: "offer-grid" },
       h("div", { class: "offer card" }, h("span", { class: "badge real", style: "align-self:flex-start" }, "Offert"), h("div", { class: "price" }, "0 € ", h("small", {}, "/ " + d.offers.trial.days + " jours")), h("p", {}, "Essai gratuit unique, sans carte bancaire. Tous les avantages Elite pendant une semaine."), tBtn),
-      h("div", { class: "offer card featured" }, h("span", { class: "badge soon", style: "align-self:flex-start" }, "Gemmes virtuelles"), h("div", { class: "price" }, fmtNum(d.offers.gems.cost) + " 💎 ", h("small", {}, "/ " + d.offers.gems.days + " jours")), h("p", {}, "Vous avez " + fmtNum(d.gems) + " gemmes. Gagnez-en avec les quêtes de saison, le bonus quotidien et le minage."), gBtn),
-      h("div", { class: "offer card" }, h("span", { class: "badge soon", style: "align-self:flex-start" }, "Bientôt disponible"), h("div", { class: "price" }, String(d.offers.subscription.plannedPriceEur).replace(".", ",") + " € ", h("small", {}, "/ mois")), h("p", {}, d.offers.subscription.note), sBtn)),
-    h("p", { class: "hint" }, "Les gemmes sont une monnaie virtuelle de jeu, sans valeur monétaire. Aucun paiement réel n'est collecté aujourd'hui."));
+      h("div", { class: "offer card featured" }, h("span", { class: "badge soon", style: "align-self:flex-start" }, "Avec vos gemmes"), h("div", { class: "price" }, fmtNum(d.offers.gems.cost) + " 💎 ", h("small", {}, "/ " + d.offers.gems.days + " jours")), h("p", {}, "Vous avez " + fmtNum(d.gems) + " gemmes. Gagnez-en avec les quêtes de saison, le bonus quotidien et le minage."), gBtn),
+      h("div", { class: "offer card" }, h("span", { class: "badge real", style: "align-self:flex-start" }, "Gratuit"), h("div", { class: "price" }, "+25 % ", h("small", {}, "de gemmes")), h("p", {}, "Les membres Elite gagnent 25 % de gemmes en plus sur chaque quête de saison : de quoi prolonger leur statut en jouant."), sBtn)),
+    h("p", { class: "hint" }, "Les gemmes sont la monnaie de jeu de GAX Arena, sans valeur monétaire. GAX Elite s'obtient uniquement en jouant : aucun paiement n'est demandé."));
   if (d.active) GAX.confetti({ count: 40, origin: { x: 0.3, y: 0.35 }, colors: ["#ffd76a", "#ff9f43", "#fff"] });
 }
 
@@ -129,7 +128,7 @@ function renderVault(body, d) {
       kpiBox("Coffres ouverts", fmtNum(d.stats.opens)), kpiBox("Collection", d.stats.unique + " / " + d.stats.total),
       kpiBox("Valeur de collection", fmtNum(d.stats.valueGax) + " GAX"), kpiBox("Meilleure rareté", d.stats.bestRarity ? rarLabel(d.stats.bestRarity) : "—")),
     h("div", { class: "chest-grid" }, ...chestEls),
-    h("div", { class: "section-head" }, h("h3", {}, "Ma collection"), h("span", { class: "pill-virtual" }, "Objets virtuels")),
+    h("div", { class: "section-head" }, h("h3", {}, "Ma collection"), h("span", { class: "pill-virtual" }, "Objets GAX Arena")),
     d.collection.length
       ? h("div", { class: "item-grid" }, ...d.collection.map((i) => itemCard(i)))
       : h("div", { class: "card empty" }, h("span", { class: "ei" }, "🗝️"), h("h3", {}, "Votre collection est vide"), h("p", {}, "Ouvrez votre coffre quotidien gratuit pour obtenir votre premier objet !")),
@@ -190,7 +189,7 @@ function renderSeason(body, d) {
     h("div", { class: "grid cols-2", style: "align-items:start" },
       h("div", {}, h("div", { class: "section-head", style: "margin-top:0" }, h("h3", {}, "Quêtes de saison")), h("div", { class: "quest-list" }, ...quests)),
       h("div", { class: "card" }, h("div", { class: "section-head", style: "margin-top:0" }, h("h3", {}, "Classement"), h("span", { class: "hint" }, "Joueurs inscrits uniquement")), board)),
-    h("p", { class: "hint", style: "margin-top:16px" }, "Points de saison et gemmes virtuels, sans valeur monétaire."));
+    h("p", { class: "hint", style: "margin-top:16px" }, "Points de saison et gemmes GAX Arena, sans valeur monétaire."));
 }
 
 // ============================================================ Profil joueur + estimation d'inventaire
@@ -204,7 +203,7 @@ async function viewPlayer() {
   try { [p, v] = await Promise.all([api("/exclusive/profile"), api("/exclusive/valuation")]); } catch (e) { return exError(body, e, viewPlayer); }
   const pct = Math.round((p.intoLevel / p.outOfLevel) * 100);
   const totalEl = h("div", { class: "val-total grad-text" }, fmtUsd(0));
-  const row = (label, value, src) => h("tr", {}, h("td", {}, label), h("td", {}, src ? h("span", { class: "src " + src }, src === "real" ? "COURS RÉEL" : "VIRTUEL") : ""), h("td", { style: "text-align:right", class: "mono" }, value));
+  const row = (label, value, src) => h("tr", {}, h("td", {}, label), h("td", {}, src ? h("span", { class: "src " + src }, src === "real" ? "COURS RÉEL" : "ARENA") : ""), h("td", { style: "text-align:right", class: "mono" }, value));
   body.replaceChildren(
     h("section", { class: "player-card card glow-border" },
       h("div", { class: "pav" + (p.elite ? " elite" : "") }, (p.username || "?")[0].toUpperCase()),
@@ -224,7 +223,7 @@ async function viewPlayer() {
         h("div", { class: "hint" }, "Valeur totale estimée"), totalEl,
         v.change ? h("div", { style: "color:" + (v.change.usd >= 0 ? "var(--ok)" : "var(--danger)") }, (v.change.usd >= 0 ? "▲ " : "▼ ") + fmtUsd(Math.abs(v.change.usd)) + (v.change.pct != null ? " (" + v.change.pct + " %)" : "") + " depuis le " + new Date(v.change.since).toLocaleDateString("fr-FR")) : h("div", { class: "hint" }, "Revenez demain pour suivre l'évolution."),
         h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:12px" },
-          h("span", { class: "src real" }, "Au cours réel : " + fmtUsd(v.realPricedUsd)), h("span", { class: "src virtual" }, "Virtuel : " + fmtUsd(v.virtualUsd))),
+          h("span", { class: "src real" }, "Au cours réel : " + fmtUsd(v.realPricedUsd)), h("span", { class: "src virtual" }, "GAX Arena : " + fmtUsd(v.virtualUsd))),
         v.history.length > 1 ? h("div", { html: sparkline(v.history.map((x) => x.totalUsd), "#8b5cf6"), style: "margin-top:12px" }) : null,
         h("p", { class: "hint", style: "margin-top:12px" }, v.note)),
       h("div", { class: "card" },

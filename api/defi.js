@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Services DeFi (staking, lending, borrowing — virtuel).
+// GAX — API Services DeFi (staking, lending, borrowing).
 const { ok, requireAuth, readBody, HttpError, cleanString } = require("./router");
 
 function register(reg, services) {
@@ -11,7 +11,7 @@ function register(reg, services) {
 
   reg.get("/defi/positions", (ctx) => {
     const user = requireAuth(ctx);
-    ok(ctx.res, { positions: defi.positionsOf(user.id), demo: true });
+    ok(ctx.res, { positions: defi.positionsOf(user.id), virtual: true });
   });
 
   reg.post("/defi/:serviceId/open", async (ctx) => {

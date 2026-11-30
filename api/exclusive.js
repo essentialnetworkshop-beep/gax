@@ -9,10 +9,10 @@ function register(reg, services) {
   reg.get("/exclusive/elite", (ctx) => ok(ctx.res, exclusive.eliteStatus(requireAuth(ctx).id)));
   reg.post("/exclusive/elite/trial", (ctx) => ok(ctx.res, exclusive.startTrial(requireAuth(ctx).id)));
   reg.post("/exclusive/elite/gems", (ctx) => ok(ctx.res, exclusive.unlockWithGems(requireAuth(ctx).id)));
-  // Paiement réel : volontairement non branché tant que Stripe n'est pas configuré.
+  // Aucun paiement : GAX Elite s'obtient en jouant (essai gratuit ou gemmes gagnées).
   reg.post("/exclusive/elite/checkout", (ctx) => {
     requireAuth(ctx);
-    throw new HttpError(501, "payment_unavailable", "Le paiement par carte arrive bientôt (intégration Stripe en préparation). Aucun montant n'a été débité.", { provider: "stripe", comingSoon: true });
+    throw new HttpError(410, "no_payment", "GAX Elite ne s'achète pas : activez l'essai gratuit ou débloquez-le avec vos gemmes. Aucun paiement n'est jamais demandé.");
   });
 
   // ---------- Coffre d'objets rares ----------

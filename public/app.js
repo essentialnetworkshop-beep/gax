@@ -83,7 +83,7 @@ function clientSeedPhrase() {
   const hex = clientRandomHex(24);
   return hex.match(/../g).map((p) => WORDS[parseInt(p, 16) % WORDS.length]).join(" ");
 }
-// Hachage FNV-1a -> pseudo-adresse EVM (virtuel, non déterministe cryptographique EVM réelle)
+// Hachage FNV-1a -> pseudo-adresse EVM (non déterministe cryptographique EVM réelle)
 function clientAddressFromSeed(seed) {
   let hsh = 0x811c9dc5;
   const msg = seed + ":gax";
@@ -182,8 +182,9 @@ function viewSignup() {
         const data = await api("/auth/signup", { method: "POST", body: {
           email: $("#su-email").value, username: $("#su-username").value, password: $("#su-pw").value, country: $("#su-country").value,
         } });
-        enterApp(data);
-        GAX.celebrate({ icon: "🎮", title: "Bienvenue sur GAX !", text: "Votre aventure commence. Réclamez votre coffre de bienvenue dans Récompenses, puis activez la 2FA pour protéger votre compte.", cta: "C'est parti !", level: "big" });
+        await enterApp(data);
+        const celebrate = () => GAX.celebrate({ icon: "🎮", title: "Bienvenue sur GAX !", text: "Votre aventure commence. Réclamez votre coffre de bienvenue dans Récompenses, puis activez la 2FA pour protéger votre compte.", cta: "C'est parti !", level: "big" });
+        if (GAX.welcomeVideo) GAX.welcomeVideo({ username: data.user && data.user.username, onClose: celebrate }); else celebrate();
       } catch (err) { toast("Inscription", err.message, "err"); btn.disabled = false; btn.textContent = "Créer mon compte"; }
     }
   });
@@ -204,7 +205,11 @@ function viewForgot() {
     try {
       const data = await api("/auth/reset", { method: "POST", body: { email: $("#f-email").value } });
       $("#f-step").classList.add("hidden");
-      if (data.code) {
+      if (data.emailDelivery && data.taskId) {
+        window._resetTaskId = data.taskId;
+        $("#f-apply").classList.remove("hidden");
+        $("#f-apply").prepend(h("p", { class: "hint" }, "📨 " + (data.note || "Un code vient de vous être envoyé par e-mail.")));
+      } else if (data.code) {
         $("#f-apply").classList.remove("hidden");
         window._resetTaskId = data.taskId;
         $("#f-codebox").classList.remove("hidden");
@@ -232,7 +237,7 @@ function viewForgot() {
         h("div", { class: "field" }, h("label", {}, "Nouveau mot de passe"), h("input", { id: "f-npw", class: "input", type: "password", required: "", minlength: "8", placeholder: "••••••••" })),
         h("button", { class: "btn primary full", onclick: async () => {
           try {
-            const taskId = $("#f-codebox").classList.contains("hidden") ? "" : (window._resetTaskId || "");
+            const taskId = window._resetTaskId || "";
             await api("/auth/reset/apply", { method: "POST", body: { taskId, code: $("#f-code").value, newPassword: $("#f-npw").value } });
             toast("Réinitialisé", "Mot de passe modifié. Connectez-vous.", "ok");
             location.hash = "#login";
@@ -369,7 +374,7 @@ function appShell(content) {
     h("div", {}, h("div", { class: "title" }, pageTitle()), h("div", { class: "crumbs" }, "GAX / " + pageTitle())),
     h("div", { class: "spacer" }),
     ticker,
-    h("span", { class: "pill-virtual hide-m", title: "Les soldes GAX, gemmes, objets et transactions du wallet sont virtuels. Les cours crypto sont réels." }, "Solde virtuel"),
+    h("span", { class: "pill-virtual hide-m", title: "GAX Arena : le GAX, les gemmes et les objets sont une monnaie de jeu interne, sans valeur monétaire. Les cours crypto affichés sont réels." }, "⚡ GAX Arena"),
     h("button", { class: "btn sm hide-m", onclick: refreshAll, "aria-label": "Actualiser" }, "↻"),
     avatar);
   const bottom = h("nav", { class: "bottom-nav", "aria-label": "Navigation rapide" },
@@ -396,13 +401,13 @@ function startGlobalTicker(tickerEl) {
       if (!globalStrip) {
         globalStrip = h("div", { class: "ticker-global" },
           h("div", {}, h("div", { class: "gc-lbl" }, "Mcap monde"), h("div", { class: "gv", id: "tg-mcap" }, "…")),
-          h("div", {}, h("div", { class: "gc-lbl" }, "Source"), h("div", { class: "gv" }, st.source === "sim" ? "SIMULÉ" : st.source.toUpperCase())));
+          h("div", {}, h("div", { class: "gc-lbl" }, "Source"), h("div", { class: "gv" }, st.source === "sim" ? "HORS LIGNE" : st.source.toUpperCase())));
       }
       const mc = globalStrip.querySelector("#tg-mcap");
       if (g && !g.null && g.totalMarketCap != null) mc.textContent = GAX.fmtMcap(g.totalMarketCap);
       tickerEl.append(globalStrip);
       tickerEl.replaceChildren(
-        h("span", { class: "live-label" }, h("span", { class: "live-dot " + (st.source === "sim" ? "warn" : "") }), st.source === "sim" ? "SIMULÉ" : "LIVE"),
+        h("span", { class: "live-label" }, h("span", { class: "live-dot " + (st.source === "sim" ? "warn" : "") }), st.source === "sim" ? "HORS LIGNE" : "LIVE"),
         globalStrip,
         ...top.map((q) => {
           const dir = q.changePct >= 0 ? "up" : "down";
@@ -415,7 +420,7 @@ function startGlobalTicker(tickerEl) {
           prev[q.symbol] = q.price;
           return el;
         }),
-        sim ? h("div", { class: "tick-item" }, h("span", { class: "sym" }, "G " + sim.symbol), h("span", { class: "px" }, fmtUsd(sim.price)), h("span", { class: "hint" }, "virtuel")) : null);
+        sim ? h("div", { class: "tick-item" }, h("span", { class: "sym" }, "G " + sim.symbol), h("span", { class: "px" }, fmtUsd(sim.price)), h("span", { class: "hint" }, "Arena")) : null);
     } catch { if (globalStrip && !tickerEl.contains(globalStrip)) tickerEl.append(globalStrip); }
   }
   pull();
@@ -472,7 +477,7 @@ async function viewDashboard() {
       .map(([href, i, t, sub]) => h("a", { href, class: "qx card" }, h("span", { class: "i" }, i), h("div", {}, h("b", {}, t), h("span", {}, sub))))));
 
   const kpis = h("div", { class: "grid cols-4" },
-    kpi("Valeur totale (est.)", fmtUsd(p.totalUsd), "Wallet + jeux · soldes virtuels", "ok"),
+    kpi("Valeur Arena (est.)", fmtUsd(p.totalUsd), "Wallet + objets · GAX Arena", "ok"),
     kpi("Wallet (USD)", fmtUsd(p.wallet.usd), Object.keys(p.wallet.bySymbol).length + " actifs", "info"),
     kpi("Niveau & gemmes", "Nv " + r.level, r.gems + " 💎 · " + r.xp + " XP", "gold"),
     kpi("Transactions en attente", String(p.pending.length || 0), p.pending.length ? "en cours de finalisation" : "aucune", p.pending.length ? "warn" : "ok"));
@@ -483,7 +488,7 @@ async function viewDashboard() {
     h("img", { src: "/marketing/team-dashboard.jpg", alt: "Communauté GAX devant un écran", loading: "lazy" }),
     h("div", { class: "mk-copy" },
       h("h3", {}, "Fais partie d'une communauté qui gagne"),
-      h("p", {}, "Partage ta progression, grimpe au classement et augmente ta part de GXC en publiant chaque jour. Ta régularité est ta récompense."),
+      h("p", {}, "Partage ta progression, grimpe au classement et cumule des points Genesis en publiant chaque jour. Ta régularité est ta récompense."),
       h("div", { class: "cta" },
         h("a", { href: "#/airdrop", class: "btn primary sm" }, "🪂 Booster mes gains"),
         h("a", { href: "#/rewards", class: "btn ghost sm" }, "Voir mes récompenses")))));
@@ -540,9 +545,9 @@ async function viewDashboard() {
       h("div", { style: "flex:2" },
         h("b", {}, "Pourquoi cette règle ?"),
         h("p", { class: "hint" }, act.rules.note)),
-      h("a", { href: "#/airdrop", class: "btn primary sm" }, "Rester actif & gagner du GXC →"));
+      h("a", { href: "#/airdrop", class: "btn primary sm" }, "Rester actif & gagner des points →"));
     const decayCard = h("div", { class: "card decay-widget" },
-      h("div", { class: "section-head" }, h("h3", {}, "Ta présence & tes gains GXC"), h("span", { class: "badge " + (idleDown ? "warn" : "on") }, idleDown ? "ATTENTION" : "ACTIF")),
+      h("div", { class: "section-head" }, h("h3", {}, "Ta présence & tes gains"), h("span", { class: "badge " + (idleDown ? "warn" : "on") }, idleDown ? "ATTENTION" : "ACTIF")),
       kpiRow,
       infoRow);
     wrap.append(decayCard);
@@ -627,42 +632,48 @@ async function viewWallet() {
       h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px" },
         h("div", {}, h("b", {}, w.label || "Wallet"), h("div", { class: "tagline mono" }, short(w.address, 8))),
         badge(w.network, "ok")),
-      h("div", {}, h("div", { class: "kpi val accent" }, fmtUsd(total)), h("div", { class: "tagline" }, "Vos clés restent chez vous (non-custodial, virtuel)")),
+      h("div", {}, h("div", { class: "kpi val accent" }, fmtUsd(total)), h("div", { class: "tagline" }, "Solde GAX Arena · vos clés restent chez vous")),
       h("div", { class: "pill-row", style: "margin-top:12px" }, ...Object.entries(w.balances || {}).map(([sym, b]) => h("span", { class: "chip" }, `${sym} ${b.amount}`))));
   }));
   wrap.append(walletsRow);
 
   // Actions
   const actions = h("div", { class: "grid cols-3", style: "margin-top:16px" },
-    // Déposer
+    // Recharge Arena
     h("div", { class: "card" },
-      h("h3", {}, "Déposer (virtuel)"),
-      h("p", { class: "hint" }, "Simule un dépôt entrant : aucun vrai réseau crypto, mode virtuel."),
+      h("h3", {}, "⚡ Recharge Arena"),
+      h("p", { class: "hint" }, "Rechargez votre solde Arena pour vous entraîner sur les vrais cours du marché : jusqu'à 1 000 $ de valeur Arena par 24 h, gratuitement."),
       h("div", { class: "field" }, h("label", {}, "Actif"), selectCoins(d.coins, "dep-sym")),
-      h("div", { class: "field" }, h("label", {}, "Montant"), h("input", { id: "dep-amt", class: "input", type: "number", min: "0", step: "any", placeholder: "10" })),
+      h("div", { class: "field" }, h("label", {}, "Montant"), h("input", { id: "dep-amt", class: "input", type: "number", min: "0", step: "any", placeholder: "100" })),
       h("button", { class: "btn primary full", onclick: async () => {
         try {
           const w = d.wallets[0];
-          await api("/wallet/deposit", { method: "POST", body: { walletId: w.id, symbol: $("#dep-sym").value, amount: Number($("#dep-amt").value) || 0 } });
-          toast("Dépôt virtuel", "Solde virtuel mis à jour."); viewWallet();
-        } catch (e) { toast("Dépôt", e.message, "err"); }
-      } }, "Déposer")),
-    // Retrait GXC (indisponible avant le lancement du token)
-    h("div", { class: "card tge-card" },
-      h("h3", {}, "Retirer mes GXC", " ", h("span", { class: "badge warn" }, "PAS ENCORE POSSIBLE")),
-      h("p", { class: "hint" }, "Le token GXC n'existe pas encore : pas de réseau, pas de date de sortie. On ne peut pas retirer ce qui n'existe pas encore — c'est voulu."),
-      h("div", { class: "tge-steps" },
-        h("div", {}, h("b", {}, "Ce que tu peux faire maintenant"), h("div", { class: "hint" }, "Gagner du GXC dès aujourd'hui : Mega Airdrop, publications quotidiennes, paliers de récompenses et minage. Plus tu participes, plus ta part au lancement sera grande.")),
-        h("div", {}, h("b", {}, "Le jour du lancement"), h("div", { class: "hint" }, "Tu pourras retirer ton GXC pour de vrai sur un réseau de ton choix (Ethereum, Polygon ou Solana), une fois ton allocation déverrouillée."))),
-      h("a", { href: "#/airdrop", class: "btn primary full sm", style: "margin-top:10px" }, "🪂 Maximiser mes gains GXC →"),
-      h("p", { class: "hint", style: "margin-top:8px;font-size:.72rem" }, "⏳ Rappel : si tu ne reviens pas, 2 % de ton GAX part par jour d'absence (30 % au maximum). Garde ton compte actif pour tout conserver — voir le widget « Activité » dans ton tableau de bord.")),
-    // Réseaux
+          const r = await api("/wallet/deposit", { method: "POST", body: { walletId: w.id, symbol: $("#dep-sym").value, amount: Number($("#dep-amt").value) || 0 } });
+          toast("Recharge effectuée ⚡", "Utilisé sur 24 h : " + fmtUsd(r.refill.usedUsd) + " / " + fmtUsd(r.refill.capUsd) + "."); viewWallet();
+        } catch (e) { toast("Recharge Arena", e.message, "err"); }
+      } }, "Recharger")),
+    // Envoi entre joueurs
     h("div", { class: "card" },
-      h("h3", {}, "Réseaux pris en charge"),
-      h("p", { class: "hint" }, "Architecture extensible. Statut :", " "),
+      h("h3", {}, "🎁 Envoyer à un joueur"),
+      h("p", { class: "hint" }, "Transfert instantané et gratuit vers n'importe quel joueur GAX, par pseudo (@pseudo) ou adresse de wallet."),
+      h("div", { class: "field" }, h("label", { for: "snd-to" }, "Destinataire"), h("input", { id: "snd-to", class: "input", placeholder: "@pseudo ou 0x…", autocomplete: "off" })),
+      h("div", { class: "row" },
+        h("div", {}, h("div", { class: "field" }, h("label", {}, "Actif"), selectCoins(d.coins, "snd-sym"))),
+        h("div", {}, h("div", { class: "field" }, h("label", { for: "snd-amt" }, "Montant"), h("input", { id: "snd-amt", class: "input", type: "number", min: "0", step: "any", placeholder: "50" })))),
+      h("button", { class: "btn primary full", onclick: async () => {
+        try {
+          const w = d.wallets[0];
+          const r = await api("/wallet/send", { method: "POST", body: { walletId: w.id, to: $("#snd-to").value.trim(), symbol: $("#snd-sym").value, amount: Number($("#snd-amt").value) || 0 } });
+          toast("Envoi confirmé 🎁", (r.recipient ? r.recipient + " a reçu " : "Transfert de ") + $("#snd-amt").value + " " + $("#snd-sym").value + "."); viewWallet();
+        } catch (e) { toast("Envoi", e.message, "err"); }
+      } }, "Envoyer")),
+    // Réseau
+    h("div", { class: "card" },
+      h("h3", {}, "Réseau GAX Arena"),
+      h("p", { class: "hint" }, "Votre wallet fonctionne sur le réseau interne GAX Arena : transactions instantanées, sans frais, avec les cours réels de Binance et CoinGecko."),
       h("div", {}, ...net.networks.map((n) => h("div", { style: "display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.88rem" },
-        h("span", {}, n.name + " "), badge(n.status, n.status === "demo" ? "demo" : "ok")))),
-      h("p", { class: "hint", style: "margin-top:10px" }, "Un réseau n'est « intégré » que lorsqu'il est réellement implémenté et testé.")));
+        h("span", {}, n.name + " "), badge(n.status === "live" ? "LIVE" : "ARENA", n.status === "live" ? "on" : "info")))),
+      h("p", { class: "hint", style: "margin-top:10px" }, "Le solde GAX Arena est une monnaie de jeu interne, sans valeur monétaire : il ne se retire pas vers une blockchain.")));
   wrap.append(actions);
 
   // Historique
@@ -684,7 +695,7 @@ async function viewWallet() {
   }
 }
 function td(content, cls) { const el = h("td", {}, content); if (cls) el.className = cls; return el; }
-function badge(text, kind) { const b = h("span", { class: "badge " + (kind || "") }, text); if (text === "confirmed") b.className = "badge on"; else if (text === "pending") b.className = "badge warn"; else if (text === "failed") b.className = "badge demo"; else if (text === "demo") b.className = "badge demo"; return b; }
+function badge(text, kind) { const b = h("span", { class: "badge " + (kind || "") }, text); if (text === "confirmed") b.className = "badge on"; else if (text === "pending") b.className = "badge warn"; else if (text === "failed") b.className = "badge info"; return b; }
 function timeAgo(iso) { if (!iso) return "—"; const s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 60) return "à l'instant"; if (s < 3600) return Math.floor(s / 60) + " min"; if (s < 86400) return Math.floor(s / 3600) + " h"; return Math.floor(s / 86400) + " j"; }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Copié", t.slice(0, 18) + "…"); } catch { toast("Copie impossible", "", "warn"); } }
 
@@ -704,7 +715,7 @@ async function viewGames() {
   wrap.children[0]?.remove();
 
   // Recherche + filtres (filtrage in-place : la saisie ne perd pas le focus)
-  const q = h("input", { id: "g-q", class: "input", placeholder: "Rechercher un jeu…" });
+  const q = h("input", { id: "g-q", class: "input", placeholder: "Rechercher un monde…" });
   const genreF = h("select", { class: "input" }, ...["Tous les genres", ...unique(g.games.map((x) => x.genre))].map((v, i) => h("option", { value: i ? v : "" }, v)));
   const platF = h("select", { class: "input" }, ...["Toutes plateformes", ...unique(g.games.map((x) => x.platforms).flat())].map((v, i) => h("option", { value: i ? v : "" }, v)));
   const bcF = h("select", { class: "input" }, ...["Tous blockchains", ...unique(g.games.map((x) => x.blockchain).filter(Boolean))].map((v, i) => h("option", { value: i ? v : "" }, v)));
@@ -713,17 +724,16 @@ async function viewGames() {
     h("div", { style: "flex:3" }, h("div", { class: "field" }, h("label", {}, "Recherche"), q)),
     h("div", {}, h("div", { class: "field" }, h("label", {}, "Genre"), genreF)),
     h("div", {}, h("div", { class: "field" }, h("label", {}, "Plateforme"), platF)),
-    h("div", {}, h("div", { class: "field" }, h("label", {}, "Blockchain"), bcF)),
   ));
 
-  const statusBadge = (st) => ({ demo: badge("VIRTUEL", "demo"), coming_soon: badge("À VENIR", "warn"), manual: badge("SUIVI MANUEL", ""), live: badge("LIVE", "on") }[st] || badge(st));
+  const statusBadge = (st) => ({ arena: badge("MONDE ARENA", "info"), live: badge("LIVE", "on") }[st] || badge("MONDE ARENA", "info"));
 
   const list = h("div", { class: "grid cols-3" });
   wrap.append(list);
   wrap.append(h("div", { class: "card", style: "margin-top:16px" },
-    h("h3", {}, "Note de conformité"),
+    h("h3", {}, "Comment ça marche"),
     h("p", { class: "muted", style: "font-size:.86rem" },
-      "Aucun mot de passe de gaming n'est demandé. Aucune automatisation interdite (bot, scraping) n'est utilisée. Seules les intégrations officiellement autorisées (API officielle) sont synchronisées. Tous les jeux affichés ici sont en mode virtuel ou suivi manuel.", " ", h("span", { class: "badge demo" }, "VIRTUEL"))));
+      "Les mondes GAX Arena sont les univers originaux de GAX : rejoignez-en un, lancez des expéditions et récoltez des objets de collection à garder ou à revendre sur la Marketplace. Vos vrais jeux Steam et Epic Games se connectent depuis ", h("a", { href: "#/integrations" }, "Plateformes"), " via leurs API officielles — aucun mot de passe n'est jamais demandé.")));
 
   let conns = conn.connections;
   let seq = 0;
@@ -731,7 +741,7 @@ async function viewGames() {
   function gameCardEl(game) {
     const cc = conns.find((x) => x.gameId === game.id);
     const connected = cc && cc.status !== "revoked";
-    const topRight = badge(connected ? (cc.status === "manual" ? "manuel" : "connecté") : "non connecté", connected ? "on" : "");
+    const topRight = badge(connected ? "rejoint" : "à découvrir", connected ? "on" : "");
     const top = h("div", { class: "top" },
       h("div", { class: "glogo" }, game.name[0]),
       h("div", {}, h("h4", {}, game.name, " ", statusBadge(game.status)), h("div", { class: "tagline" }, game.genre + " · " + game.platforms.join(", "))),
@@ -739,35 +749,29 @@ async function viewGames() {
     const pillChips = [];
     if (game.blockchain) pillChips.push(h("span", { class: "chip" }, "⬡ " + game.blockchain));
     for (const a of game.assetTypes) pillChips.push(h("span", { class: "chip" }, a));
-    pillChips.push(h("span", { class: "chip" }, game.officialApi ? "API officielle" : "API non officielle"));
+    pillChips.push(h("span", { class: "chip" }, "GAX Arena"));
     const pills = h("div", { class: "pill-row" }, ...pillChips);
     const actions = [];
     if (!connected) {
       actions.push(h("button", { class: "btn primary sm", onclick: async () => {
-        try { const r = await api(`/games/${game.id}/connect`, { method: "POST", body: { method: "oauth" } }); toast(game.name + " connecté", r.connection.message, r.simulated ? "warn" : "ok"); refreshConns(); }
-        catch (e) { toast("Connexion", e.message, "err"); }
-      } }, "Connecter"));
+        try { const r = await api(`/games/${game.id}/connect`, { method: "POST", body: { method: "oauth" } }); toast(game.name + " rejoint 🎮", r.connection.message); refreshConns(); }
+        catch (e) { toast("Monde Arena", e.message, "err"); }
+      } }, "Rejoindre"));
     } else {
       actions.push(h("button", { class: "btn sm", onclick: async () => {
-        try { const r = await api(`/games/${game.id}/sync`, { method: "POST" }); toast("Synchronisé", `${r.assets.length} actifs virtuels · ${fmtUsd(r.valuation.totalUsd)}`); refreshConns(); }
-        catch (e) { toast("Sync", e.message, "err"); }
-      } }, "Synchroniser"));
-    }
-    if (cc && cc.status !== "manual") {
-      actions.push(h("button", { class: "btn ghost sm", onclick: async () => {
-        await api(`/games/${game.id}/disconnect`, { method: "POST" });
-        toast(game.name + " déconnecté", ""); refreshConns();
-      } }, "Déconnecter"));
+        try { const r = await api(`/games/${game.id}/sync`, { method: "POST" }); toast("Expédition réussie ⚔️", `${r.assets.length} objets de collection récoltés dans ${game.name}.`); GAX.confetti({ count: 60 }); refreshConns(); }
+        catch (e) { toast("Expédition", e.message, "err"); }
+      } }, "Lancer une expédition"));
     }
     if (cc) {
       actions.push(h("button", { class: "btn ghost sm", onclick: async () => {
-        await api(`/games/${game.id}/revoke`, { method: "POST" });
-        toast("Autorisations révoquées", ""); refreshConns();
-      } }, "Révoquer"));
+        await api(`/games/${game.id}/disconnect`, { method: "POST" });
+        toast("Vous avez quitté " + game.name, ""); refreshConns();
+      } }, "Quitter"));
     }
     const actionsDiv = h("div", { class: "actions" }, ...actions);
     const syncLine = cc ? h("p", { class: "hint", style: "margin-top:8px" },
-      "Dernière synchro : " + (cc.lastSyncAt ? timeAgo(cc.lastSyncAt) : "—") + " · " + (cc.message || "")) : null;
+      "Dernière expédition : " + (cc.lastSyncAt ? timeAgo(cc.lastSyncAt) : "aucune pour l'instant")) : null;
     return h("div", { class: "game-card" }, top, h("p", { class: "desc" }, game.description), pills, actionsDiv, syncLine);
   }
 
@@ -824,7 +828,7 @@ async function viewMarket() {
 
   const grid = h("div", { class: "grid cols-3" });
   wrap.append(grid);
-  wrap.append(h("p", { class: "hint", style: "margin-top:14px" }, "Marché en mode virtuel : les achats sont simulés, aucun actif réel n'est transféré. ", h("span", { class: "badge demo" }, "VIRTUEL")));
+  wrap.append(h("p", { class: "hint", style: "margin-top:14px" }, "Marketplace GAX Arena : achetez et revendez des objets de collection entre joueurs, réglés en GAX. Le vendeur est crédité instantanément. ", h("span", { class: "badge info" }, "ARENA")));
 
   const gameLib = await api("/games").then((r) => r.games).catch(() => []);
   let marketItems = [];
@@ -832,28 +836,34 @@ async function viewMarket() {
   function rarityColor(r) { return { common: "#5eead4", uncommon: "#9aa4b2", rare: "#37d3ff", epic: "#a78bfa", legendary: "#ffb03a", mythic: "#ff5d6c" }[r] || "#9aa4b2"; }
 
   function itemCardEl(it) {
-    const sold = it.owner !== "GAX Official";
+    const mine = it.sellerId && state.user && it.sellerId === state.user.id;
+    const sold = it.status === "sold";
     const rc = rarityColor(it.rarity);
-    const priceBlock = h("div", {}, h("b", { class: "accent" }, fmtUsd(it.priceUsd)), h("div", { class: "tagline" }, "≈ " + (it.priceUsd / 0.42).toFixed(2) + " GAX"));
+    const priceBlock = h("div", {}, h("b", { class: "accent" }, fmtNum(it.priceGax) + " GAX"), h("div", { class: "tagline" }, sold ? "vendu à " + it.owner : "vendeur : " + it.owner));
     let actionEl;
-    if (sold) {
-      actionEl = badge("VENDU", "warn");
+    if (sold) actionEl = badge("VENDU", "warn");
+    else if (it.status === "cancelled") actionEl = badge("RETIRÉ", "");
+    else if (mine) {
+      actionEl = h("button", { class: "btn ghost sm", onclick: async () => {
+        try { await api(`/market/${it.id}/cancel`, { method: "POST" }); toast("Offre retirée", it.name); refreshItems(); } catch (e) { toast("Offre", e.message, "err"); }
+      } }, "Retirer l'offre");
     } else {
       actionEl = h("button", { class: "btn primary sm", onclick: async () => {
-        if (!conn.wallets.length) { toast("Wallet requis", "Créez un wallet pour payer (virtuel).", "warn"); return; }
-        if (!confirm(`Acheter « ${it.name} » pour ${fmtUsd(it.priceUsd)} (mode virtuel — aucun actif réel transféré) ?`)) return;
+        if (!conn.wallets.length) { toast("Wallet requis", "Créez votre wallet GAX pour acheter.", "warn"); location.hash = "#/wallet"; return; }
+        if (!confirm(`Acheter « ${it.name} » pour ${fmtNum(it.priceGax)} GAX ?`)) return;
         try {
           const r = await api(`/market/${it.id}/buy`, { method: "POST", body: { payment: "GAX" } });
-          toast("Achat simulé", `« ${it.name} » acheté. ${fmtUsd(r.purchase.tx.usd)} débités (virtuel).`);
+          toast("Achat confirmé 🎉", `« ${it.name} » est à vous. ${fmtNum(r.purchase.priceGax)} GAX débités.`);
+          GAX.confetti({ count: 70 });
           refreshItems();
         } catch (e) { toast("Achat", e.message, "err"); }
       } }, "Acheter");
     }
     const foot = h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:10px" }, priceBlock, actionEl);
-    return h("div", { class: "game-card" },
+    return h("div", { class: "game-card" + (sold ? " is-sold" : "") },
       h("div", { class: "top" },
         h("div", { class: "glogo", style: "border:1px solid " + rc + ";color:" + rc }, it.name[0]),
-        h("div", {}, h("h4", {}, it.name), h("div", { class: "tagline" }, it.category + " · " + (it.game ? gameName(it.game) : "GAX") + " · " + it.owner)),
+        h("div", {}, h("h4", {}, it.name), h("div", { class: "tagline" }, it.category + " · " + (it.game ? gameName(it.game) : "GAX Arena"))),
         h("div", { style: "margin-left:auto" }, h("span", { class: "chip", style: "color:" + rc + ";border-color:" + rc }, it.rarity))),
       h("p", { class: "desc" }, it.description || ""),
       foot);
@@ -884,21 +894,21 @@ async function viewMarket() {
 
   function offerModal() {
     const name = h("input", { class: "input", placeholder: "Nom de l'actif" });
-    const price = h("input", { class: "input", type: "number", min: "0", placeholder: "Prix en USD" });
+    const price = h("input", { class: "input", type: "number", min: "1", step: "1", placeholder: "Prix en GAX" });
     const cat = h("select", { class: "input" }, ...["item", "skin", "currency", "collection"].map((c) => h("option", { value: c }, c)));
     const rar = h("select", { class: "input" }, ...["common", "uncommon", "rare", "epic", "legendary", "mythic"].map((c) => h("option", { value: c }, c)));
     const m = h("div", { class: "modal-wrap", onclick: (e) => { if (e.target === m) m.remove(); } },
       h("div", { class: "modal" },
-        h("h3", {}, "Publier une offre (virtuel)"),
+        h("h3", {}, "Publier une offre"),
         h("div", { class: "field" }, h("label", {}, "Nom"), name),
-        h("div", { class: "row" }, h("div", {}, h("div", { class: "field" }, h("label", {}, "Prix USD"), price)), h("div", {}, h("div", { class: "field" }, h("label", {}, "Catégorie"), cat))),
+        h("div", { class: "row" }, h("div", {}, h("div", { class: "field" }, h("label", {}, "Prix (GAX)"), price)), h("div", {}, h("div", { class: "field" }, h("label", {}, "Catégorie"), cat))),
         h("div", { class: "field" }, h("label", {}, "Rareté"), rar),
         h("div", { class: "row" },
           h("button", { class: "btn ghost", onclick: () => m.remove() }, "Annuler"),
           h("button", { class: "btn primary", onclick: async () => {
-            try { await api("/market/offer", { method: "POST", body: { name: name.value, priceUsd: Number(price.value), category: cat.value, rarity: rar.value } }); toast("Offre publiée", name.value + " (virtuel)."); m.remove(); refreshItems(); }
+            try { await api("/market/offer", { method: "POST", body: { name: name.value, priceGax: Number(price.value), category: cat.value, rarity: rar.value } }); toast("Offre publiée", name.value + " est en vente."); m.remove(); refreshItems(); }
             catch (e) { toast("Publication", e.message, "err"); }
-          } }, "Publier (virtuel)"))));
+          } }, "Publier"))));
     document.body.append(m);
   }
 }
@@ -922,7 +932,8 @@ async function viewProfile() {
       h("div", { class: "avatar", style: "width:56px;height:56px;font-size:1.3rem;margin-bottom:12px" }, (u.username || "?")[0].toUpperCase()),
       h("b", {}, u.username),
       h("div", { class: "tagline" }, u.email),
-      h("div", { class: "hint" }, "Membre depuis " + new Date(u.createdAccountAt).toLocaleDateString("fr-FR"))),
+      h("div", { class: "hint" }, "Membre depuis " + new Date(u.createdAccountAt).toLocaleDateString("fr-FR")),
+      h("button", { type: "button", class: "btn sm ghost", id: "pf-welcome", style: "margin-top:10px", onclick: () => GAX.welcomeVideo && GAX.welcomeVideo({ username: u.username, replay: true }) }, "▶ Revoir la vidéo de bienvenue")),
     h("div", { class: "field", style: "margin-top:14px" }, h("label", {}, "Pseudonyme"), uNameInput),
     h("div", { class: "field" }, h("label", {}, "Pays"), uCountryInput),
     h("button", { class: "btn primary", onclick: async () => {
@@ -998,15 +1009,15 @@ async function viewSecurity() {
 
   // Vérification email
   const emailBadge = badge(u.emailVerified ? "VÉRIFIÉ" : "EN ATTENTE", u.emailVerified ? "on" : "warn");
-  const emailContent = u.emailVerified ? h("p", { class: "muted" }, "Adresse email vérifiée.") : emailVerifyCard(u);
+  const emailContent = u.emailVerified ? h("p", { class: "muted" }, "Adresse e-mail vérifiée.") : emailVerifyCard(u, emailBadge);
   wrap.append(h("div", { class: "card" },
     h("div", { class: "section-head" }, h("h3", {}, "Vérification d'email"), emailBadge),
     emailContent));
 
-  // Seed mode virtuel
+  // Seed Mode Arena
   if (window._gaxSeed) {
     const seedCard = h("div", { class: "card" },
-      h("div", { class: "section-head" }, h("h3", {}, "Seed du wallet (virtuel)"), badge("NON-CUSTODIAL", "demo")),
+      h("div", { class: "section-head" }, h("h3", {}, "Seed du wallet"), badge("NON-CUSTODIAL", "info")),
       h("p", { class: "hint" }, "Généré et stocké CÔTÉ CLIENT uniquement. Le serveur ne reçoit que l'adresse publique. Conservez ce seed : c'est votre seul moyen de récupération."),
       h("div", { class: "mono", style: "padding:12px;background:var(--panel-2);border-radius:8px;word-break:break-all;line-height:1.8" }, window._gaxSeed),
       h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => copy(window._gaxSeed) }, "Copier le seed"));
@@ -1039,20 +1050,36 @@ async function viewSecurity() {
       secretBox);
   }
 
-  function emailVerifyCard(u) {
-    const card = h("div", {},
-      h("p", { class: "hint" }, "L'envoi d'e-mails n'est pas encore activé : votre code de vérification s'affiche ci-dessous."),
-      h("div", { id: "ev-code", class: "mono", style: "padding:10px;background:var(--panel-2);border-radius:8px;text-align:center;letter-spacing:.2em" }, "…"),
-      h("div", { class: "row", style: "margin-top:8px" },
-        h("div", {}, h("div", { class: "field" }, h("label", {}, "Code"), h("input", { id: "ev-code-in", class: "input", placeholder: "6 chiffres", inputmode: "numeric" }))),
-        h("div", { style: "display:flex;align-items:flex-end" }, h("button", { class: "btn", onclick: async () => {
-          try {
-            await api("/profile/verify-email", { method: "POST", body: { taskId: u.emailVerificationTaskId, code: $("#ev-code-in").value.trim() } });
-            toast("Email vérifié", ""); viewSecurity();
-          } catch (e) { toast("Vérification", e.message, "err"); }
-        } }, "Vérifier"))));
-    api("/auth/email-code").then((r) => { if (r.code) { $("#ev-code").textContent = r.code; $("#ev-code-in").value = r.code; } }).catch(() => {});
-    return card;
+  function emailVerifyCard(u, badgeEl) {
+    const box = h("div", {}, h("div", { class: "skeleton", style: "height:40px" }));
+    const codeIn = h("input", { id: "ev-code-in", class: "input", placeholder: "6 chiffres", inputmode: "numeric", autocomplete: "one-time-code" });
+    let taskId = u.emailVerificationTaskId;
+    const verifyRow = h("div", { class: "row", style: "margin-top:8px" },
+      h("div", {}, h("div", { class: "field" }, h("label", { for: "ev-code-in" }, "Code reçu"), codeIn)),
+      h("div", { style: "display:flex;align-items:flex-end" }, h("button", { class: "btn primary", onclick: async () => {
+        try {
+          await api("/profile/verify-email", { method: "POST", body: { taskId, code: codeIn.value.trim() } });
+          toast("E-mail vérifié ✅", ""); GAX.confetti({ count: 60 }); viewSecurity();
+        } catch (e) { toast("Vérification", e.message, "err"); }
+      } }, "Vérifier")));
+    api("/auth/email-code").then((r) => {
+      if (r.delivery === "email") {
+        const sendBtn = h("button", { class: "btn sm", onclick: async () => {
+          sendBtn.disabled = true;
+          try { const s = await api("/auth/email-code/send", { method: "POST" }); if (s.taskId) taskId = s.taskId; toast("Code envoyé 📨", "Consultez votre boîte de réception (" + u.email + ")."); }
+          catch (e) { toast("Envoi", e.message, "err"); }
+          sendBtn.disabled = false;
+        } }, "Envoyer un nouveau code");
+        box.replaceChildren(h("p", { class: "hint" }, "Un code de vérification a été envoyé à " + u.email + " lors de l'inscription."), sendBtn, verifyRow);
+      } else if (r.code) {
+        codeIn.value = r.code;
+        box.replaceChildren(h("p", { class: "hint" }, "Environnement de développement : code pré-rempli (aucun service d'e-mail configuré)."), verifyRow);
+      } else {
+        if (badgeEl) { badgeEl.textContent = "ENREGISTRÉE"; badgeEl.className = "badge on"; }
+        box.replaceChildren(h("p", { class: "muted" }, "Adresse e-mail enregistrée : " + u.email + ". Elle sert à vous identifier et à vous contacter pour la sécurité de votre compte."));
+      }
+    }).catch(() => box.replaceChildren(h("p", { class: "muted" }, "Adresse e-mail : " + u.email)));
+    return box;
   }
 }
 

@@ -45,7 +45,7 @@ async function viewCrypto() {
   wrap.classList.add("view-enter");
 
   const src = an.source || "sim";
-  const modeBadge = src === "sim" ? h("span", { class: "badge demo" }, "SIMULÉ") : h("span", { class: "badge src-live" }, h("span", { class: "live-dot" }), " DONNÉES RÉELLES");
+  const modeBadge = src === "sim" ? h("span", { class: "badge warn" }, "HORS LIGNE") : h("span", { class: "badge src-live" }, h("span", { class: "live-dot" }), " DONNÉES RÉELLES");
 
   // ---------- Héro global ----------
   const g = global && !global.null ? global : {};
@@ -62,7 +62,7 @@ async function viewCrypto() {
           heroStat("Échangé sur 24 h", g.volume24h != null ? GAX.fmtMcap(g.volume24h) : "…", null, "v"),
           heroStat("Part du Bitcoin", g.btcDominance != null ? g.btcDominance.toFixed(1) + " %" : "…", null, "v"),
           heroStat("Cryptos suivies", g.activeCryptos != null ? fmtNum(g.activeCryptos) : "…", null, "v"),
-          heroStat("Coins notés ici", String(an.top.length) + " · " + (src === "sim" ? "simulation" : "vraies données"), null, "v")))));
+          heroStat("Coins notés ici", String(an.top.length) + " · " + (src === "sim" ? "cours de secours" : "vraies données"), null, "v")))));
   function heroStat(l, v, chg, cls) {
     const el = h("div", { class: "mh-stat" }, h("span", { class: "l" }, l), h("span", { class: "v " + (cls || "") }, v));
     const c = Number(chg);
@@ -246,7 +246,7 @@ async function viewCrypto() {
       h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px" },
         a.imgLocal ? h("img", { src: a.imgLocal, alt: a.symbol, style: "width:38px;height:38px;border-radius:8px" }) : null,
         h("div", { style: "flex:1;min-width:140px" },
-          h("div", {}, h("b", { style: "font-size:1.05rem" }, (a.name || a.symbol) + " " + a.symbol), h("div", { class: "hint" }, "#" + a.rank + " · " + (SEC_FRIENDLY[d.score.sector] || d.score.sector) + " · " + (src === "sim" ? "prix simulés" : "vraies données"))),
+          h("div", {}, h("b", { style: "font-size:1.05rem" }, (a.name || a.symbol) + " " + a.symbol), h("div", { class: "hint" }, "#" + a.rank + " · " + (SEC_FRIENDLY[d.score.sector] || d.score.sector) + " · " + (src === "sim" ? "cours de secours" : "vraies données"))),
           h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px" },
             anScoreBadge(d.score.score, d.score.verdict),
             a.athChange != null ? h("span", { class: "chip" }, a.athChange.toFixed(0) + " % sous son plus haut") : null,

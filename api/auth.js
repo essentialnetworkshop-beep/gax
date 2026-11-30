@@ -3,8 +3,10 @@
 const { HttpError, ok, readBody, requireAuth, cleanString, sessionCookie } = require("./router");
 const {
   hashPassword, verifyPassword, totpProvisioning, checkTotp,
-  createRecoveryTask, qrSvg, safeEqual,
+  createRecoveryTask, qrSvg, safeEqual, createRateLimiter,
 } = require("../lib/security");
+const crypto = require("crypto");
+const mailer = require("../lib/mailer");
 const { uid, now } = require("../lib/util");
 
 function register(reg) {
@@ -41,16 +43,20 @@ function register(reg) {
       createdAccountAt: now(),
     });
 
-    // Tâche de vérification d'email (code simulé, jamais envoyé par email réel en mode virtuel).
+    // Tâche de vérification d'e-mail : code envoyé par e-mail (Resend) si le service est configuré.
     const task = createRecoveryTask(user.id, "email_verification");
     ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
     ctx.db.patch("users", user.id, { emailVerificationTaskId: task.id });
     ctx.db.insert("events", { userId: user.id, type: "account.created", detail: "Compte créé." });
 
-    // Session immédiate (virtuel)
+    // Session immédiate
     const session = ctx.sessions.create(user.id, { device: "web", ip: ctx.ip });
     sessionCookie(ctx.res, session.token);
-    ok(ctx.res, { user: sanitize(user), emailVerification: { taskId: task.id, code: task.code, note: "MODE VIRTUEL : code de vérification (jamais envoyé par un vrai e-mail)." } }, 201);
+    const delivery = mailer.enabled() ? "email" : "none";
+    if (delivery === "email") mailer.sendVerification(email, username, task.code).catch(() => {});
+    const emailVerification = { taskId: task.id, delivery };
+    if (process.env.NODE_ENV !== "production" && delivery === "none") emailVerification.code = task.code; // développement local uniquement
+    ok(ctx.res, { user: sanitize(ctx.db.get("users", user.id)), emailVerification }, 201);
   });
 
   // ---------- Connexion (1er facteur) ----------
@@ -123,22 +129,35 @@ function register(reg) {
     ok(ctx.res, { disabled: true });
   });
 
-  // ---------- Mot de passe oublié (mode virtuel : code simulé) ----------
+  // ---------- Mot de passe oublié ----------
+  // Avec e-mails (Resend) : code envoyé par e-mail. Sans : renvoi vers le support (production)
+  // ou code affiché (développement local). Réponse identique que le compte existe ou non.
+  const resetLimiter = createRateLimiter({ max: 5, windowMs: 15 * 60_000 });
   reg.post("/auth/reset", async (ctx) => {
     const b = await readBody(ctx.req);
     const email = cleanString(b.email, 160);
     if (!email) throw new HttpError(400, "email_required", "Email requis.");
+    if (!resetLimiter("reset:" + ctx.ip)) throw new HttpError(429, "rate_limited", "Trop de demandes. Réessayez dans quelques minutes.");
     const user = Object.values(ctx.db.read("users")).find((u) => u.email.toLowerCase() === email.toLowerCase());
-    // Production : aucun e-mail n'est encore envoyé, donc le code n'est JAMAIS renvoyé dans la réponse
-    // (sinon n'importe qui pourrait réinitialiser le compte d'autrui). Réponse identique que le compte existe ou non.
-    const screenCode = process.env.NODE_ENV !== "production";
-    const generic = { sent: true, emailDelivery: false, note: "Si un compte existe pour cette adresse, une demande a été enregistrée. La réinitialisation par e-mail sera activée prochainement : contactez le support via la page Contact." };
-    if (!user) { ok(ctx.res, screenCode ? { sent: true, note: "Si un compte existe, un code a été généré." } : generic); return; }
+    const mail = mailer.enabled();
+    const devScreen = process.env.NODE_ENV !== "production" && !mail;
+    if (mail) {
+      const fakeId = "rt_" + crypto.randomBytes(8).toString("hex");
+      if (!user) { ok(ctx.res, { sent: true, emailDelivery: true, taskId: fakeId, note: "Si un compte existe pour cette adresse, un code vient d'y être envoyé." }); return; }
+      const task = createRecoveryTask(user.id, "password_reset");
+      ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
+      ctx.db.insert("events", { userId: user.id, type: "auth.reset_requested", detail: "Demande de réinitialisation (e-mail)." });
+      mailer.sendPasswordReset(user.email, user.username, task.code).catch(() => {});
+      ok(ctx.res, { sent: true, emailDelivery: true, taskId: task.id, note: "Si un compte existe pour cette adresse, un code vient d'y être envoyé." });
+      return;
+    }
+    const generic = { sent: true, emailDelivery: false, note: "Demande enregistrée. Pour sécuriser votre compte, notre support vérifie votre identité puis vous aide à choisir un nouveau mot de passe." };
+    if (!user) { ok(ctx.res, devScreen ? { sent: true, note: "Si un compte existe, un code a été généré." } : generic); return; }
     const task = createRecoveryTask(user.id, "password_reset");
     ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
     ctx.db.insert("events", { userId: user.id, type: "auth.reset_requested", detail: "Demande de réinitialisation." });
-    if (!screenCode) { ok(ctx.res, generic); return; }
-    ok(ctx.res, { sent: true, taskId: task.id, code: task.code, note: "Développement local : code affiché à l'écran (aucun e-mail envoyé)." });
+    if (!devScreen) { ok(ctx.res, generic); return; }
+    ok(ctx.res, { sent: true, taskId: task.id, code: task.code, note: "Développement local : code affiché à l'écran (aucun e-mail configuré)." });
   });
 
   reg.post("/auth/reset/apply", async (ctx) => {
@@ -162,18 +181,38 @@ function register(reg) {
   // ---------- Session courante (public : 200 même sans connexion, évite une erreur 401 au chargement) ----------
   reg.get("/auth/session", (ctx) => {
     const u = ctx.user;
-    ok(ctx.res, { authenticated: !!u, user: u ? { id: u.id, username: u.username, email: u.email, totpEnabled: !!u.totpEnabled, emailVerified: !!u.emailVerified } : null });
+    ok(ctx.res, { authenticated: !!u, user: u ? { id: u.id, username: u.username, email: u.email, totpEnabled: !!u.totpEnabled, emailVerified: !!u.emailVerified, emailVerificationTaskId: u.emailVerificationTaskId || null, welcomeVideoSeenAt: u.welcomeVideoSeenAt || null } : null });
   });
 
-  // ---------- Mode virtuel : code de vérification email (jamais envoyé par e-mail réel) ----------
+  // ---------- Vérification d'e-mail : état et renvoi du code ----------
+  // Le code n'est JAMAIS renvoyé en production : il part uniquement par e-mail.
   reg.get("/auth/email-code", (ctx) => {
     const user = requireAuth(ctx);
     const t = user.emailVerificationTaskId ? ctx.db.get("recovery_tasks", user.emailVerificationTaskId) : null;
-    ok(ctx.res, {
-      code: t && !t.used ? t.code : null,
-      demo: true,
-      note: "MODE VIRTUEL : le code est retourné à l'écran ; aucun e-mail réel n'est envoyé.",
-    });
+    const delivery = mailer.enabled() ? "email" : "none";
+    const out = { verified: !!user.emailVerified, delivery, code: null };
+    if (process.env.NODE_ENV !== "production" && delivery === "none" && t && !t.used) out.code = t.code;
+    ok(ctx.res, out);
+  });
+  const verifyMailLimiter = createRateLimiter({ max: 3, windowMs: 10 * 60_000 });
+  reg.post("/auth/email-code/send", (ctx) => {
+    const user = requireAuth(ctx);
+    if (user.emailVerified) { ok(ctx.res, { sent: false, verified: true }); return; }
+    if (!mailer.enabled()) throw new HttpError(503, "mail_disabled", "L'envoi d'e-mails n'est pas configuré sur ce serveur.");
+    if (!verifyMailLimiter("verify:" + user.id)) throw new HttpError(429, "rate_limited", "Patientez quelques minutes avant de redemander un code.");
+    const task = createRecoveryTask(user.id, "email_verification");
+    ctx.db.update("recovery_tasks", (t) => { t[task.id] = task; return task; });
+    ctx.db.patch("users", user.id, { emailVerificationTaskId: task.id });
+    mailer.sendVerification(user.email, user.username, task.code).catch(() => {});
+    ok(ctx.res, { sent: true, taskId: task.id });
+  });
+
+  // ---------- Vidéo de bienvenue : vue une seule fois (drapeau côté compte) ----------
+  reg.post("/auth/welcome-seen", (ctx) => {
+    const user = requireAuth(ctx);
+    const at = user.welcomeVideoSeenAt || new Date().toISOString();
+    ctx.db.patch("users", user.id, { welcomeVideoSeenAt: at });
+    ok(ctx.res, { welcomeVideoSeenAt: at });
   });
 
   // ---------- Déconnexion / appareils ----------
@@ -206,7 +245,7 @@ function register(reg) {
   }
 
   function sanitize(u) {
-    const { passwordHash, ...rest } = u;
+    const { passwordHash, totpSecret, pendingTotpSecret, ...rest } = u;
     return rest;
   }
 }

@@ -1,7 +1,7 @@
 // ============================================================
 // Airdrop — campagnes de distribution GAX/gemmes :
 // compte à rebours, pool restant, critères, réclamation unique,
-// création de campagne (virtuel) + historique personnel.
+// création de campagne + historique personnel.
 // ============================================================
 function fmtCountdown(secs) {
   if (secs <= 0) return "0 s";
@@ -52,11 +52,11 @@ function socCard(n) {
   return card;
 }
 
-// Hub Mega Airdrop GXC : post du jour, réseaux sociaux, paliers, classement, fairplay.
+// Hub Mega Airdrop Genesis : post du jour, réseaux sociaux, paliers, classement, fairplay.
 function buildMegaHub(eng, mega, timers) {
   const megaStatus = mega ? ({ open: ["ok", "EN COURS"], upcoming: ["warn", "À VENIR"], exhausted: ["", "ÉPUISÉ"], ended: ["", "EXPIRÉ"], closed: ["", "CLÔTURÉ"] }[mega.status] || ["", "INCONNU"]) : null;
   const kpiRow = h("div", { class: "mega-kpis" },
-    h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Points GXC"), h("span", { class: "v" }, String(eng.my.totalPoints))),
+    h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Points Genesis"), h("span", { class: "v" }, String(eng.my.totalPoints))),
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Publications"), h("span", { class: "v" }, String(eng.my.totalPosts))),
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Série de jours"), h("span", { class: "v" }, "🔥 " + eng.my.streak + " j")),
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Aujourd'hui"), h("span", { class: "v" }, eng.my.postsToday + " / " + eng.fairplay.maxDaily)),
@@ -72,9 +72,9 @@ function buildMegaHub(eng, mega, timers) {
   const hub = h("div", { class: "card card-3d mega-hub", "data-tilt": "1" },
     h("div", { class: "section-head" },
       h("div", {},
-        h("h3", {}, "Mega Airdrop GXC", " ", h("span", { class: "badge warn" }, "GÉNÈSE")),
-        h("div", { class: "sub" }, "Gagne un maximum de GXC avant le lancement du token : publie chaque jour sur les réseaux, garde ta série, reste poli avec la communauté et tout le monde y gagne.")),
-      mega ? h("span", { class: "badge " + megaStatus[0] }, megaStatus[1]) : h("span", { class: "badge" }, "BIENTÔT")),
+        h("h3", {}, "Mega Airdrop Genesis", " ", h("span", { class: "badge warn" }, "GENESIS")),
+        h("div", { class: "sub" }, "Gagne un maximum de points Genesis : publie chaque jour sur les réseaux, garde ta série, reste fair-play avec la communauté et débloque des paliers de GAX et de gemmes.")),
+      mega ? h("span", { class: "badge " + megaStatus[0] }, megaStatus[1]) : h("span", { class: "badge" }, "GENESIS")),
     kpiRow,
     mega ? poolRow : null,
     h("div", { class: "mega-cols" },
@@ -160,8 +160,8 @@ async function viewAirdrop() {
     h("img", { src: "/marketing/web3-gamer.png", alt: "Membre de la communauté GAX", loading: "lazy" }));
   const heroTxt = h("div", { style: "flex:1;min-width:220px" },
     h("div", { class: "section-head" },
-      h("h3", {}, "Air drop", " ", h("span", { class: "badge on" }, "COMMUNAUTÉ"), h("span", { class: "badge demo" }, "VIRTUELNSTRATION")),
-      h("p", { class: "hint" }, "Rejoins des milliers de joueurs qui font grandir GAX : plus tu participes, plus ta part de GXC est grande. Récompenses plafonnées, une seule réclamation par compte, crédit immédiat et chaque opération est enregistrée.")));
+      h("h3", {}, "Air drop", " ", h("span", { class: "badge on" }, "COMMUNAUTÉ"), h("span", { class: "badge info" }, "ARENA")),
+      h("p", { class: "hint" }, "Fais grandir la communauté GAX : plus tu participes, plus tes récompenses sont belles. Récompenses plafonnées, une seule réclamation par compte, crédit immédiat et chaque opération est enregistrée.")));
   const heroKpis = h("div", { class: "air-kpis" },
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "Campagnes ouvertes"), h("span", { class: "v" }, String(sum.campaigns.filter((c) => c.status === "open").length))),
     h("div", { class: "mh-stat" }, h("span", { class: "l" }, "GAX réclamés"), h("span", { class: "v" }, String(sum.totalClaimedGax))),
@@ -170,7 +170,7 @@ async function viewAirdrop() {
     phImg, heroTxt, heroKpis);
   wrap.append(hero);
 
-  // ---------- Hub Mega Airdrop GXC ----------
+  // ---------- Hub Mega Airdrop Genesis ----------
   wrap.append(buildMegaHub(eng, mega ? mega.campaign : null, timers));
 
   // ---------- Campagnes ----------
@@ -211,7 +211,7 @@ async function viewAirdrop() {
               ev.target.disabled = true; ev.target.innerHTML = '<span class="spin"></span> Vérification…';
               try {
                 const r = await api("/airdrops/" + c.id + "/claim", { method: "POST" });
-                toast("Airdrop réclamé", "+" + r.gax + " GAX, +" + r.gems + " gemmes crédités (virtuel).", "ok");
+                toast("Airdrop réclamé", "+" + r.gax + " GAX, +" + r.gems + " gemmes crédités.", "ok");
                 if (typeof confettiBurst === "function") confettiBurst(ev.target.closest(".card") || wrap);
                 viewAirdrop();
               } catch (e) {
@@ -251,14 +251,14 @@ async function viewAirdrop() {
   const nTarget = h("input", { class: "input", type: "number", min: "1", placeholder: "50" });
   const nHours = h("input", { class: "input", type: "number", min: "0", placeholder: "48" });
   const nMin = h("select", { class: "input" }, h("option", { value: "0" }, "Sans niveau minimum"), h("option", { value: "2" }, "Niveau 2+"), h("option", { value: "3" }, "Niveau 3+"), h("option", { value: "5" }, "Niveau 5+"));
-  const nPoints = h("input", { class: "input", type: "number", min: "0", placeholder: "0 (ex. 20 pts GXC)" });
+  const nPoints = h("input", { class: "input", type: "number", min: "0", placeholder: "0 (ex. 20 pts Genesis)" });
   const nProof = h("input", { class: "input", type: "checkbox", style: "width:auto" });
   const poolLine = h("p", { class: "hint" }, "");
   function updPool() { poolLine.textContent = "Récompense totale : " + ((Number(nGax.value) || 0) * (Number(nTarget.value) || 1)).toLocaleString("fr-FR") + " GAX (part de " + (Number(nGax.value) || 0) + " GAX + " + (Number(nGems.value) || 0) + " gemmes × " + (Number(nTarget.value) || 1) + " parts)"; }
   [nGax, nGems, nTarget].forEach((i) => i.addEventListener("input", updPool)); updPool();
 
   const createCard = h("div", { class: "card", style: "margin-top:18px" },
-    h("div", { class: "section-head" }, h("h3", {}, "Créer une campagne (virtuel)"), h("span", { class: "badge demo" }, "GAX virtuels, montants plafonnés")),
+    h("div", { class: "section-head" }, h("h3", {}, "Créer une campagne"), h("span", { class: "badge info" }, "GAX, montants plafonnés")),
     h("div", { class: "row" },
       h("div", { style: "flex:2" }, h("div", { class: "field" }, h("label", {}, "Nom"), nName)),
       h("div", { style: "flex:1" }, h("div", { class: "field" }, h("label", {}, "GAX par part"), nGax))),

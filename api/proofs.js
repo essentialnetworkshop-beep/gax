@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Preuves (capture d'écran de trésorerie) + conversion en GAX (virtuel).
+// GAX — API Preuves (capture d'écran de trésorerie) + conversion en GAX.
 // Routes : /proofs/summary, /proofs, /proofs/:id/img, /proofs/:id/convert, /proofs/:id/cancel.
 // La soumission d'image utilise un body JSON avec data URI base64 (limite adaptée),
 // le reste respecte la limite standard.
@@ -15,7 +15,7 @@ function register(reg, services) {
 
   reg.get("/proofs", (ctx) => {
     const user = requireAuth(ctx);
-    ok(ctx.res, { proofs: proofs.listProofs(user.id), demo: true });
+    ok(ctx.res, { proofs: proofs.listProofs(user.id), virtual: true });
   });
 
   // Soumission : body plus volumineux (image base64 ≤ ~5,5 Mo) — limite dédiée.
@@ -24,7 +24,7 @@ function register(reg, services) {
     const b = await readBody(ctx.req, 5_600_000);
     const rec = proofs.createProof(user.id, b);
     rewards.grant(user.id, { xp: 20, reason: "Dépôt de preuve" });
-    ok(ctx.res, { proof: { ...rec, integrityStatus: "ok" }, caps: { dailyMax: proofs.dailyMax, maxUsdPerProof: proofs.maxUsdPerProof }, demo: true, note: "Preuve hachée (SHA-256) — intégrité re-vérifiable. La conversion reste une accréditation en mode virtuel." }, 201);
+    ok(ctx.res, { proof: { ...rec, integrityStatus: "ok" }, caps: { dailyMax: proofs.dailyMax, maxUsdPerProof: proofs.maxUsdPerProof }, virtual: true, note: "Preuve hachée (SHA-256) — intégrité re-vérifiable. La conversion reste une accréditation en Mode Arena." }, 201);
   });
 
   reg.get("/proofs/:id/img", (ctx) => {

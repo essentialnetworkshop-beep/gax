@@ -1,5 +1,5 @@
 "use strict";
-// GAX — API Engagement social (Mega Airdrop GXC, mode virtuel).
+// GAX — API Engagement social (Mega Airdrop Genesis, GAX Arena).
 // Toutes les routes sont authentifiées. Le service vérifie le fairplay
 // (domaine du réseau, 1 post/jour, plafond quotidien) et alimente les
 // points qui déverrouillent la campagne Mega + les paliers.

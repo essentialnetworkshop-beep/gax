@@ -31,27 +31,27 @@ function register(reg, services) {
 
   reg.get("/games/:gameId", (ctx) => {
     const g = db.get("game_lib", ctx.params.gameId);
-    if (!g) throw new HttpError(404, "not_found", "Jeu introuvable.");
+    if (!g) throw new HttpError(404, "not_found", "Monde introuvable.");
     const caps = engine.listCapabilities(g.id);
     ok(ctx.res, { game: g, capabilities: caps.capabilities, officialApi: caps.officialApi });
   });
 
-  // ---------- Connexion à un jeu (OAuth simulé / suivi manuel) ----------
+  // ---------- Rejoindre un monde GAX Arena ----------
   reg.post("/games/:gameId/connect", async (ctx) => {
     const user = requireAuth(ctx);
     const b = await readBody(ctx.req);
     const result = engine.connect(user.id, ctx.params.gameId, { method: b.method });
-    if (!result.ok) throw new HttpError(400, result.error, "Impossible de connecter ce jeu.");
+    if (!result.ok) throw new HttpError(400, result.error, "Impossible de rejoindre ce monde.");
     const g = db.get("game_lib", ctx.params.gameId);
-    db.insert("events", { userId: user.id, type: "game.connected", detail: `Jeu ${g.name} connecté.` });
-    db.insert("notifications", { userId: user.id, type: "game", title: `Jeu ${g.name} connecté`, body: result.connection.message, demo: result.simulated, read: false });
-    ok(ctx.res, { connection: result.connection, simulated: result.simulated });
+    db.insert("events", { userId: user.id, type: "game.connected", detail: `Monde ${g.name} rejoint.` });
+    db.insert("notifications", { userId: user.id, type: "game", title: `Bienvenue dans ${g.name}`, body: result.connection.message, virtual: result.virtual, read: false });
+    ok(ctx.res, { connection: result.connection, virtual: result.virtual });
   });
 
   reg.post("/games/:gameId/disconnect", async (ctx) => {
     const user = requireAuth(ctx);
     engine.disconnect(user.id, ctx.params.gameId);
-    db.insert("events", { userId: user.id, type: "game.disconnected", detail: "Jeu déconnecté." });
+    db.insert("events", { userId: user.id, type: "game.disconnected", detail: "Monde quitté." });
     ok(ctx.res, { disconnected: true });
   });
 
@@ -62,37 +62,37 @@ function register(reg, services) {
     ok(ctx.res, { revoked: true });
   });
 
-  // ---------- Synchronisation (virtuel) ----------
+  // ---------- Synchronisation ----------
   reg.post("/games/:gameId/sync", async (ctx) => {
     const user = requireAuth(ctx);
     const result = await engine.sync(user.id, ctx.params.gameId);
     if (!result.ok) {
-      if (result.error === "revoked") throw new HttpError(403, "revoked", "Connexion révoquée — reconnectez le jeu.");
-      throw new HttpError(400, result.error, "Synchronisation impossible.");
+      if (result.error === "revoked") throw new HttpError(403, "revoked", "Rejoignez à nouveau ce monde pour repartir en expédition.");
+      throw new HttpError(400, result.error, "Expédition impossible pour le moment.");
     }
-    // Stocke le résultat de sync (données virtuelles) dans la connexion pour l'agrégation dashboard
+    // Stocke le résultat de l'expédition dans la liaison pour l'agrégation du tableau de bord
     const connKey = `${user.id}:${ctx.params.gameId}`;
     db.patch("connections", connKey, { lastSyncAssets: { valuation: result.valuation, assets: result.assets.length } });
-    // Crédit des récompenses dans le wallet par défaut (virtuel)
+    // Crédit des récompenses dans le wallet par défaut
     const wallets = wallet.walletsOf(user.id);
     if (wallets.length && result.rewards.length) {
       const g = db.get("game_lib", ctx.params.gameId);
       for (const r of result.rewards) {
         const tx = wallet.creditGameReward(user.id, wallets[0].id, { ...r, source: g.name });
-        db.insert("events", { userId: user.id, type: "wallet.game_reward", detail: `Récompense ${g.name} (virtuel).` });
+        db.insert("events", { userId: user.id, type: "wallet.game_reward", detail: `Récompense ${g.name}.` });
       }
     }
-    db.insert("notifications", { userId: user.id, type: "game", title: "Synchronisation réussie", body: `${result.assets.length} actifs virtuels détectés — valeur estimée ${result.valuation.totalUsd} USD.`, demo: true, read: false });
+    db.insert("notifications", { userId: user.id, type: "game", title: "Expédition réussie", body: `${result.assets.length} objets de collection récoltés.`, virtual: true, read: false });
     ok(ctx.res, result);
   });
 
-  // ---------- Valeur estimée d'un actif sélectionné (virtuel) ----------
+  // ---------- Valeur estimée d'un actif sélectionné ----------
   reg.get("/games/:gameId/estimate", (ctx) => {
     const user = requireAuth(ctx);
     const assets = ctx.query.assets ? ctx.query.assets.split(",") : [];
     const g = db.get("game_lib", ctx.params.gameId);
-    if (!g) throw new HttpError(404, "not_found", "Jeu introuvable.");
-    ok(ctx.res, { estimate: engine.estimate(ctx.params.gameId, assets), demo: true });
+    if (!g) throw new HttpError(404, "not_found", "Monde introuvable.");
+    ok(ctx.res, { estimate: engine.estimate(ctx.params.gameId, assets), virtual: true });
   });
 }
 

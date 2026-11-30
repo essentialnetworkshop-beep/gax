@@ -5,13 +5,21 @@
 // jeux ; GAPIE de lecture uniquement, portée par les identifiants de l'utilisateur.
 const { ok, requireAuth, readBody, cleanString, HttpError } = require("./router");
 
+function epicApp() {
+  const clientId = (process.env.GAX_EPIC_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.GAX_EPIC_CLIENT_SECRET || "").trim();
+  const base = (process.env.GAX_PUBLIC_URL || "").trim().replace(/\/+$/, "");
+  if (!clientId || !clientSecret || !base) return null;
+  return { clientId, clientSecret, redirectUri: base + "/api/integrations/epic/callback" };
+}
+
 function register(reg, services) {
   const { integrations, rewards } = services;
 
   // Vue agrégée : état des 4 plateformes + données réelles (ou liaison manuelle).
   reg.get("/integrations", (ctx) => {
     const user = requireAuth(ctx);
-    ok(ctx.res, { platforms: integrations.summary(user.id), demo: true, note: "Plateformes réelles (Steam/Epic) ou liaison manuelle (Rockstar/Wizard101) — aucune donnée n'est envoyée aux jeux." });
+    ok(ctx.res, { platforms: integrations.summary(user.id), features: { steamServerKey: !!integrations.serverSteamKey(), epicOAuth: !!epicApp() }, virtual: false, note: "Plateformes réelles (Steam/Epic) ou liaison manuelle (Rockstar/Wizard101) — aucune donnée n'est envoyée aux jeux." });
   });
 
   // ----- Steam -----
@@ -20,7 +28,7 @@ function register(reg, services) {
     const b = await readBody(ctx.req);
     const conn = await integrations.steamConnect(user.id, b.apiKey, b.steamId64, b.label);
     rewards.grant(user.id, { xp: 40, gems: 20, reason: "Connexion Steam (API réelle)" });
-    ok(ctx.res, { conn, source: "steam-web-api", demo: false }, 201);
+    ok(ctx.res, { conn, source: "steam-web-api", virtual: false }, 201);
   });
 
   reg.get("/integrations/steam/library", async (ctx) => {
@@ -41,7 +49,35 @@ function register(reg, services) {
     const b = await readBody(ctx.req);
     const conn = await integrations.epicConnect(user.id, b);
     rewards.grant(user.id, { xp: 40, gems: 20, reason: "Connexion Epic (OAuth2 réel)" });
-    ok(ctx.res, { conn: { ...conn, epicToken: undefined }, entitlements: conn.entitlements || [], source: "epic-oauth2", demo: false, note: "Token OAuth2 stocké pour vos lectures (virtuel). En production : coffre fort (KMS)." }, 201);
+    ok(ctx.res, { conn: { ...conn, epicToken: undefined }, entitlements: conn.entitlements || [], source: "epic-oauth2", virtual: false, note: "Token OAuth2 stocké pour vos lectures. En production : coffre fort (KMS)." }, 201);
+  });
+
+  // ----- Epic : « Se connecter avec Epic Games » (application Epic de GAX, variables d'env.) -----
+  // GAX_EPIC_CLIENT_ID + GAX_EPIC_CLIENT_SECRET + GAX_PUBLIC_URL → flux OAuth2 complet en 1 clic.
+  const epicStates = new Map(); // state -> { userId, exp }
+  reg.get("/integrations/epic/authorize", (ctx) => {
+    const user = requireAuth(ctx);
+    const app = epicApp();
+    if (!app) throw new HttpError(503, "epic_not_configured", "La connexion Epic Games en 1 clic n'est pas configurée sur ce serveur.");
+    const state = require("crypto").randomBytes(16).toString("hex");
+    for (const [k, v] of epicStates) if (v.exp < Date.now()) epicStates.delete(k);
+    epicStates.set(state, { userId: user.id, exp: Date.now() + 10 * 60_000 });
+    const url = "https://www.epicgames.com/id/authorize?" + new URLSearchParams({ client_id: app.clientId, response_type: "code", scope: "basic_profile", redirect_uri: app.redirectUri, state });
+    ok(ctx.res, { url });
+  });
+  reg.get("/integrations/epic/callback", async (ctx) => {
+    const go = (q) => { ctx.res.writeHead(302, { Location: "/#/integrations?epic=" + q }); ctx.res.end(); };
+    const app = epicApp();
+    const state = cleanString(ctx.query.state, 64);
+    const code = cleanString(ctx.query.code, 512);
+    const s = state && epicStates.get(state);
+    if (state) epicStates.delete(state);
+    if (!app || !s || s.exp < Date.now() || !code) return go("error");
+    try {
+      await integrations.epicConnect(s.userId, { clientId: app.clientId, clientSecret: app.clientSecret, code, redirectUri: app.redirectUri });
+      rewards.grant(s.userId, { xp: 40, gems: 20, reason: "Connexion Epic Games" });
+      go("ok");
+    } catch { go("error"); }
   });
 
   // ----- Rockstar / Wizard101 (liaison manuelle) -----
@@ -51,7 +87,7 @@ function register(reg, services) {
     const b = await readBody(ctx.req);
     const conn = integrations.manualLink(user.id, platform, b);
     rewards.grant(user.id, { xp: 10, reason: "Liaison manuelle" });
-    ok(ctx.res, { conn, demo: false }, 201);
+    ok(ctx.res, { conn, virtual: false }, 201);
   });
 
   // ----- Révoquer une connexion -----
@@ -91,7 +127,7 @@ function register(reg, services) {
     const platform = cleanString(ctx.params.platform, 20);
     const p = integrations.summary(user.id).find((x) => x.id === platform);
     if (!p) throw new HttpError(404, "not_found", "Plateforme inconnue.");
-    ok(ctx.res, { platform: p, demo: true });
+    ok(ctx.res, { platform: p, virtual: true });
   });
 }
 

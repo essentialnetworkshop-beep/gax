@@ -118,7 +118,7 @@ function sessionFromRequest(req) {
     const kv = part.trim();
     if (kv.startsWith("gax_session=")) return kv.slice("gax_session=".length);
   }
-  // Permet aussi un header explicite pour les clients API (virtuel)
+  // Permet aussi un header explicite pour les clients API
   const ah = req.headers["x-gax-session"];
   if (ah) return String(ah);
   return null;
