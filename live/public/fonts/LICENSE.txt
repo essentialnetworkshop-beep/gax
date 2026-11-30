@@ -1,0 +1,5 @@
+Polices servies localement (compatibles CSP font-src 'self') :
+- Inter — © The Inter Project Authors — SIL Open Font License 1.1
+- Space Grotesk — © The Space Grotesk Project Authors — SIL Open Font License 1.1
+- JetBrains Mono — © The JetBrains Mono Project Authors — SIL Open Font License 1.1
+Texte de la licence : https://openfontlicense.org

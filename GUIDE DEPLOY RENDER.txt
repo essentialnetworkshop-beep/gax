@@ -74,6 +74,31 @@ joindre Internet (c'est le cas par defaut) pour lire les publications :
     (reverification automatique, expiration sans points apres 48 h) ;
   - Discord : toujours "en attente" (aucune lecture possible sans connexion).
 
+TABLEAU DE BORD PRIVE D'ACTIVITE EN DIRECT
+------------------------------------------
+Service Render SEPARE, a creer a la main (il n'est pas dans render.yaml) :
+  1. Generer un secret long (48 octets aleatoires minimum) : GAX_ADMIN_TOKEN.
+  2. Service GAX existant > Environment : ajouter GAX_ADMIN_TOKEN = ce secret.
+  3. Render > New > Web Service > meme depot GitHub :
+       - Name          : un nom non devinable de votre choix
+       - Root Directory: live
+       - Runtime       : Node
+       - Build Command : npm install --omit=dev
+       - Start Command : npm start
+       - Health Check  : /healthz
+     Environment :
+       - NODE_VERSION        = 22
+       - GAX_API_URL         = URL publique de GAX (defaut https://gax-poss.onrender.com)
+       - GAX_ADMIN_TOKEN     = le meme secret qu'a l'etape 2
+       - LIVE_SESSION_SECRET = autre secret aleatoire (32 caracteres minimum)
+       - GAX_LIVE_ORIGIN     = https://<adresse-du-service-prive> (sans / final)
+       - LIVE_SESSION_HOURS  = 12 (optionnel)
+  4. Ouvrir l'adresse du service prive : ecran "Acces prive", saisir le secret.
+     Le navigateur recoit seulement un cookie de session ; le secret reste sur le serveur.
+Aucune page, aucun script, aucune donnee sans session (404). Apres 3 essais faux :
+blocage progressif (30 s, 1 min, 2 min... jusqu'a 1 h). HTTPS force, noindex.
+L'application publique GAX ne contient aucun lien vers ce service.
+
 LIMITES
 -------
 - Render gratuit se met en veille apres une periode sans trafic et peut prendre

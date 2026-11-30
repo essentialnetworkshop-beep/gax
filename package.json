@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/social-verify.test.js && node test/api.test.js"
+    "test": "node test/social-verify.test.js && node test/live.test.js && node test/api.test.js && node test/live-app.test.js"
   },
   "engines": {
     "node": ">=18"

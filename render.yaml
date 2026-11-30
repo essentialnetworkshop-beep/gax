@@ -22,3 +22,5 @@ services:
         sync: false
       - key: GAX_SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: GAX_ADMIN_TOKEN
+        sync: false

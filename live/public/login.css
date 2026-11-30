@@ -1,0 +1,21 @@
+@font-face{font-family:"Space Grotesk";src:url(/fonts/space-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:#eef0ff;background:radial-gradient(700px 500px at 80% -10%,rgba(139,92,246,.28),transparent 60%),radial-gradient(600px 400px at 0% 110%,rgba(34,211,255,.18),transparent 60%),#05060f}
+.login{min-height:100%;display:grid;place-items:center;padding:24px}
+.box{width:100%;max-width:380px;padding:30px 28px;border-radius:20px;background:rgba(14,16,36,.82);border:1px solid rgba(160,170,255,.18);box-shadow:0 24px 70px rgba(2,3,12,.6);animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.logo{width:54px;height:54px;border-radius:16px;margin-bottom:16px;background:linear-gradient(135deg,#22d3ff,#8b5cf6 55%,#ff4fd8);display:grid;place-items:center;box-shadow:0 0 30px rgba(139,92,246,.5)}
+.logo span{width:16px;height:16px;border-radius:50%;background:#05060f;box-shadow:0 0 0 5px rgba(5,6,15,.35)}
+h1{font-family:"Space Grotesk",Inter,sans-serif;margin:0 0 6px;font-size:1.5rem}
+.sub{margin:0 0 18px;color:#a5abd0;font-size:.9rem}
+label{display:block;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#a5abd0;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(160,170,255,.22);background:rgba(5,6,15,.6);color:#eef0ff;font:inherit;font-size:1rem}
+input:focus{outline:2px solid #22d3ff;outline-offset:1px}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;color:#05060f;background:linear-gradient(120deg,#3cf2c4,#22d3ff 50%,#8b5cf6);box-shadow:0 10px 30px rgba(34,211,255,.25);transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}
+.msg{padding:10px 12px;border-radius:10px;font-size:.85rem;margin:0 0 14px}
+.msg.err{color:#ffd0d8;background:rgba(255,93,122,.12);border:1px solid rgba(255,93,122,.4)}
+.msg.info{color:#c8e9ff;background:rgba(34,211,255,.1);border:1px solid rgba(34,211,255,.35)}
+@media (prefers-reduced-motion:reduce){.box{animation:none}}

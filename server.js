@@ -21,7 +21,25 @@ const { DefiService } = require("./lib/defi");
 const { ExclusiveService } = require("./lib/exclusive");
 const PKG = require("./package.json");
 const { createSessionStore, createRateLimiter, securityHeaders } = require("./lib/security");
-const { createRouter, sendJson, fail, sessionFromRequest } = require("./api/router");
+const { createRouter, sendJson, fail, sessionFromRequest, readBody, HttpError } = require("./api/router");
+const { AsyncLocalStorage } = require("async_hooks");
+const { LiveHub } = require("./lib/live");
+
+// Actions sans événement métier dédié : journalisées quand la requête POST réussit sans en avoir produit.
+const GENERIC_ACTIONS = [
+  [/^\/auth\/logout$/, "auth.logout", "Déconnexion."],
+  [/^\/market\/offer$/, "market.listed", "Objet mis en vente sur la Marketplace."],
+  [/^\/market\/[^/]+\/cancel$/, "market.unlisted", "Annonce retirée."],
+  [/^\/trade\/orders$/, "trade.order", "Ordre limite placé."],
+  [/^\/trade\/orders\/[^/]+\/cancel$/, "trade.order_canceled", "Ordre limite annulé."],
+  [/^\/defi\/[^/]+\/open$/, "defi.open", "Position DeFi ouverte."],
+  [/^\/defi\/[^/]+\/close$/, "defi.close", "Position DeFi clôturée."],
+  [/^\/wallet\/deposit$/, "wallet.deposit", "Recharge Arena."],
+  [/^\/rewards\/daily$/, "rewards.daily", "Récompense quotidienne réclamée."],
+  [/^\/rewards\/battlepass\/claim$/, "rewards.daily", "Palier de battle pass réclamé."],
+  [/^\/exclusive\/season\/claim$/, "season.claim", "Récompense de saison réclamée."],
+  [/^\/exclusive\/elite\/(trial|gems)$/, "elite.activated", "GAX Elite activé."],
+];
 
 const PORT = Number(process.env.PORT) || 4399;
 const DATA_DIR = process.env.GAX_DATA_DIR || path.join(__dirname, "data");
@@ -111,6 +129,20 @@ async function main() {
   const seedData = seed(db);
   await db.flush();
   const sessions = createSessionStore();
+  // Activité en direct (tableau de bord privé « GAX Live ») : chaque événement métier est diffusé.
+  const live = new LiveHub({ db });
+  const reqStore = new AsyncLocalStorage();
+  const insertRaw = db.insert.bind(db);
+  db.insert = (name, record) => {
+    const rec = insertRaw(name, record);
+    if (name === "events" && rec) {
+      let shown = null;
+      try { shown = live.fromDbEvent(rec); } catch {}
+      const st = reqStore.getStore();
+      if (st && shown) st.events++; // les gains internes masqués (rewards.grant) ne comptent pas
+    }
+    return rec;
+  };
   const limiter = createRateLimiter({ max: 60, windowMs: 60_000 });
 
   const wallet = new WalletService(db, COINS);
@@ -168,6 +200,15 @@ async function main() {
     const pathname = url.pathname;
     const ip = req.socket.remoteAddress;
 
+    // ----- Présence publique + accès admin « en direct » (hors routeur : flux SSE non différé) -----
+    if (pathname === "/api/presence/beat" || pathname.startsWith("/api/admin/live/")) {
+      const s = sessions.get(sessionFromRequest(req));
+      const u = s ? db.get("users", s.userId) : null;
+      try { await live.handle(req, res, url, u || null, readBody); }
+      catch { if (!res.headersSent) sendJson(res, 404, { ok: false, error: "not_found", message: "Endpoint inconnu." }); }
+      return;
+    }
+
     // ----- API /api -----
     if (pathname.startsWith("/api/")) {
       // Les proxies d'images (icônes de pièces + capsules Steam) sont exemptés du rate limiter.
@@ -202,12 +243,25 @@ async function main() {
         pathname === "/api/activity/simulate-inactivity" ||
         pathname === "/api/dashboard/summary";
       if (user && !anchorSelfManaged) activity.touch(user.id);
-      try {
-        await m.handler(ctx);
-      } catch (err) {
-        fail(res, err);
-      }
+      const st = { events: 0 };
+      let status = 200;
+      await reqStore.run(st, async () => {
+        try {
+          await m.handler(ctx);
+        } catch (err) {
+          status = err instanceof HttpError || (err && typeof err === "object" && err.status && err.message) ? err.status : 500;
+          fail(res, err);
+        }
+      });
       if (finishApiResponse) await finishApiResponse(db);
+      status = Math.max(status, res.statusCode || 0);
+      const apiPath = pathname.replace(/^\/api/, "");
+      if (status >= 500) live.emit("server.error", { userId: user ? user.id : null, detail: req.method + " " + apiPath.replace(/\/[A-Za-z0-9_-]{12,}/g, "/:id") + " → " + status });
+      else if (req.method === "POST" && status < 400 && !st.events) {
+        const g = GENERIC_ACTIONS.find(([re]) => re.test(apiPath));
+        if (g && user) db.insert("events", { userId: user.id, type: g[1], detail: g[2] });
+        if (g && user && db.remote) db.flush().catch(() => {});
+      }
       return;
     }
 

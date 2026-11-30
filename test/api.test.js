@@ -8,6 +8,8 @@ const http = require("http");
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gax-test-"));
 process.env.GAX_DATA_DIR = tmpDir;
 process.env.PORT = String(45123);
+const ADMIN = "test-admin-token-0123456789abcdef-XYZ";
+process.env.GAX_ADMIN_TOKEN = ADMIN;
 
 let failures = 0;
 let passes = 0;
@@ -673,6 +675,53 @@ async function main() {
 
   // seed jamais présent dans les réponses API
   check("aucun mot de passe/hash exposé", !JSON.stringify(games.data).includes("passwordHash"));
+
+  // ---------- Activité en direct (tableau de bord privé) ----------
+  const B = "http://127.0.0.1:45123/api";
+  const adm = (p, opts = {}) => fetch(B + p, { ...opts, headers: { ...(opts.headers || {}), Authorization: "Bearer " + ADMIN } });
+  const l0 = await fetch(B + "/admin/live/snapshot");
+  check("admin direct sans token -> 404 (existence non révélée)", l0.status === 404);
+  const l1 = await fetch(B + "/admin/live/snapshot", { headers: { Authorization: "Bearer " + ADMIN.slice(0, -1) + "Q" } });
+  check("admin direct mauvais token -> 404", l1.status === 404);
+  const l1o = await fetch(B + "/admin/live/snapshot", { method: "OPTIONS", headers: { Origin: "https://live.exemple.fr", "Access-Control-Request-Method": "GET" } });
+  check("admin direct : aucun CORS (préflight sans en-tête Access-Control)", !l1o.headers.get("access-control-allow-origin"), l1o.status);
+  // Présence : visiteur anonyme + joueur connecté
+  const sidAnon = "anonVisitor0000000001", sidBob = "bobTab00000000000001";
+  const bt = await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (iPhone)" }, body: JSON.stringify({ sid: sidAnon, view: "landing" }) });
+  check("pulsation de présence anonyme -> 204", bt.status === 204);
+  await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json", Cookie: cb }, body: JSON.stringify({ sid: sidBob, view: "jeux", device: "desktop" }) });
+  for (let i = 0; i < 70; i++) await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: sidAnon, view: "landing" }) });
+  const lastBeat = await fetch(B + "/presence/beat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: sidAnon, view: "landing" }) });
+  check("pulsations exemptées du limiteur global (70+ sans 429)", lastBeat.status === 204, lastBeat.status);
+  // Action sans événement métier dédié : déconnexion (journalisée génériquement)
+  const tmpLog = await req("POST", "/auth/login", { identifier: "erin", password: "erinNouveau34" });
+  await req("POST", "/auth/logout", {}, tmpLog.cookie);
+  const ls = await adm("/admin/live/snapshot?limit=2000").then((r) => r.json());
+  check("instantané admin (200) : en ligne = 1 connecté + 1 visiteur", ls.ok === true && ls.online.users === 1 && ls.online.visitors === 1 && ls.online.byDevice.mobile === 1, ls.online);
+  check("répartition par vue (landing, jeux)", ls.online.byView.some((v) => v.view === "jeux") && ls.online.byView.some((v) => v.view === "landing"), ls.online.byView);
+  const types = new Set(ls.events.map((x) => x.type));
+  const want = ["account.created", "auth.login", "auth.logout", "auth.failed", "vault.opened", "game.convert", "trade.swap", "wallet.send", "market.purchased", "engagement.submitted", "engagement.post", "engagement.pending", "engagement.rejected", "elite.activated", "game.connected", "page.view"];
+  const missing = want.filter((t) => !types.has(t));
+  check("événements émis par les actions clés (inscription, connexion/déconnexion, coffre, conversion, swap, transfert, achat, airdrop soumis/validé/en attente/refusé, Elite, monde, vue)", missing.length === 0, missing);
+  const blob = JSON.stringify(ls);
+  check("aucun e-mail complet, hash, token de session ni IP dans l'instantané", !/alice@ex\.com|bob@ex\.com|passwordHash|gax_session|127\.0\.0\.1|::1/.test(blob) && !blob.includes(ADMIN), blob.match(/[\w.]+@[\w.]+/g));
+  check("compteurs du jour (inscriptions, conversions, coffres, airdrops)", ls.today.signups >= 2 && ls.today.conversions >= 1 && ls.today.vaults >= 1 && ls.today.airdropsValidated >= 1, ls.today);
+  // Flux SSE : ticket à usage unique, puis diffusion en direct d'une action
+  const tkr = await adm("/admin/live/ticket", { method: "POST" });
+  const tkj = await tkr.json();
+  check("ticket admin (201)", tkr.status === 201 && typeof tkj.ticket === "string");
+  const ac = new AbortController();
+  const sres = await fetch(B + "/admin/live/stream?ticket=" + encodeURIComponent(tkj.ticket), { signal: ac.signal });
+  check("flux SSE ouvert (text/event-stream)", sres.status === 200 && /text\/event-stream/.test(sres.headers.get("content-type")), sres.status);
+  const reader = sres.body.getReader();
+  let sseText = "";
+  const readUntil = async (re, ms) => { const t0 = Date.now(); while (!re.test(sseText) && Date.now() - t0 < ms) { const { value, done } = await Promise.race([reader.read(), new Promise((r) => setTimeout(() => r({ value: null }), 300))]); if (done) break; if (value) sseText += Buffer.from(value).toString("utf8"); } return re.test(sseText); };
+  check("SSE : instantané initial (event: hello)", await readUntil(/event: hello/, 3000));
+  await req("POST", "/wallet/deposit", { walletId: (await req("GET", "/wallet", undefined, cb)).data.wallets[0].id, symbol: "USDT", amount: 5 }, cb);
+  check("SSE : action diffusée en direct (recharge -> wallet.deposit)", await readUntil(/wallet\.deposit/, 3000), sseText.slice(-300));
+  ac.abort();
+  const reuse = await fetch(B + "/admin/live/stream?ticket=" + encodeURIComponent(tkj.ticket));
+  check("ticket réutilisé -> 404", reuse.status === 404);
 
   // persistance distante Supabase : écriture et restauration du snapshot, preuves comprises
   const { DB } = require("../lib/db");

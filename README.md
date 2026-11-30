@@ -63,6 +63,7 @@ npm test                  # tests d'intégration de bout en bout
 | `GAX_LEGAL_WEBSITE` | Site de l'éditeur (défaut : `https://essential-network.fr`) |
 | `GAX_HOST_NAME`, `GAX_HOST_REGION` | Hébergeur affiché (défaut : Render Services, Inc., 525 Brannan Street, Suite 300, San Francisco, CA 94107 ; région Francfort) |
 | `GAX_DATA_DIR` | Dossier de la base JSON locale (défaut `./data`, ignoré par git) |
+| `GAX_ADMIN_TOKEN` | *Optionnel* — secret (≥ 24 caractères) qui active l'API d'activité en direct `/api/admin/live/*` lue par le tableau de bord privé (`live/`). Absent : ces routes répondent 404 |
 | `GAX_DEBUG=1` | Journalise les stacks d'erreurs 500 (développement uniquement) |
 | `GAX_PROOF_MAX_MB`, `GAX_PROOF_DAILY_MAX`, `GAX_PROOF_MAX_USD` | Plafonds des preuves |
 
@@ -191,6 +192,14 @@ Une publication en attente occupe le créneau du jour mais ne rapporte **aucun p
 3. Renseigner `GAX_SUPABASE_URL`, `GAX_SUPABASE_SERVICE_ROLE_KEY` (secrets) puis, une fois l'URL connue,
    `GAX_PUBLIC_URL` et les mentions légales (`GAX_LEGAL_*`, `GAX_CONTACT_EMAIL`).
 4. Vérifier `https://<service>.onrender.com/healthz` → `{"ok":true,"edition":"officielle"}`.
+
+## Activité en direct et tableau de bord privé
+
+- **Journal d'activité** (`lib/live.js`) : bus en mémoire (anneau de 2000 événements, 24 h reconstruites au démarrage depuis la table `events`). Chaque action notable est journalisée : vues de page, inscription, connexion/échec/déconnexion, coffre, conversion, swap/ordres, transfert, recharge, marketplace, airdrop soumis/validé/en attente/refusé/expiré, Elite, saison, liaison de plateforme, erreurs 5xx.
+- **Présence** (`public/presence.js`) : pulsation anonyme toutes les 20 s (identifiant de session aléatoire, vue, appareil). « En ligne » = vu dans les 60 dernières secondes ; rien n'est persisté.
+- **Données masquées** : jamais de mot de passe, jeton, IP ni e-mail complet (`f***@gmail.com`).
+- **API admin** (`Authorization: Bearer GAX_ADMIN_TOKEN`, comparaison à temps constant, **404** sans le bon token, aucun CORS) : `GET /api/admin/live/snapshot`, `GET /api/admin/live/stream` (SSE, keep-alive 15 s), `POST /api/admin/live/ticket` (ticket SSE à usage unique, 60 s).
+- **Tableau de bord** : service séparé dans `live/` (zéro dépendance), accessible uniquement après connexion côté serveur (cookie de session signé `__Host-`, HttpOnly, Secure, SameSite=Strict ; verrouillage progressif), HTTPS forcé, HSTS, CSP stricte, `X-Frame-Options: DENY`, noindex. Le navigateur ne parle qu'à ce service, qui interroge GAX côté serveur. Déploiement : voir `GUIDE DEPLOY RENDER.txt`.
 
 ## Avant d'encaisser de l'argent réel
 
